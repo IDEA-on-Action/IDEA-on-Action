@@ -35,7 +35,7 @@ import type {
 // ============================================================================
 
 // Mock useClaudeStreaming
-vi.mock('@/hooks/useClaudeStreaming');
+vi.mock('@/hooks/ai/useClaudeStreaming');
 
 // Mock usePromptTemplates
 vi.mock('@/hooks/ai/usePromptTemplates');
