@@ -38,7 +38,7 @@ function createMockClaudeResponse(
         text: content,
       },
     ],
-    model: 'claude-sonnet-4-20250514',
+    model: 'claude-sonnet-5-5',
     stop_reason: 'end_turn',
     usage,
   };
@@ -502,7 +502,7 @@ test.describe('Claude AI 빈 응답', () => {
         type: 'message',
         role: 'assistant',
         content: [], // 빈 콘텐츠
-        model: 'claude-sonnet-4-20250514',
+        model: 'claude-sonnet-5-5',
         stop_reason: 'end_turn',
         usage: { input_tokens: 10, output_tokens: 0 },
       },

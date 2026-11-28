@@ -53,7 +53,7 @@ export interface RFPGenerateInput {
  * RFP 생성 옵션
  */
 export interface RFPGenerateOptions {
-  /** 사용할 모델 (기본: claude-sonnet-4-20250514) */
+  /** 사용할 모델 (기본: claude-sonnet-5-5) */
   model?: string;
   /** 최대 토큰 수 */
   maxTokens?: number;

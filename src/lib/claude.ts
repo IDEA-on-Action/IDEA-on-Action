@@ -65,7 +65,7 @@ export interface ClaudeResponse {
 export interface ClaudeGenerateOptions {
   /** 대화 메시지 목록 */
   messages: ClaudeMessage[];
-  /** 모델 ID (기본: claude-sonnet-4-20250514) */
+  /** 모델 ID (기본: claude-sonnet-5-5) */
   model?: string;
   /** 최대 토큰 수 (기본: 4096) */
   maxTokens?: number;
@@ -204,7 +204,7 @@ const CLAUDE_CHAT_ENDPOINT = '/api/v1/claude/chat';
 /**
  * 기본 설정
  */
-const DEFAULT_MODEL = 'claude-sonnet-4-20250514';
+const DEFAULT_MODEL = 'claude-sonnet-5-5';
 const DEFAULT_MAX_TOKENS = 4096;
 const DEFAULT_TEMPERATURE = 0.7;
 const DEFAULT_TIMEOUT = 60000;

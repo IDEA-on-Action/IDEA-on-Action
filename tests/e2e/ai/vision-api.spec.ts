@@ -44,7 +44,7 @@ function createMockVisionResponse(result: string) {
         text: result,
       },
     ],
-    model: 'claude-sonnet-4-20250514',
+    model: 'claude-sonnet-5-5',
     stop_reason: 'end_turn',
     usage: { input_tokens: 500, output_tokens: 200 },
   };

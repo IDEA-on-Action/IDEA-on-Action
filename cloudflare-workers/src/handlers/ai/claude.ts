@@ -20,9 +20,10 @@ const claudeAI = new Hono<AppType>();
 
 const CLAUDE_API_URL = 'https://api.anthropic.com/v1/messages';
 const CLAUDE_API_VERSION = '2023-06-01';
-const DEFAULT_MODEL = 'claude-sonnet-4-20250514';
+const DEFAULT_MODEL = 'claude-sonnet-5-5';
 const DEFAULT_MAX_TOKENS = 4096;
-const DEFAULT_TEMPERATURE = 0.7;
+// temperature 는 Anthropic 으로 보내지 않는다. Claude 4.7 이후 모델(claude-sonnet-5-5 포함)은
+// 기본값이 아닌 temperature 를 400 으로 거부한다. 클라이언트가 보낸 값은 받기만 하고 무시한다.
 
 // Rate Limit 설정
 const RATE_LIMIT_WINDOW_MS = 60 * 1000; // 1분
@@ -223,7 +224,6 @@ async function callClaudeAPI(
     body: JSON.stringify({
       model: options.model || DEFAULT_MODEL,
       max_tokens: options.max_tokens || DEFAULT_MAX_TOKENS,
-      temperature: options.temperature ?? DEFAULT_TEMPERATURE,
       system: options.system,
       messages: messages.map((msg) => ({
         role: msg.role,
@@ -281,7 +281,6 @@ async function callVisionAPI(
     body: JSON.stringify({
       model: options.model || DEFAULT_MODEL,
       max_tokens: options.maxTokens || DEFAULT_MAX_TOKENS,
-      temperature: options.temperature ?? DEFAULT_TEMPERATURE,
       system: systemPrompt,
       messages: [{ role: 'user', content: userContent }],
       stream: options.stream || false,

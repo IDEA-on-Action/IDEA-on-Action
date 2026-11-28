@@ -61,7 +61,7 @@ async function setupMockClaudeResponse(
             text: response,
           },
         ],
-        model: 'claude-sonnet-4-20250514',
+        model: 'claude-sonnet-5-5',
         stop_reason: 'end_turn',
         usage: {
           input_tokens: 10,

@@ -16,20 +16,18 @@
 /**
  * Claude 모델 ID
  *
- * 사용 가능한 Claude 모델 목록
- * @see https://docs.anthropic.com/claude/docs/models-overview
+ * 사용 가능한 Claude 모델 목록 (2026-11 기준)
+ * @see https://platform.claude.com/docs/en/about-claude/models/overview
  */
 export type ClaudeModel =
-  | 'claude-3-5-sonnet-20241022'  // Claude 3.5 Sonnet (최신, 권장)
-  | 'claude-3-5-haiku-20241022'   // Claude 3.5 Haiku (빠른 응답)
-  | 'claude-3-opus-20240229'      // Claude 3 Opus (고성능)
-  | 'claude-3-sonnet-20240229'    // Claude 3 Sonnet
-  | 'claude-3-haiku-20240307';    // Claude 3 Haiku
+  | 'claude-sonnet-5-5'  // Claude Sonnet 5.5 (기본, 권장)
+  | 'claude-opus-5-5'    // Claude Opus 5.5 (고성능)
+  | 'claude-haiku-5-5';  // Claude Haiku 5.5 (빠른 응답, 저비용)
 
 /**
  * 기본 모델 설정
  */
-export const DEFAULT_CLAUDE_MODEL: ClaudeModel = 'claude-3-5-sonnet-20241022';
+export const DEFAULT_CLAUDE_MODEL: ClaudeModel = 'claude-sonnet-5-5';
 
 /**
  * 모델별 정보
@@ -46,52 +44,37 @@ export interface ClaudeModelInfo {
 
 /**
  * 모델 정보 매핑
+ *
+ * 단가는 Anthropic 1st-party API 정가 (USD / 1M 토큰, 2026-11 기준)
+ * Haiku 5.5 단가는 프롬프트 100K 토큰 이하 기준이다 (초과 시 $0.50 / $2.50)
  */
 export const CLAUDE_MODEL_INFO: Record<ClaudeModel, ClaudeModelInfo> = {
-  'claude-3-5-sonnet-20241022': {
-    id: 'claude-3-5-sonnet-20241022',
-    name: 'Claude 3.5 Sonnet',
-    description: '최신 모델, 뛰어난 성능과 속도의 균형',
-    maxTokens: 8192,
-    contextWindow: 200000,
-    inputPricePerMillion: 3,
-    outputPricePerMillion: 15,
+  'claude-sonnet-5-5': {
+    id: 'claude-sonnet-5-5',
+    name: 'Claude Sonnet 5.5',
+    description: '기본 모델, 뛰어난 성능과 속도의 균형',
+    maxTokens: 128000,
+    contextWindow: 1000000,
+    inputPricePerMillion: 2,
+    outputPricePerMillion: 10,
   },
-  'claude-3-5-haiku-20241022': {
-    id: 'claude-3-5-haiku-20241022',
-    name: 'Claude 3.5 Haiku',
-    description: '가장 빠른 응답, 간단한 작업에 적합',
-    maxTokens: 8192,
-    contextWindow: 200000,
-    inputPricePerMillion: 1,
-    outputPricePerMillion: 5,
-  },
-  'claude-3-opus-20240229': {
-    id: 'claude-3-opus-20240229',
-    name: 'Claude 3 Opus',
+  'claude-opus-5-5': {
+    id: 'claude-opus-5-5',
+    name: 'Claude Opus 5.5',
     description: '가장 강력한 모델, 복잡한 작업에 적합',
-    maxTokens: 4096,
-    contextWindow: 200000,
-    inputPricePerMillion: 15,
-    outputPricePerMillion: 75,
+    maxTokens: 128000,
+    contextWindow: 1000000,
+    inputPricePerMillion: 4,
+    outputPricePerMillion: 20,
   },
-  'claude-3-sonnet-20240229': {
-    id: 'claude-3-sonnet-20240229',
-    name: 'Claude 3 Sonnet',
-    description: '성능과 속도의 균형',
-    maxTokens: 4096,
-    contextWindow: 200000,
-    inputPricePerMillion: 3,
-    outputPricePerMillion: 15,
-  },
-  'claude-3-haiku-20240307': {
-    id: 'claude-3-haiku-20240307',
-    name: 'Claude 3 Haiku',
-    description: '빠른 응답, 간단한 작업에 적합',
-    maxTokens: 4096,
-    contextWindow: 200000,
-    inputPricePerMillion: 0.25,
-    outputPricePerMillion: 1.25,
+  'claude-haiku-5-5': {
+    id: 'claude-haiku-5-5',
+    name: 'Claude Haiku 5.5',
+    description: '가장 빠른 응답, 간단한 작업에 적합',
+    maxTokens: 128000,
+    contextWindow: 1000000,
+    inputPricePerMillion: 0.1,
+    outputPricePerMillion: 0.5,
   },
 };
 
@@ -302,7 +285,7 @@ export interface ClaudeRequest {
  * Claude API 요청 옵션 (훅에서 사용)
  */
 export interface ClaudeRequestOptions {
-  /** 사용할 모델 (기본: claude-3-5-sonnet-20241022) */
+  /** 사용할 모델 (기본: claude-sonnet-5-5) */
   model?: ClaudeModel;
   /** 최대 출력 토큰 수 (기본: 4096) */
   maxTokens?: number;
@@ -820,6 +803,8 @@ export const EMPTY_USAGE: ClaudeUsage = {
  */
 export function calculateCost(usage: ClaudeUsage, model: ClaudeModel): number {
   const modelInfo = CLAUDE_MODEL_INFO[model];
+  // 목록에서 빠진 구형 모델 ID 로 기록된 사용량은 단가를 알 수 없어 0 으로 계산한다
+  if (!modelInfo) return 0;
   const inputCost = (usage.input_tokens / 1_000_000) * modelInfo.inputPricePerMillion;
   const outputCost = (usage.output_tokens / 1_000_000) * modelInfo.outputPricePerMillion;
   return inputCost + outputCost;

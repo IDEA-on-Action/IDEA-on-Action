@@ -37,7 +37,7 @@ describe('useClaudeChat', () => {
     data: {
       id: 'msg_123',
       content: 'Claude AI 응답입니다.',
-      model: 'claude-3-5-sonnet-20241022',
+      model: 'claude-sonnet-5-5',
       usage: {
         input_tokens: 10,
         output_tokens: 20,
@@ -461,7 +461,7 @@ describe('useClaudeChat', () => {
   describe('옵션 처리', () => {
     it('커스텀 모델을 지정할 수 있어야 함', async () => {
       const { result } = renderHook(
-        () => useClaudeChat({ enableStreaming: false, defaultModel: 'claude-3-opus-20240229' }),
+        () => useClaudeChat({ enableStreaming: false, defaultModel: 'claude-opus-5-5' }),
         { wrapper }
       );
 
@@ -477,7 +477,7 @@ describe('useClaudeChat', () => {
         '/api/v1/ai/chat',
         expect.objectContaining({
           body: expect.objectContaining({
-            model: 'claude-3-opus-20240229',
+            model: 'claude-opus-5-5',
           }),
         })
       );

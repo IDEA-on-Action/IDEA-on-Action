@@ -49,7 +49,7 @@ describe('useClaudeVision', () => {
         inputTokens: 150,
         outputTokens: 100,
       },
-      model: 'claude-3-5-sonnet-20241022',
+      model: 'claude-sonnet-5-5',
       id: 'msg_123',
     },
   };

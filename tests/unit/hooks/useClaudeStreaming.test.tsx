@@ -544,13 +544,13 @@ describe('useClaudeStreaming', () => {
       vi.mocked(fetch).mockResolvedValue(mockResponse as any);
 
       const { result } = renderHook(
-        () => useClaudeStreaming({ streaming: false, model: 'claude-3-5-sonnet-20241022' }),
+        () => useClaudeStreaming({ streaming: false, model: 'claude-sonnet-5-5' }),
         { wrapper }
       );
 
       await act(async () => {
         await result.current.sendMessage('테스트', {
-          model: 'claude-3-opus-20240229',
+          model: 'claude-opus-5-5',
         });
       });
 
@@ -558,7 +558,7 @@ describe('useClaudeStreaming', () => {
       const body = JSON.parse(fetchCall[1]?.body as string);
 
       // 오버라이드된 모델이 사용되어야 함
-      expect(body.model).toBe('claude-3-opus-20240229');
+      expect(body.model).toBe('claude-opus-5-5');
     });
 
     it('systemPrompt를 요청마다 다르게 설정할 수 있어야 함', async () => {
@@ -1040,7 +1040,7 @@ describe('useClaudeStreaming', () => {
       vi.mocked(fetch).mockResolvedValue(mockResponse as any);
 
       const { result } = renderHook(
-        () => useClaudeStreaming({ streaming: false, model: 'claude-3-opus-20240229' }),
+        () => useClaudeStreaming({ streaming: false, model: 'claude-opus-5-5' }),
         { wrapper }
       );
 
@@ -1055,7 +1055,7 @@ describe('useClaudeStreaming', () => {
       const fetchCall = vi.mocked(fetch).mock.calls[0];
       const body = JSON.parse(fetchCall[1]?.body as string);
 
-      expect(body.model).toBe('claude-3-opus-20240229');
+      expect(body.model).toBe('claude-opus-5-5');
     });
 
     it('maxTokens 설정이 적용되어야 함', async () => {

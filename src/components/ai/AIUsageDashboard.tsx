@@ -164,11 +164,9 @@ const CHART_COLORS = {
  * 모델별 색상 (파이 차트용)
  */
 const MODEL_COLORS: Record<ClaudeModel, string> = {
-  "claude-3-5-sonnet-20241022": "hsl(262, 83%, 58%)",
-  "claude-3-5-haiku-20241022": "hsl(280, 75%, 60%)",
-  "claude-3-opus-20240229": "hsl(217, 91%, 60%)",
-  "claude-3-sonnet-20240229": "hsl(142, 71%, 45%)",
-  "claude-3-haiku-20240307": "hsl(45, 93%, 47%)",
+  "claude-sonnet-5-5": "hsl(262, 83%, 58%)",
+  "claude-opus-5-5": "hsl(217, 91%, 60%)",
+  "claude-haiku-5-5": "hsl(45, 93%, 47%)",
 };
 
 /**
