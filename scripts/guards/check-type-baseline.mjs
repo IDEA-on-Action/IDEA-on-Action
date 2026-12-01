@@ -14,7 +14,8 @@
  *   node scripts/guards/check-type-baseline.mjs           검사
  *   node scripts/guards/check-type-baseline.mjs --update  기준선 갱신(오류를 고친 뒤 실행).
  *     줄어드는 방향만 허용합니다. 어느 파일이든 늘어난 상태면 갱신을 거부합니다(종료 코드 1).
- *     의도적으로 늘려야 하면 --allow-increase 를 함께 붙이고 커밋 메시지에 사유를 적습니다.
+ *     의도적으로 늘려야 하면 --allow-increase 를 함께 붙이고, 커밋 메시지에
+ *     `Type-Baseline-Increase: <사유>` 줄을 넣습니다(check-type-baseline-diff.mjs 가 CI 에서 확인합니다).
  *
  * 결과
  *   - 통과: 종료 코드 0
@@ -148,7 +149,7 @@ function main() {
       if (grown.length > 0) {
         console.error(`갱신 거부: 기준선보다 오류가 늘어난 파일 ${grown.length}개가 있습니다.`);
         console.error(grown.join('\n'));
-        console.error('늘어난 오류를 먼저 고치세요. 의도적으로 늘려야 한다면 --allow-increase 를 붙이고, 커밋 메시지에 사유를 적으세요.');
+        console.error('늘어난 오류를 먼저 고치세요. 의도적으로 늘려야 한다면 --allow-increase 를 붙이고, 커밋 메시지에 `Type-Baseline-Increase: <사유>` 줄을 넣으세요.');
         process.exit(1);
       }
     }
