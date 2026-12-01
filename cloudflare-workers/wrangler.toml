@@ -41,7 +41,7 @@ API_VERSION = "3.0.0"
 CORS_ORIGINS = "https://www.ideaonaction.ai,https://preview.ideaonaction.ai"
 WORKER_URL = "https://api.ideaonaction.ai"
 FRONTEND_URL = "https://www.ideaonaction.ai"
-# 제품 문의 접수 (K-FDE Studio). "true" 일 때만 POST /api/v1/product-inquiries 가 접수한다.
+# 제품 문의 접수 (FDE Platform). "true" 일 때만 POST /api/v1/product-inquiries 가 접수한다.
 # PO 확인이 끝나기 전에는 켜지 않는다.
 PRODUCT_INQUIRY_ENABLED = "false"
 # 알림 메일 수신자 (2026-11-27 결정). 값이 없으면 알림 메일을 보내지 않는다.

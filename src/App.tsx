@@ -128,7 +128,7 @@ const MinuKeepPage = lazy(() => import("./pages/services-platform/MinuKeepPage")
 const MinuPlatformPage = lazy(() => import("./pages/services-platform/MinuPlatformPage"));
 const InquiryRoute = lazy(() => import("./pages/connect/InquiryRoute"));
 const AdminProductInquiries = lazy(() => import("./pages/admin/AdminProductInquiries"));
-const KfdeStudioPage = lazy(() => import("./pages/services-platform/KfdeStudioPage"));
+const FdePlatformPage = lazy(() => import("./pages/services-platform/FdePlatformPage"));
 // Legacy COMPASS pages (하위 호환성)
 const NavigatorPage = lazy(() => import("./pages/services-platform/NavigatorPage"));
 const COMPASSPlatformPage = lazy(() => import("./pages/services-platform/COMPASSPlatformPage"));
@@ -295,9 +295,13 @@ const App = () => (
                 <Route path="/services/development/design" element={<DesignPage />} />
                 <Route path="/services/development/operations" element={<OperationsPage />} />
                 {/* Minu Platform Routes (신규) */}
-                {/* K-FDE Studio 소개: VITE_FEATURE_KFDE_STUDIO 가 'true' 일 때만 공개 */}
-                {features.kfdeStudio && (
-                  <Route path="/services/kfde-studio" element={<KfdeStudioPage />} />
+                {/* FDE Platform 소개: VITE_FEATURE_KFDE_STUDIO 가 'true' 일 때만 공개 */}
+                {features.fdePlatform && (
+                  <Route path="/services/fde-platform" element={<FdePlatformPage />} />
+                )}
+                {/* 종전 주소(K-FDE Studio)는 새 주소로 보낸다 */}
+                {features.fdePlatform && (
+                  <Route path="/services/kfde-studio" element={<Navigate to="/services/fde-platform" replace />} />
                 )}
                 <Route path="/services/minu" element={<MinuPlatformPage />} />
                 <Route path="/services/minu/find" element={<MinuFindPage />} />

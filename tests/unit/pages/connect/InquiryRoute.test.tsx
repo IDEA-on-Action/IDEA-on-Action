@@ -5,7 +5,7 @@ import { Suspense } from 'react';
 import InquiryRoute from '@/pages/connect/InquiryRoute';
 import { isConsentNoticeReady, isProductInquiryOpen } from '@/data/products/product-inquiry';
 
-const featureState = vi.hoisted(() => ({ kfdeStudio: true, productInquiry: false }));
+const featureState = vi.hoisted(() => ({ fdePlatform: true, productInquiry: false }));
 
 vi.mock('@/config/features', () => ({ features: featureState }));
 
@@ -39,16 +39,16 @@ describe('InquiryRoute', () => {
   });
 
   it('공개 설정이 꺼져 있으면 product 값이 있어도 기존 페이지를 보여 준다', () => {
-    renderAt('/connect/inquiry?product=kfde-studio');
+    renderAt('/connect/inquiry?product=fde-platform');
 
     expect(screen.getByText('기존 협업 문의 페이지')).toBeInTheDocument();
   });
 
   it('공개 설정이 켜져 있으면 제품 문의 양식을 보여 준다', async () => {
     featureState.productInquiry = true;
-    renderAt('/connect/inquiry?product=kfde-studio');
+    renderAt('/connect/inquiry?product=fde-platform');
 
-    expect(await screen.findByText('제품 문의 양식: kfde-studio')).toBeInTheDocument();
+    expect(await screen.findByText('제품 문의 양식: fde-platform')).toBeInTheDocument();
   });
 
   it('등록되지 않은 제품이면 기존 페이지를 보여 준다', () => {

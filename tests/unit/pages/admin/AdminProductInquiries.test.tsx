@@ -14,7 +14,7 @@ vi.mock('@/hooks/products/useProductInquiries', () => ({
 
 const inquiry: ProductInquiry = {
   id: 'inquiry-1',
-  product_id: 'kfde-studio',
+  product_id: 'fde-platform',
   company: '예시 회사',
   name: '홍길동',
   email: 'hong@example.com',
@@ -43,7 +43,7 @@ describe('AdminProductInquiries', () => {
     render(<AdminProductInquiries />);
 
     const row = screen.getByRole('row', { name: /예시 회사/ });
-    expect(within(row).getByText('K-FDE Studio')).toBeInTheDocument();
+    expect(within(row).getByText('FDE Platform')).toBeInTheDocument();
     expect(within(row).getByText('홍길동')).toBeInTheDocument();
     expect(within(row).getByText('자체 서버')).toBeInTheDocument();
     expect(within(row).getByRole('combobox', { name: '예시 회사 문의 상태' })).toHaveTextContent('접수');

@@ -86,7 +86,7 @@ app.use('*', authMiddleware);
 app.route('/api/v1/product-inquiries', productInquiries);
 
 const validBody = {
-  product_id: 'kfde-studio',
+  product_id: 'fde-platform',
   company: '예시 회사',
   name: '홍길동',
   email: 'Hong@Example.com',
@@ -154,7 +154,7 @@ describe('제품 문의 API', () => {
     expect(response.status).toBe(201);
     expect(rows).toHaveLength(1);
     expect(rows[0]).toMatchObject({
-      product_id: 'kfde-studio',
+      product_id: 'fde-platform',
       company: '예시 회사',
       email: 'hong@example.com',
       phone: null,
