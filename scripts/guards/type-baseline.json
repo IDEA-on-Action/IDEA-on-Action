@@ -1,5 +1,5 @@
 {
-  "note": "타입 오류 기준선. 오류를 고친 뒤 `npm run typecheck:baseline -- --update` 로 갱신합니다. 손으로 수를 늘리지 마세요.",
+  "note": "타입 오류 기준선. 오류를 고친 뒤 `npm run typecheck:baseline -- --update` 로 낮춥니다. 갱신은 줄어드는 방향만 허용되며, 늘리려면 --allow-increase 와 커밋 사유가 필요합니다.",
   "typescript": "5.8.3",
   "projects": {
     "tsconfig.app.json": {

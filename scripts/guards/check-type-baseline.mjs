@@ -12,7 +12,9 @@
  *
  * 사용법
  *   node scripts/guards/check-type-baseline.mjs           검사
- *   node scripts/guards/check-type-baseline.mjs --update  기준선 갱신(오류를 고친 뒤 실행)
+ *   node scripts/guards/check-type-baseline.mjs --update  기준선 갱신(오류를 고친 뒤 실행).
+ *     줄어드는 방향만 허용합니다. 어느 파일이든 늘어난 상태면 갱신을 거부합니다(종료 코드 1).
+ *     의도적으로 늘려야 하면 --allow-increase 를 함께 붙이고 커밋 메시지에 사유를 적습니다.
  *
  * 결과
  *   - 통과: 종료 코드 0
@@ -128,8 +130,30 @@ function main() {
   }
 
   if (update) {
+    // 갱신은 기준선을 낮추는 방향으로만 한다. 오류가 늘어난 상태에서 --update 를 돌리면
+    // 늘어난 오류가 기준선에 흡수되어 검사가 무력해지기 때문이다.
+    // 처음 만들 때(기준선 파일 없음)와 --allow-increase 를 명시했을 때만 늘어난 값을 기록한다.
+    const allowIncrease = process.argv.includes('--allow-increase');
+    const previous = fs.existsSync(BASELINE_PATH)
+      ? JSON.parse(fs.readFileSync(BASELINE_PATH, 'utf8'))
+      : null;
+    if (previous && !allowIncrease) {
+      const grown = [];
+      for (const [project, r] of Object.entries(measured)) {
+        const base = previous.projects?.[project]?.files ?? {};
+        for (const [file, count] of Object.entries(r.files)) {
+          if (count > (base[file] ?? 0)) grown.push(`  ${file}: ${base[file] ?? 0} -> ${count} (${project})`);
+        }
+      }
+      if (grown.length > 0) {
+        console.error(`갱신 거부: 기준선보다 오류가 늘어난 파일 ${grown.length}개가 있습니다.`);
+        console.error(grown.join('\n'));
+        console.error('늘어난 오류를 먼저 고치세요. 의도적으로 늘려야 한다면 --allow-increase 를 붙이고, 커밋 메시지에 사유를 적으세요.');
+        process.exit(1);
+      }
+    }
     const baseline = {
-      note: '타입 오류 기준선. 오류를 고친 뒤 `npm run typecheck:baseline -- --update` 로 갱신합니다. 손으로 수를 늘리지 마세요.',
+      note: '타입 오류 기준선. 오류를 고친 뒤 `npm run typecheck:baseline -- --update` 로 낮춥니다. 갱신은 줄어드는 방향만 허용되며, 늘리려면 --allow-increase 와 커밋 사유가 필요합니다.',
       typescript: JSON.parse(fs.readFileSync(path.join(ROOT, 'node_modules', 'typescript', 'package.json'), 'utf8')).version,
       projects: Object.fromEntries(
         Object.entries(measured).map(([p, r]) => [p, { total: r.total, files: sortObject(r.files) }]),
