@@ -6,7 +6,8 @@
  * 조용히 지나갑니다. 이 검사는 매 CI 마다 운영에 올라간 버전을 Cloudflare API 로 읽어 main 과 비교합니다.
  *
  * 비교 방법
- *   1. 배포 기록에 커밋이 있으면(정확): `npm run deploy:worker` 는 버전 메시지에 `commit:<SHA>` 를 남긴다.
+ *   1. 배포 기록에 커밋이 있으면(정확): `npm run deploy:worker` 는 배포 버전에 일반 변수 `DEPLOY_COMMIT=<SHA>` 를 남긴다
+ *      (버전 메시지 `commit:<SHA>` 도 읽는다).
  *      그 커밋부터 HEAD 까지 배포 영향이 있는 cloudflare-workers/ 변경이 있으면 경고한다.
  *   2. 배포 기록에 커밋이 없으면(추정): 마지막 배포 시각과, 배포 영향이 있는 마지막 Workers 커밋 시각을 비교한다.
  *      오래된 로컬 사본으로 배포한 경우(배포 시각은 늦지만 내용은 옛것)는 이 방법으로 잡지 못한다.
@@ -18,7 +19,7 @@
  * 환경 변수
  *   CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID   Workers 읽기 권한이 있는 토큰
  *   WORKER_DEPLOY_FIXTURE                         시험용. API 대신 이 JSON 파일을 읽는다
- *                                                 형식: { "deployments": [...], "versions": { "<id>": { "annotations": {...} } } }
+ *                                                 형식: { "deployments": [...], "versions": { "<id>": { 버전 상세 API 의 result } } }
  */
 
 import fs from 'node:fs';
@@ -27,6 +28,14 @@ import { ROOT, git } from './lib/git-base.mjs';
 import { WORKER_DIR, workerDiff, deploySteps, changedMigrationWarning } from './lib/worker-diff.mjs';
 
 const COMMIT_RE = /commit:([0-9a-f]{40})/;
+const SHA_RE = /^[0-9a-f]{40}$/;
+
+/** 버전 상세에서 배포 커밋을 읽는다. DEPLOY_COMMIT 변수가 우선, 없으면 버전 메시지. */
+export function commitOf(version) {
+  const v = version?.resources?.bindings?.find((b) => b?.name === 'DEPLOY_COMMIT')?.text ?? '';
+  if (SHA_RE.test(v)) return v;
+  return (version?.annotations?.['workers/message'] ?? '').match(COMMIT_RE)?.[1] ?? null;
+}
 
 function summary(text) {
   const file = process.env.GITHUB_STEP_SUMMARY;
@@ -73,7 +82,7 @@ async function loadDeployment(name) {
   const latest = pickLatest(deployments, () => null);
   if (!latest) return null;
   const version = await cfGet(`${base}/versions/${latest.versionId}`);
-  return { ...latest, message: version?.annotations?.['workers/message'] ?? '' };
+  return { ...latest, commit: commitOf(version) };
 }
 
 function pickLatest(deployments, versionOf) {
@@ -86,7 +95,7 @@ function pickLatest(deployments, versionOf) {
     createdOn: latest.created_on,
     versionId,
     percentage: top?.percentage,
-    message: v?.annotations?.['workers/message'] ?? '',
+    commit: commitOf(v),
   };
 }
 
@@ -144,10 +153,8 @@ async function main() {
   if (!dep) return unmeasured(`${name} 의 배포 기록이 없습니다.`);
 
   console.log(`운영 배포: ${kst(dep.createdOn)}, 버전 ${dep.versionId} (${dep.percentage ?? '?'}%)`);
-  const m = dep.message.match(COMMIT_RE);
-
-  if (m) {
-    const sha = m[1];
+  if (dep.commit) {
+    const sha = dep.commit;
     console.log(`배포 기록의 커밋: ${sha.slice(0, 7)}`);
     const exists = git(['cat-file', '-e', `${sha}^{commit}`]);
     if (exists.status !== 0) {
@@ -165,7 +172,7 @@ async function main() {
 
   // 커밋 기록이 없는 배포: 시각으로 추정한다.
   const notice =
-    '배포 기록에 커밋이 없어 시각으로 추정했습니다. 오래된 로컬 사본으로 배포한 경우는 이 방법으로 잡지 못합니다. ' +
+    '배포 기록에 커밋(DEPLOY_COMMIT)이 없어 시각으로 추정했습니다. 오래된 로컬 사본으로 배포한 경우는 이 방법으로 잡지 못합니다. ' +
     '앞으로는 `npm run deploy:worker` 로 배포하면 커밋이 기록되어 정확히 비교됩니다.';
   console.log(`::notice title=운영 Workers 비교는 추정::${notice}`);
   const deployedAt = new Date(dep.createdOn);

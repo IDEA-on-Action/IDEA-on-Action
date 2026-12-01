@@ -3,7 +3,8 @@
  * API 서버(Cloudflare Workers) 운영 배포
  *
  * `cd cloudflare-workers && npx wrangler deploy` 를 감싸서, 배포 전에 다음을 확인하고
- * 배포 기록(버전 메시지)에 `commit:<SHA>` 를 남깁니다. CI 의 check-worker-deploy-drift.mjs 가
+ * 배포되는 버전에 일반 변수 `DEPLOY_COMMIT=<SHA>` 를 넣어 커밋을 남깁니다(`--var`).
+ * wrangler 4.54 의 `deploy` 에는 `--message` 가 없어서 변수로 기록합니다. CI 의 check-worker-deploy-drift.mjs 가
  * 이 기록으로 운영 배포본이 main 보다 뒤처졌는지 정확히 판단합니다.
  *
  * 배포 전 확인(하나라도 어긋나면 배포하지 않음)
@@ -76,9 +77,8 @@ if (checkOnly) {
 }
 
 // 배포
-const message = `commit:${head}`;
-console.log(`\nwrangler deploy --message ${message}`);
-const dep = run('npx', ['wrangler', 'deploy', '--message', message], { cwd: WORKER_DIR, inherit: true });
+console.log(`\nwrangler deploy --var DEPLOY_COMMIT:${head}`);
+const dep = run('npx', ['wrangler', 'deploy', '--var', `DEPLOY_COMMIT:${head}`], { cwd: WORKER_DIR, inherit: true });
 
 // 성공 판정: 배포 기록의 최신 버전 메시지에 이번 커밋이 있는가
 const list = run('npx', ['wrangler', 'deployments', 'list', '--json'], { cwd: WORKER_DIR });
@@ -95,13 +95,14 @@ if (!latestVersion?.version_id) {
   process.exit(2);
 }
 const view = run('npx', ['wrangler', 'versions', 'view', latestVersion.version_id, '--json'], { cwd: WORKER_DIR });
-let deployedMessage = '';
+let deployedCommit = '';
 try {
-  deployedMessage = JSON.parse(view.out)?.annotations?.['workers/message'] ?? '';
+  const bindings = JSON.parse(view.out)?.resources?.bindings ?? [];
+  deployedCommit = bindings.find((b) => b?.name === 'DEPLOY_COMMIT')?.text ?? '';
 } catch {
   // 빈 값으로 둔다
 }
-if (deployedMessage.includes(head)) {
+if (deployedCommit === head) {
   console.log(`\n배포 확인: 버전 ${latestVersion.version_id} (${latestVersion.percentage}%) 에 커밋 ${head.slice(0, 7)} 이 기록되었습니다.`);
   if (dep.status !== 0) {
     console.log('참고: wrangler 는 오류로 끝났지만 배포는 반영되었습니다. 보통 라우트 갱신 권한 부족이며, 라우트가 이미 연결돼 있으면 영향이 없습니다.');
