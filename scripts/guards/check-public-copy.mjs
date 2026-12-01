@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * 공개 문구 검사 (K-FDE Studio 소개 페이지)
+ * 공개 문구 검사 (FDE Platform 소개 페이지)
  *
  * 검사 항목
  *   1. 긴 줄표(U+2014, U+2015)가 공개 문구에 없는지
@@ -29,8 +29,8 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '.
 
 /** 검사 대상 파일. 화면 문구가 들어가는 파일을 추가하면 여기에도 추가합니다. */
 export const TARGET_FILES = [
-  'src/data/products/kfde-studio.ts',
-  'src/pages/services-platform/KfdeStudioPage.tsx',
+  'src/data/products/fde-platform.ts',
+  'src/pages/services-platform/FdePlatformPage.tsx',
 ];
 
 const LONG_DASHES = ['—', '―'];

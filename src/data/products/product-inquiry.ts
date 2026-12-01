@@ -5,10 +5,10 @@
  */
 
 import { features } from '@/config/features';
-import { KFDE_STUDIO_PRODUCT_ID } from './kfde-studio';
+import { FDE_PLATFORM_PRODUCT_ID } from './fde-platform';
 
 export const PRODUCT_INQUIRY_PRODUCTS = {
-  [KFDE_STUDIO_PRODUCT_ID]: { name: 'K-FDE Studio', backTo: '/services/kfde-studio' },
+  [FDE_PLATFORM_PRODUCT_ID]: { name: 'FDE Platform', backTo: '/services/fde-platform' },
 } as const;
 
 export type ProductInquiryProductId = keyof typeof PRODUCT_INQUIRY_PRODUCTS;

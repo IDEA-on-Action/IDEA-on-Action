@@ -2,11 +2,11 @@ import { render, screen } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { MemoryRouter } from 'react-router-dom';
 import type { ReactNode } from 'react';
-import KfdeStudioPage from '@/pages/services-platform/KfdeStudioPage';
-import { kfdeStudioCopy as copy } from '@/data/products/kfde-studio';
+import FdePlatformPage from '@/pages/services-platform/FdePlatformPage';
+import { fdePlatformCopy as copy } from '@/data/products/fde-platform';
 import { readFeatures } from '@/config/features';
 
-const featureState = vi.hoisted(() => ({ kfdeStudio: true, productInquiry: false }));
+const featureState = vi.hoisted(() => ({ fdePlatform: true, productInquiry: false }));
 
 vi.mock('@/config/features', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/config/features')>()),
@@ -24,11 +24,11 @@ vi.mock('@/components/shared/SEO', () => ({
 const renderPage = () =>
   render(
     <MemoryRouter>
-      <KfdeStudioPage />
+      <FdePlatformPage />
     </MemoryRouter>
   );
 
-describe('KfdeStudioPage', () => {
+describe('FdePlatformPage', () => {
   beforeEach(() => {
     featureState.productInquiry = false;
   });
@@ -36,7 +36,7 @@ describe('KfdeStudioPage', () => {
   it('머리 구역에 제품명, 한 줄 소개, 현재 단계를 보여 준다', () => {
     renderPage();
 
-    expect(screen.getByRole('heading', { level: 1, name: 'K-FDE Studio' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'FDE Platform' })).toBeInTheDocument();
     expect(
       screen.getByText(
         '업무 개념을 온톨로지로 정의하고, AI 에이전트가 그 정의 위에서 조치를 제안하며 사람이 승인하도록 만드는 온톨로지 기반 AI 에이전트 플랫폼입니다.'
@@ -112,7 +112,7 @@ describe('KfdeStudioPage', () => {
     const links = screen.getAllByRole('link', { name: /도입 문의/ });
     expect(links).toHaveLength(2);
     links.forEach((link) => {
-      expect(link).toHaveAttribute('href', '/connect/inquiry?product=kfde-studio');
+      expect(link).toHaveAttribute('href', '/connect/inquiry?product=fde-platform');
     });
   });
 
@@ -125,13 +125,13 @@ describe('KfdeStudioPage', () => {
 
 describe('readFeatures', () => {
   it("값이 정확히 'true' 일 때만 켜진다", () => {
-    expect(readFeatures({})).toEqual({ kfdeStudio: false, productInquiry: false });
+    expect(readFeatures({})).toEqual({ fdePlatform: false, productInquiry: false });
     expect(readFeatures({ VITE_FEATURE_KFDE_STUDIO: 'false', VITE_FEATURE_PRODUCT_INQUIRY: '1' })).toEqual({
-      kfdeStudio: false,
+      fdePlatform: false,
       productInquiry: false,
     });
     expect(readFeatures({ VITE_FEATURE_KFDE_STUDIO: 'true', VITE_FEATURE_PRODUCT_INQUIRY: 'true' })).toEqual({
-      kfdeStudio: true,
+      fdePlatform: true,
       productInquiry: true,
     });
   });

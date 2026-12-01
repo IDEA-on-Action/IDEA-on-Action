@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { isProductInquiryOpen } from "@/data/products/product-inquiry";
 import { cn } from "@/lib/utils";
-import { KFDE_STUDIO_INQUIRY_PATH, KFDE_STUDIO_PATH, kfdeStudioCopy as copy } from "@/data/products/kfde-studio";
+import { FDE_PLATFORM_INQUIRY_PATH, FDE_PLATFORM_PATH, fdePlatformCopy as copy } from "@/data/products/fde-platform";
 
 /**
  * 공개 문구판의 표를 그대로 옮기는 표.
@@ -63,7 +63,7 @@ function InquiryButton({ className }: { className?: string }) {
 
   return (
     <Button asChild size="lg" className={className}>
-      <Link to={KFDE_STUDIO_INQUIRY_PATH}>
+      <Link to={FDE_PLATFORM_INQUIRY_PATH}>
         {copy.inquiryButton}
         <ArrowRight className="ml-2 h-4 w-4" aria-hidden="true" />
       </Link>
@@ -71,18 +71,18 @@ function InquiryButton({ className }: { className?: string }) {
   );
 }
 
-export default function KfdeStudioPage() {
+export default function FdePlatformPage() {
   return (
     <PageLayout maxWidth="xl">
       <SEO
         title={copy.name}
         description={copy.tagline}
-        canonical={KFDE_STUDIO_PATH}
+        canonical={FDE_PLATFORM_PATH}
         ogType="product"
         breadcrumbs={[
           { name: "홈", url: "/" },
           { name: "서비스", url: "/services" },
-          { name: copy.name, url: KFDE_STUDIO_PATH },
+          { name: copy.name, url: FDE_PLATFORM_PATH },
         ]}
       />
 
@@ -111,8 +111,8 @@ export default function KfdeStudioPage() {
         </header>
 
         {/* 2. 한눈에 보기 */}
-        <section aria-labelledby="kfde-flow" className="flex flex-col gap-4">
-          <h2 id="kfde-flow" className="text-2xl font-semibold md:text-3xl">
+        <section aria-labelledby="fde-flow" className="flex flex-col gap-4">
+          <h2 id="fde-flow" className="text-2xl font-semibold md:text-3xl">
             {copy.flow.title}
           </h2>
           <div className="rounded-lg border bg-card p-4 md:p-6">
@@ -156,16 +156,16 @@ export default function KfdeStudioPage() {
         </section>
 
         {/* 3. 무엇이 달라집니까 */}
-        <section aria-labelledby="kfde-changes" className="flex flex-col gap-4">
-          <h2 id="kfde-changes" className="text-2xl font-semibold md:text-3xl">
+        <section aria-labelledby="fde-changes" className="flex flex-col gap-4">
+          <h2 id="fde-changes" className="text-2xl font-semibold md:text-3xl">
             {copy.changes.title}
           </h2>
           <CopyTable caption={copy.changes.title} headers={copy.changes.headers} rows={copy.changes.rows} />
         </section>
 
         {/* 4. 다섯 영역과 기반 */}
-        <section aria-labelledby="kfde-areas" className="flex flex-col gap-4">
-          <h2 id="kfde-areas" className="text-2xl font-semibold md:text-3xl">
+        <section aria-labelledby="fde-areas" className="flex flex-col gap-4">
+          <h2 id="fde-areas" className="text-2xl font-semibold md:text-3xl">
             {copy.areas.title}
           </h2>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -191,12 +191,12 @@ export default function KfdeStudioPage() {
         </section>
 
         {/* 5. 검증 결과와 로드맵 */}
-        <section aria-labelledby="kfde-proof" className="flex flex-col gap-4">
-          <h2 id="kfde-proof" className="text-2xl font-semibold md:text-3xl">
+        <section aria-labelledby="fde-proof" className="flex flex-col gap-4">
+          <h2 id="fde-proof" className="text-2xl font-semibold md:text-3xl">
             {copy.proof.title}
           </h2>
           <CopyTable caption={copy.proof.title} headers={copy.proof.headers} rows={copy.proof.rows} />
-          <h2 id="kfde-roadmap" className="mt-6 text-2xl font-semibold md:text-3xl">
+          <h2 id="fde-roadmap" className="mt-6 text-2xl font-semibold md:text-3xl">
             {copy.roadmap.title}
           </h2>
           <CopyTable caption={copy.roadmap.title} headers={copy.roadmap.headers} rows={copy.roadmap.rows} />
@@ -204,9 +204,9 @@ export default function KfdeStudioPage() {
         </section>
 
         {/* 6. 도입 문의 */}
-        <section aria-labelledby="kfde-inquiry">
+        <section aria-labelledby="fde-inquiry">
           <div className="flex flex-col gap-4 rounded-lg border border-primary bg-card p-6">
-            <h2 id="kfde-inquiry" className="text-2xl font-semibold md:text-3xl">
+            <h2 id="fde-inquiry" className="text-2xl font-semibold md:text-3xl">
               {copy.inquiry.title}
             </h2>
             <p className="max-w-3xl">{copy.inquiry.body}</p>

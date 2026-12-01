@@ -4,7 +4,7 @@
  * - 메일 본문 작성
  */
 
-export const PRODUCT_IDS = ['kfde-studio'] as const;
+export const PRODUCT_IDS = ['fde-platform'] as const;
 export const ROLES = ['business', 'planning', 'data_it', 'purchasing', 'other'] as const;
 export const DEPLOYMENTS = ['customer_cloud', 'on_premise', 'undecided'] as const;
 export const TIMELINES = ['within_3_months', 'within_6_months', 'undecided'] as const;
@@ -13,7 +13,7 @@ export const STATUSES = ['received', 'contacted', 'in_progress', 'closed'] as co
 export type ProductInquiryStatus = (typeof STATUSES)[number];
 
 export const PRODUCT_NAMES: Record<(typeof PRODUCT_IDS)[number], string> = {
-  'kfde-studio': 'K-FDE Studio',
+  'fde-platform': 'FDE Platform',
 };
 
 export const ROLE_LABELS: Record<(typeof ROLES)[number], string> = {

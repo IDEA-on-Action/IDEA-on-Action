@@ -1,19 +1,20 @@
 /**
- * K-FDE Studio 소개 페이지 공개 문구
+ * FDE Platform 소개 페이지 공개 문구
  *
  * 문구 원본은 「K-FDE Studio 웹 게시용 소개 (상품 소개서 v0.1)」 공개 문구판입니다.
- * 이 파일의 문장은 공개 문구판과 글자 단위로 같아야 하며, 새 문장을 지어 넣지 않습니다.
+ * 2026-12-01 에 제품명을 FDE Platform 으로, 제공사를 생각과행동으로 바꾸고 특허 안내 한 줄을 더했습니다.
+ * 그 밖의 문장은 공개 문구판과 글자 단위로 같아야 하며, 새 문장을 지어 넣지 않습니다.
  * CI 의 `scripts/guards/check-public-copy.mjs` 가 이 파일을 금칙어와 긴 줄표 검사 대상으로 읽습니다.
  */
 
-export const KFDE_STUDIO_PRODUCT_ID = 'kfde-studio';
-export const KFDE_STUDIO_PATH = '/services/kfde-studio';
-export const KFDE_STUDIO_INQUIRY_PATH = '/connect/inquiry?product=kfde-studio';
+export const FDE_PLATFORM_PRODUCT_ID = 'fde-platform';
+export const FDE_PLATFORM_PATH = '/services/fde-platform';
+export const FDE_PLATFORM_INQUIRY_PATH = '/connect/inquiry?product=fde-platform';
 
-export const kfdeStudioCopy = {
-  provider: 'KT DS',
-  eyebrow: 'KT DS · 상품 소개서',
-  name: 'K-FDE Studio',
+export const fdePlatformCopy = {
+  provider: '생각과행동',
+  eyebrow: '생각과행동 · 상품 소개서',
+  name: 'FDE Platform',
   tagline:
     '업무 개념을 온톨로지로 정의하고, AI 에이전트가 그 정의 위에서 조치를 제안하며 사람이 승인하도록 만드는 온톨로지 기반 AI 에이전트 플랫폼입니다.',
   stage: '현재 단계: 개발 중 (Incubation)',
@@ -37,7 +38,7 @@ export const kfdeStudioCopy = {
 
   changes: {
     title: '무엇이 달라집니까',
-    headers: ['고민', '지금', 'K-FDE Studio 를 쓰면'],
+    headers: ['고민', '지금', 'FDE Platform 를 쓰면'],
     rows: [
       [
         'AI 답변의 근거',
@@ -136,6 +137,7 @@ export const kfdeStudioCopy = {
       ['기존 시스템 연동', '고객의 기존 포털과 에이전트는 API 와 MCP 로 같은 온톨로지를 호출합니다'],
       ['데이터 소유', '온톨로지 정의와 데이터, 결정 이력은 고객 환경의 표준 데이터베이스에 남아 고객이 소유합니다'],
       ['설치 형태와 사양', '고객 환경을 확인한 뒤 정합니다'],
+      ['특허', '핵심 기술의 특허 출원을 준비하고 있습니다'],
     ],
   },
 
@@ -161,5 +163,5 @@ export const kfdeStudioCopy = {
     body: '가격, 사용권 조건, 지원 조건은 이 소개서에 싣지 않고 별도 문의로 안내합니다. 문의하실 때 적용하려는 업무와 설치 환경(고객 클라우드 또는 자체 서버)을 알려 주시면 검토가 빨라집니다.',
   },
 
-  footer: ['K-FDE Studio 상품 소개서 v0.1', '2026-11-27', '제공사 KT DS'],
+  footer: ['FDE Platform 상품 소개서 v0.1', '2026-12-01', '제공사 생각과행동'],
 } as const;

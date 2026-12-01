@@ -34,7 +34,7 @@ describe('ProductInquiryForm', () => {
   });
 
   it('항목 9개를 보여 준다', () => {
-    render(<ProductInquiryForm productId="kfde-studio" turnstileSiteKey="" />);
+    render(<ProductInquiryForm productId="fde-platform" turnstileSiteKey="" />);
 
     ['회사 또는 기관명 *', '이름 *', '업무 메일 *', '연락처', '적용하려는 업무 *'].forEach((label) => {
       expect(screen.getByLabelText(label)).toBeInTheDocument();
@@ -46,7 +46,7 @@ describe('ProductInquiryForm', () => {
   });
 
   it('수집 항목, 처리 주체, 이용 목적, 보유 기간을 양식 아래에 보여 준다', () => {
-    render(<ProductInquiryForm productId="kfde-studio" turnstileSiteKey="" />);
+    render(<ProductInquiryForm productId="fde-platform" turnstileSiteKey="" />);
 
     expect(screen.getByText(/회사 또는 기관명, 이름, 업무 메일/)).toBeInTheDocument();
     expect(screen.getByText('생각과행동 (IDEA on Action)')).toBeInTheDocument();
@@ -57,7 +57,7 @@ describe('ProductInquiryForm', () => {
 
   it('필수 항목이 비어 있으면 제출하지 않는다', async () => {
     const user = userEvent.setup();
-    render(<ProductInquiryForm productId="kfde-studio" turnstileSiteKey="" />);
+    render(<ProductInquiryForm productId="fde-platform" turnstileSiteKey="" />);
 
     await user.click(screen.getByRole('button', { name: '문의 보내기' }));
 
@@ -69,7 +69,7 @@ describe('ProductInquiryForm', () => {
 
   it('적용하려는 업무가 20자 미만이면 제출하지 않는다', async () => {
     const user = userEvent.setup();
-    render(<ProductInquiryForm productId="kfde-studio" turnstileSiteKey="" />);
+    render(<ProductInquiryForm productId="fde-platform" turnstileSiteKey="" />);
 
     await user.type(screen.getByLabelText('적용하려는 업무 *'), '짧은 내용');
     await user.click(screen.getByRole('button', { name: '문의 보내기' }));
@@ -80,7 +80,7 @@ describe('ProductInquiryForm', () => {
 
   it('동의 체크가 없으면 제출하지 않는다', async () => {
     const user = userEvent.setup();
-    render(<ProductInquiryForm productId="kfde-studio" turnstileSiteKey="" />);
+    render(<ProductInquiryForm productId="fde-platform" turnstileSiteKey="" />);
 
     await fillRequired(user);
     await chooseDeployment(user);
@@ -92,7 +92,7 @@ describe('ProductInquiryForm', () => {
 
   it('필수 항목과 동의를 채우면 제품 식별자와 함께 제출하고 접수 안내를 보여 준다', async () => {
     const user = userEvent.setup();
-    render(<ProductInquiryForm productId="kfde-studio" turnstileSiteKey="" />);
+    render(<ProductInquiryForm productId="fde-platform" turnstileSiteKey="" />);
 
     await fillRequired(user);
     await chooseDeployment(user);
@@ -101,7 +101,7 @@ describe('ProductInquiryForm', () => {
 
     await waitFor(() => expect(submitMock).toHaveBeenCalledTimes(1));
     expect(submitMock.mock.calls[0][0]).toMatchObject({
-      product_id: 'kfde-studio',
+      product_id: 'fde-platform',
       company: '예시 회사',
       name: '홍길동',
       email: 'hong@example.com',
@@ -116,7 +116,7 @@ describe('ProductInquiryForm', () => {
   it('접수에 실패하면 오류를 보여 주고 양식을 유지한다', async () => {
     submitMock.mockRejectedValue(new Error('제품 문의 접수가 아직 열려 있지 않습니다.'));
     const user = userEvent.setup();
-    render(<ProductInquiryForm productId="kfde-studio" turnstileSiteKey="" />);
+    render(<ProductInquiryForm productId="fde-platform" turnstileSiteKey="" />);
 
     await fillRequired(user);
     await chooseDeployment(user);
@@ -128,7 +128,7 @@ describe('ProductInquiryForm', () => {
   });
 
   it('Turnstile 사이트 키가 있으면 확인이 끝나기 전에는 제출 버튼을 막는다', () => {
-    render(<ProductInquiryForm productId="kfde-studio" turnstileSiteKey="site-key" />);
+    render(<ProductInquiryForm productId="fde-platform" turnstileSiteKey="site-key" />);
 
     expect(screen.getByTestId('turnstile-widget')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: '문의 보내기' })).toBeDisabled();
