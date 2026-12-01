@@ -70,7 +70,7 @@ jobs:
     name: Lint & Type Check
     runs-on: ubuntu-latest
     needs: setup
-    timeout-minutes: 5
+    timeout-minutes: 10
 
     steps:
       - name: Checkout code
@@ -93,8 +93,10 @@ jobs:
       - name: Run ESLint
         run: npm run lint
 
-      - name: TypeScript Type Check
-        run: npx tsc --noEmit
+      # 루트 tsconfig.json 은 references 만 있어 `tsc --noEmit` 으로는 파일을 하나도 검사하지 않는다.
+      # 기존 타입 오류가 많아 전체 통과를 요구하지 않고, 파일별 기준선보다 늘어나는 것만 막는다.
+      - name: TypeScript Type Check (기준선 대비 증가 차단)
+        run: npm run typecheck:baseline
 
       # 공개 문구 검사: 금칙어와 긴 줄표. 금칙어 목록은 저장소에 두지 않고 시크릿으로 받는다.
       # 목록이 없으면 금칙어 검사는 통과가 아니라 미측정으로 기록된다.
