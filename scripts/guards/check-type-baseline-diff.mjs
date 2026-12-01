@@ -25,17 +25,10 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { spawnSync } from 'node:child_process';
-import { fileURLToPath } from 'node:url';
+import { ROOT, git, resolveBase as resolveBaseCommit } from './lib/git-base.mjs';
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const BASELINE_REL = 'scripts/guards/type-baseline.json';
 const MARKER_RE = /^Type-Baseline-Increase:[ \t]*(\S.*)$/m;
-
-function git(args) {
-  const res = spawnSync('git', args, { cwd: ROOT, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
-  return { status: res.status ?? 1, out: (res.stdout ?? '').trim(), err: (res.stderr ?? '').trim() };
-}
 
 function unmeasured(msg) {
   console.error(`미측정: ${msg}`);
@@ -67,17 +60,10 @@ export function findIncreases(before, after) {
 }
 
 function resolveBase(arg) {
-  let base = (arg ?? process.env.BASE_SHA ?? '').trim();
-  if (!base || /^0+$/.test(base)) {
-    const mb = git(['merge-base', 'HEAD', 'origin/main']);
-    if (mb.status !== 0 || !mb.out) unmeasured(`비교 기준을 정하지 못했습니다(BASE_SHA 없음, origin/main merge-base 실패: ${mb.err})`);
-    console.log(`비교 기준: origin/main 과의 merge-base ${mb.out.slice(0, 7)} (BASE_SHA 가 비었거나 새 브랜치)`);
-    return mb.out;
-  }
-  const v = git(['rev-parse', '--verify', '--quiet', `${base}^{commit}`]);
-  if (v.status !== 0 || !v.out) unmeasured(`비교 기준 커밋 ${base} 를 저장소에서 찾지 못했습니다. checkout 의 fetch-depth 를 확인하세요.`);
-  console.log(`비교 기준: ${v.out.slice(0, 7)}`);
-  return v.out;
+  const r = resolveBaseCommit(arg);
+  if (r.error) unmeasured(r.error);
+  console.log(`비교 기준: ${r.label}`);
+  return r.sha;
 }
 
 function main() {

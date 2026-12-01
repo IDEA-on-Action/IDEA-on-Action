@@ -108,6 +108,13 @@ jobs:
         env:
           BASE_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
 
+      # CI 는 Workers(API 서버)를 배포하지 않는다. cloudflare-workers/ 변경이 있으면 수동 배포가
+      # 필요하다는 경고를 남긴다(막지 않음). 2026-01-04 이후 11개월간 Workers 가 미배포였던 재발 방지.
+      - name: Workers 변경 경고 (수동 배포 필요 여부)
+        run: node scripts/guards/check-worker-changes.mjs
+        env:
+          BASE_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
+
       # 공개 문구 검사: 금칙어와 긴 줄표. 금칙어 목록은 저장소에 두지 않고 시크릿으로 받는다.
       # 목록이 없으면 금칙어 검사는 통과가 아니라 미측정으로 기록된다.
       - name: Check public copy (FDE Platform)
