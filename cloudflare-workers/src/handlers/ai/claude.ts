@@ -11,6 +11,13 @@
 import { Hono } from 'hono';
 import { AppType } from '../../types';
 import { requireAuth } from '../../middleware/auth';
+import {
+  DAILY_LIMIT_PER_USER,
+  clampMaxTokens,
+  kstDateKey,
+  nextKstMidnight,
+  resolveModel,
+} from '../../lib/ai-limits';
 
 const claudeAI = new Hono<AppType>();
 
@@ -20,8 +27,7 @@ const claudeAI = new Hono<AppType>();
 
 const CLAUDE_API_URL = 'https://api.anthropic.com/v1/messages';
 const CLAUDE_API_VERSION = '2023-06-01';
-const DEFAULT_MODEL = 'claude-sonnet-5-5';
-const DEFAULT_MAX_TOKENS = 4096;
+// 모델 허용 목록·기본 모델·응답 길이 상한·하루 호출 상한은 lib/ai-limits.ts 에 있다.
 // temperature 는 Anthropic 으로 보내지 않는다. Claude 4.7 이후 모델(claude-sonnet-5-5 포함)은
 // 기본값이 아닌 temperature 를 400 으로 거부한다. 클라이언트가 보낸 값은 받기만 하고 무시한다.
 
@@ -153,7 +159,30 @@ interface RateLimitInfo {
   windowStart: number;
 }
 
+/**
+ * 사용자별 호출 제한: 하루 DAILY_LIMIT_PER_USER 회(KST 자정 초기화) + 분당 RATE_LIMIT_MAX_REQUESTS 회.
+ * 하루 한도를 먼저 보고, 분당 한도까지 통과한 요청만 하루 횟수에 더한다.
+ * KV 는 읽고 쓰는 사이에 다른 요청이 끼어들 수 있어 동시에 보낸 요청 몇 건은 한도를 넘길 수 있다.
+ */
 async function checkRateLimit(
+  kv: KVNamespace,
+  userId: string
+): Promise<{ allowed: boolean; remaining: number; resetAt: number }> {
+  const now = Date.now();
+  const dailyKey = `ratelimit:claude:daily:${userId}:${kstDateKey(now)}`;
+  const dailyCount = Number((await kv.get(dailyKey)) ?? 0) || 0;
+  if (dailyCount >= DAILY_LIMIT_PER_USER) {
+    return { allowed: false, remaining: 0, resetAt: nextKstMidnight(now) };
+  }
+
+  const minute = await checkMinuteLimit(kv, userId);
+  if (minute.allowed) {
+    await kv.put(dailyKey, String(dailyCount + 1), { expirationTtl: 2 * 24 * 60 * 60 });
+  }
+  return minute;
+}
+
+async function checkMinuteLimit(
   kv: KVNamespace,
   userId: string
 ): Promise<{ allowed: boolean; remaining: number; resetAt: number }> {
@@ -222,8 +251,9 @@ async function callClaudeAPI(
       'anthropic-version': CLAUDE_API_VERSION,
     },
     body: JSON.stringify({
-      model: options.model || DEFAULT_MODEL,
-      max_tokens: options.max_tokens || DEFAULT_MAX_TOKENS,
+      // 클라이언트가 보낸 값을 그대로 쓰지 않는다(비용 상한)
+      model: resolveModel(options.model),
+      max_tokens: clampMaxTokens(options.max_tokens),
       system: options.system,
       messages: messages.map((msg) => ({
         role: msg.role,
@@ -279,8 +309,9 @@ async function callVisionAPI(
       'anthropic-version': CLAUDE_API_VERSION,
     },
     body: JSON.stringify({
-      model: options.model || DEFAULT_MODEL,
-      max_tokens: options.maxTokens || DEFAULT_MAX_TOKENS,
+      // 클라이언트가 보낸 값을 그대로 쓰지 않는다(비용 상한)
+      model: resolveModel(options.model),
+      max_tokens: clampMaxTokens(options.maxTokens),
       system: systemPrompt,
       messages: [{ role: 'user', content: userContent }],
       stream: options.stream || false,
@@ -542,7 +573,7 @@ claudeAI.post('/chat/stream', requireAuth, async (c) => {
         }
 
         await logUsage(db, auth.userId!, requestId, '/ai/chat/stream', true, {
-          model: body.model || DEFAULT_MODEL,
+          model: resolveModel(body.model),
           latencyMs: Date.now() - startTime,
         });
 
@@ -757,7 +788,7 @@ claudeAI.post('/vision/stream', requireAuth, async (c) => {
         }
 
         await logUsage(db, auth.userId!, requestId, '/ai/vision/stream', true, {
-          model: body.model || DEFAULT_MODEL,
+          model: resolveModel(body.model),
           latencyMs: Date.now() - startTime,
         });
 
