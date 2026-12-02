@@ -125,8 +125,8 @@ interface AIChatConfig {
 기본 시스템 프롬프트에는 다음 정보가 포함됩니다:
 
 - 회사 정보 (비전, 슬로건)
-- 서비스 라인업 (Minu Find, Frame, Build, Keep)
-- 기술 스택 (React, TypeScript, Supabase, Claude API)
+- 서비스 라인업 (Minu Find, Frame, Build, Keep, FDE Platform)
+- 기술 스택 (React, TypeScript, Cloudflare Workers·D1·R2·Pages, Claude API)
 - 현재 페이지 컨텍스트
 
 커스텀 프롬프트를 제공하면 기본 프롬프트에 추가됩니다.
@@ -181,8 +181,8 @@ const AIChatWidget = lazy(() => import('@/components/ai-chat').then(m => ({ defa
 
 ### 스트리밍이 작동하지 않음
 
-- Supabase Edge Function이 배포되어 있는지 확인
-- `VITE_SUPABASE_URL`과 `VITE_SUPABASE_ANON_KEY`가 설정되어 있는지 확인
+- 로그인했는지 확인 (AI 요청은 Workers 로그인 토큰이 있어야 하며, 로그인하지 않으면 입력창 대신 로그인 안내가 나옵니다)
+- `VITE_WORKERS_API_URL`이 설정되어 있고, Workers(`/api/v1/ai/chat/stream`)가 배포되어 있는지 확인
 - 브라우저 콘솔에서 네트워크 에러 확인
 
 ### 대화가 저장되지 않음

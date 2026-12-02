@@ -413,12 +413,13 @@ function buildSystemPrompt(
 2. **Minu Frame** (문제정의 & RFP): 요구사항 정의, RFP 작성, 제안서 준비
 3. **Minu Build** (프로젝트 진행): MVP/풀스택 개발, 디자인, 프로젝트 관리
 4. **Minu Keep** (운영/유지보수): 모니터링, 버그 수정, 기능 개선
+5. **FDE Platform** (온톨로지 기반 AI 에이전트 플랫폼, 현재 개발 중): 업무 개념을 온톨로지로 정의하고, AI 에이전트가 그 정의 위에서 조치를 제안하면 사람이 승인합니다. 소개 페이지: https://www.ideaonaction.ai/services/fde-platform
 
 기술 스택:
 - 프론트엔드: React, TypeScript, Vite, Tailwind CSS
-- 백엔드: Supabase (PostgreSQL, Edge Functions)
+- 백엔드: Cloudflare Workers (API), Cloudflare D1 (데이터베이스), Cloudflare R2 (파일 저장소)
 - AI 통합: Claude API (Anthropic)
-- 인프라: Vercel, PWA`;
+- 인프라: Cloudflare Pages, PWA`;
 
   // 페이지 컨텍스트 추가
   let contextPrompt = `\n\n현재 페이지: ${pageContext.path}`;
