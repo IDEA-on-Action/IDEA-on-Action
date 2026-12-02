@@ -197,7 +197,10 @@ app.route('/cron/subscriptions', subscriptionProcessor);
 app.route('/profile', profileSync);
 
 // AI (Phase 11)
+// 프론트엔드(useClaudeStreaming, useClaudeChat, useClaudeVision, ImageAnalyzer)는 /api/v1/ai/* 를 호출한다.
+// 다른 API 처럼 /api/v1 아래에도 두고, 기존 /ai/* 는 호환을 위해 유지한다.
 app.route('/ai', claudeAI);
+app.route('/api/v1/ai', claudeAI);
 
 // Webhooks (Phase 12)
 app.route('/webhooks', webhookSend);
