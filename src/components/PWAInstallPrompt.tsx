@@ -64,7 +64,9 @@ export function PWAInstallPrompt() {
   if (!showPrompt || !deferredPrompt) return null;
 
   return (
-    <div className="fixed bottom-4 left-4 right-4 md:left-auto md:right-4 md:w-96 z-50">
+    // 오른쪽 아래의 AI 채팅 버튼(bottom-6 right-6, 56px)을 가리지 않게 둔다.
+    // 데스크톱은 왼쪽 아래, 모바일은 채팅 버튼 위(bottom-24)에 띄운다.
+    <div className="fixed bottom-24 left-4 right-4 md:bottom-4 md:right-auto md:w-96 z-50">
       <div className="glass-card p-4 border border-primary/20 shadow-lg rounded-lg">
         <div className="flex items-start gap-3">
           <div className="flex-shrink-0">

@@ -1,5 +1,5 @@
 import { useState, useCallback, useEffect, useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { AIChatButton } from './AIChatButton';
 import { AIChatWindow } from './AIChatWindow';
 import { AIChatToolStatus } from './AIChatToolStatus';
@@ -41,7 +41,13 @@ export function AIChatWidget({ config }: AIChatWidgetProps) {
   const [executingTool, setExecutingTool] = useState<string | null>(null);
 
   const navigate = useNavigate();
-  const { user } = useAuth();
+  const location = useLocation();
+  const { user, workersTokens } = useAuth();
+  // useClaudeStreaming 과 같은 기준: Workers 액세스 토큰이 없으면 API 가 401 로 거절한다
+  const requiresLogin = !workersTokens?.accessToken;
+  const handleLogin = useCallback(() => {
+    navigate('/login', { state: { from: location } });
+  }, [navigate, location]);
   const pageContext = usePageContext();
 
   // A2UI 상태 관리
@@ -322,7 +328,11 @@ export function AIChatWidget({ config }: AIChatWidgetProps) {
               ...prev.slice(0, -1),
               {
                 ...lastMessage,
-                content: '죄송합니다. 오류가 발생했습니다. 잠시 후 다시 시도해주세요.',
+                // 로그인이 풀린 경우(CLAUDE_002)는 다시 시도해도 실패하므로 원인을 그대로 알린다
+                content:
+                  (err as { code?: string })?.code === 'CLAUDE_002'
+                    ? '로그인이 필요합니다. 다시 로그인한 뒤 이용해주세요.'
+                    : '죄송합니다. 오류가 발생했습니다. 잠시 후 다시 시도해주세요.',
                 isStreaming: false,
                 timestamp: new Date(),
               },
@@ -362,6 +372,8 @@ export function AIChatWidget({ config }: AIChatWidgetProps) {
           position={config?.position ?? 'bottom-right'}
           executingTool={executingTool}
           onA2UIAction={handleA2UIAction}
+          requiresLogin={requiresLogin}
+          onLogin={handleLogin}
         />
       )}
 
