@@ -52,9 +52,30 @@ function memoryKV() {
   };
 }
 
-const db = {
-  prepare: () => ({ bind: () => ({ run: async () => ({}) }) }),
-};
+// D1 흉내: ai_usage_daily 의 INSERT ... RETURNING 은 한 번의 호출 안에서 올리고 돌려준다(원자적).
+function memoryDB() {
+  const daily = new Map<string, number>();
+  return {
+    daily,
+    prepare(sql: string) {
+      return {
+        bind(...args: unknown[]) {
+          return {
+            run: async () => ({}),
+            first: async () => {
+              if (!sql.includes('ai_usage_daily')) return null;
+              await Promise.resolve(); // 다른 요청이 끼어들 수 있는 지점을 일부러 둔다
+              const key = `${args[0]}:${args[1]}`;
+              const next = (daily.get(key) ?? 0) + 1;
+              daily.set(key, next);
+              return { count: next };
+            },
+          };
+        },
+      };
+    },
+  };
+}
 
 async function token() {
   return new jose.SignJWT({})
@@ -67,10 +88,12 @@ async function token() {
 describe('AI 채팅 비용 상한(실제 진입점)', () => {
   let sent: Array<Record<string, unknown>>;
   let kv: ReturnType<typeof memoryKV>;
+  let db: ReturnType<typeof memoryDB>;
 
   beforeEach(() => {
     sent = [];
     kv = memoryKV();
+    db = memoryDB();
     vi.stubGlobal(
       'fetch',
       vi.fn(async (_url: string, init: RequestInit) => {
@@ -127,11 +150,32 @@ describe('AI 채팅 비용 상한(실제 진입점)', () => {
   });
 
   it(`하루 ${DAILY_LIMIT_PER_USER}회를 넘으면 429 로 막고 Anthropic 을 부르지 않는다`, async () => {
-    // 분당 한도(20회)에 걸리지 않게 하루 횟수만 한도 직전으로 맞춘다
-    kv.store.set(`ratelimit:claude:daily:user-1:${kstDateKey(Date.now())}`, String(DAILY_LIMIT_PER_USER - 1));
+    db.daily.set(`user-1:${kstDateKey(Date.now())}`, DAILY_LIMIT_PER_USER - 1);
     expect((await chat({})).status).toBe(200);
     const blocked = await chat({});
     expect(blocked.status).toBe(429);
     expect(sent).toHaveLength(1);
+  });
+
+  it('동시에 보낸 요청도 하루 한도를 넘지 못한다', async () => {
+    // 남은 횟수 5회에서 10건을 한꺼번에 보내면 정확히 5건만 통과해야 한다
+    db.daily.set(`user-1:${kstDateKey(Date.now())}`, DAILY_LIMIT_PER_USER - 5);
+    const results = await Promise.all(Array.from({ length: 10 }, () => chat({})));
+    expect(results.filter((r) => r.status === 200)).toHaveLength(5);
+    expect(results.filter((r) => r.status === 429)).toHaveLength(5);
+    expect(sent).toHaveLength(5);
+  });
+
+  it('하루 횟수를 확인할 수 없으면(테이블 없음 등) 막는다', async () => {
+    db.prepare = () => ({
+      bind: () => ({
+        run: async () => ({}),
+        first: async () => {
+          throw new Error('no such table: ai_usage_daily');
+        },
+      }),
+    });
+    expect((await chat({})).status).toBe(429);
+    expect(sent).toHaveLength(0);
   });
 });

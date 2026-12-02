@@ -161,25 +161,42 @@ interface RateLimitInfo {
 
 /**
  * 사용자별 호출 제한: 하루 DAILY_LIMIT_PER_USER 회(KST 자정 초기화) + 분당 RATE_LIMIT_MAX_REQUESTS 회.
- * 하루 한도를 먼저 보고, 분당 한도까지 통과한 요청만 하루 횟수에 더한다.
- * KV 는 읽고 쓰는 사이에 다른 요청이 끼어들 수 있어 동시에 보낸 요청 몇 건은 한도를 넘길 수 있다.
+ *
+ * 하루 한도는 D1 에서 원자적으로 센다. INSERT ... ON CONFLICT DO UPDATE ... RETURNING 한 문장으로
+ * 횟수를 올리고 올린 값을 돌려받으므로, 동시에 보낸 요청도 각자 다른 값을 받아 한도를 넘지 못한다.
+ * (KV 의 get/put 은 그 사이에 다른 요청이 끼어들어 한도를 넘길 수 있었다.)
+ * 분당 한도는 KV 로 둔다. 순간적으로 몇 건 넘을 수 있지만 하루 총량은 위 원자적 한도가 막는다.
+ * 순서: 분당 한도를 먼저 보고, 통과한 요청만 하루 횟수를 차지한다(분당 거절이 하루 횟수를 쓰지 않게).
  */
 async function checkRateLimit(
   kv: KVNamespace,
+  db: D1Database,
   userId: string
 ): Promise<{ allowed: boolean; remaining: number; resetAt: number }> {
+  const minute = await checkMinuteLimit(kv, userId);
+  if (!minute.allowed) return minute;
+
   const now = Date.now();
-  const dailyKey = `ratelimit:claude:daily:${userId}:${kstDateKey(now)}`;
-  const dailyCount = Number((await kv.get(dailyKey)) ?? 0) || 0;
-  if (dailyCount >= DAILY_LIMIT_PER_USER) {
+  let count = Number.NaN;
+  try {
+    const row = await db
+      .prepare(
+        `INSERT INTO ai_usage_daily (user_id, day, count) VALUES (?, ?, 1)
+         ON CONFLICT(user_id, day) DO UPDATE SET count = count + 1
+         RETURNING count`
+      )
+      .bind(userId, kstDateKey(now))
+      .first<{ count: number }>();
+    count = Number(row?.count);
+  } catch (err) {
+    // 테이블이 없거나(0014 미적용) D1 오류면 비용 상한을 확인할 수 없으므로 막는다
+    console.error('[ai] 하루 호출 수 확인 실패:', err);
+  }
+  // 값을 읽지 못하면 허용하지 않는다(보수적 기본값)
+  if (!Number.isFinite(count) || count > DAILY_LIMIT_PER_USER) {
     return { allowed: false, remaining: 0, resetAt: nextKstMidnight(now) };
   }
-
-  const minute = await checkMinuteLimit(kv, userId);
-  if (minute.allowed) {
-    await kv.put(dailyKey, String(dailyCount + 1), { expirationTtl: 2 * 24 * 60 * 60 });
-  }
-  return minute;
+  return { allowed: true, remaining: Math.min(minute.remaining, DAILY_LIMIT_PER_USER - count), resetAt: minute.resetAt };
 }
 
 async function checkMinuteLimit(
@@ -390,7 +407,7 @@ claudeAI.post('/chat', requireAuth, async (c) => {
   }
 
   // Rate Limiting
-  const rateLimit = await checkRateLimit(kv, auth.userId!);
+  const rateLimit = await checkRateLimit(kv, db, auth.userId!);
   if (!rateLimit.allowed) {
     return c.json(
       {
@@ -497,7 +514,7 @@ claudeAI.post('/chat/stream', requireAuth, async (c) => {
   }
 
   // Rate Limiting
-  const rateLimit = await checkRateLimit(kv, auth.userId!);
+  const rateLimit = await checkRateLimit(kv, db, auth.userId!);
   if (!rateLimit.allowed) {
     return c.json({ error: 'API 호출 한도를 초과했습니다.' }, 429);
   }
@@ -616,7 +633,7 @@ claudeAI.post('/vision', requireAuth, async (c) => {
   }
 
   // Rate Limiting
-  const rateLimit = await checkRateLimit(kv, auth.userId!);
+  const rateLimit = await checkRateLimit(kv, db, auth.userId!);
   if (!rateLimit.allowed) {
     return c.json({ error: 'API 호출 한도를 초과했습니다.' }, 429);
   }
@@ -717,7 +734,7 @@ claudeAI.post('/vision/stream', requireAuth, async (c) => {
   }
 
   // Rate Limiting
-  const rateLimit = await checkRateLimit(kv, auth.userId!);
+  const rateLimit = await checkRateLimit(kv, db, auth.userId!);
   if (!rateLimit.allowed) {
     return c.json({ error: 'API 호출 한도를 초과했습니다.' }, 429);
   }
