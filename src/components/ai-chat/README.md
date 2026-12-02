@@ -147,7 +147,7 @@ interface AIChatConfig {
 
 ## 스타일링
 
-Tailwind CSS를 사용하며, 다음 클래스를 커스터마이징할 수 있습니다:
+Tailwind CSS로 스타일을 지정합니다. 다음 클래스를 바꿔 모양을 조정합니다:
 
 - `bg-background`: 배경색
 - `text-foreground`: 텍스트 색
@@ -181,7 +181,7 @@ const AIChatWidget = lazy(() => import('@/components/ai-chat').then(m => ({ defa
 
 ### 스트리밍이 작동하지 않음
 
-- 로그인했는지 확인 (AI 요청은 Workers 로그인 토큰이 있어야 하며, 로그인하지 않으면 입력창 대신 로그인 안내가 나옵니다)
+- 로그인했는지 확인 (AI 요청에는 Workers 로그인 토큰이 필요합니다. 로그인하지 않으면 입력창 대신 로그인 안내가 나옵니다)
 - `VITE_WORKERS_API_URL`이 설정되어 있고, Workers(`/api/v1/ai/chat/stream`)가 배포되어 있는지 확인
 - 브라우저 콘솔에서 네트워크 에러 확인
 
