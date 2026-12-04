@@ -32,19 +32,6 @@ const syncHtmlLang = (lng: string) => {
 
 i18n.on("languageChanged", syncHtmlLang);
 
-// 주소가 언어를 정한다(접두 없음 = 한국어, /en = 영어).
-// 브라우저 언어로 자동 전환하지 않는다. 같은 주소가 방문자마다 다른 언어로 보이면
-// 검색 엔진이 주소와 언어를 짝지을 수 없다.
-const initialLocale =
-  typeof window === "undefined" ? "ko" : getLocaleFromPath(window.location.pathname);
-
-const syncHtmlLang = (lng: string) => {
-  if (typeof document === "undefined") return;
-  document.documentElement.lang = isLocale(lng) ? LOCALE_META[lng].hreflang : lng;
-};
-
-i18n.on("languageChanged", syncHtmlLang);
-
 // i18n 초기화
 i18n
   .use(initReactI18next) // React 통합
