@@ -14,6 +14,8 @@
  */
 
 import { Helmet } from 'react-helmet-async'
+import { useTranslation } from 'react-i18next'
+import { DEFAULT_LOCALE, LOCALE_META, isIndexableInLocale, isLocale, localizePath, stripLocalePrefix } from '@/lib/locale'
 
 // 기본 사이트 정보
 const SITE_CONFIG = {
@@ -182,9 +184,22 @@ export function SEO({
 }: SEOProps) {
   // 전체 타이틀 구성
   const fullTitle = `${title} | ${SITE_CONFIG.name}`
-  const fullCanonical = canonical
-    ? canonical.startsWith('http') ? canonical : `${SITE_CONFIG.url}${canonical}`
-    : undefined
+  // 현재 언어의 주소를 canonical 로 쓴다(영어 화면이면 /en 접두를 붙인다)
+  const { i18n } = useTranslation()
+  const locale = isLocale(i18n.language) ? i18n.language : DEFAULT_LOCALE
+  const canonicalPath = canonical?.startsWith(SITE_CONFIG.url)
+    ? canonical.slice(SITE_CONFIG.url.length) || '/'
+    : canonical
+  const isSitePath = canonicalPath !== undefined && !canonicalPath.startsWith('http')
+  const fullCanonical = !canonical
+    ? undefined
+    : locale === DEFAULT_LOCALE || !isSitePath
+      ? canonical.startsWith('http') ? canonical : `${SITE_CONFIG.url}${canonical}`
+      : `${SITE_CONFIG.url}${localizePath(stripLocalePrefix(canonicalPath), locale)}`
+  // 번역 전 경로의 비기본 언어 화면은 검색에 노출하지 않는다
+  const localeIndexable = isSitePath
+    ? isIndexableInLocale(stripLocalePrefix(canonicalPath).split(/[?#]/)[0], locale)
+    : locale === DEFAULT_LOCALE
   const fullOgImage = ogImage.startsWith('http') ? ogImage : `${SITE_CONFIG.url}${ogImage}`
 
   // 자동 JSON-LD 스키마 생성
@@ -219,7 +234,7 @@ export function SEO({
 
   // robots 지시어
   const robotsDirectives: string[] = []
-  if (noIndex) robotsDirectives.push('noindex')
+  if (noIndex || !localeIndexable) robotsDirectives.push('noindex')
   else robotsDirectives.push('index')
   if (noFollow) robotsDirectives.push('nofollow')
   else robotsDirectives.push('follow')
@@ -242,7 +257,7 @@ export function SEO({
       <meta property="og:image" content={fullOgImage} />
       <meta property="og:image:alt" content={ogImageAlt} />
       <meta property="og:site_name" content={SITE_CONFIG.name} />
-      <meta property="og:locale" content={SITE_CONFIG.locale} />
+      <meta property="og:locale" content={LOCALE_META[locale].ogLocale} />
       {fullCanonical && <meta property="og:url" content={fullCanonical} />}
 
       {/* Twitter Card 태그 */}
