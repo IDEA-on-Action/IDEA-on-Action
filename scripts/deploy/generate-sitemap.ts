@@ -9,6 +9,7 @@
 import fs from 'fs'
 import path from 'path'
 import { buildAlternates } from '../../src/lib/locale'
+import { caseStudies } from '../../src/data/case-studies'
 
 // Load .env.local manually
 function loadEnv() {
@@ -114,6 +115,12 @@ async function generateSitemap() {
   if (process.env.VITE_FEATURE_KFDE_STUDIO === 'true') {
     staticPages.push({ url: '/services/fde-platform', changefreq: 'monthly', priority: '0.8' })
   }
+
+  // 수행 사례는 저장소의 데이터 파일이 정본이라 API 없이 넣는다
+  staticPages.push({ url: '/cases', changefreq: 'weekly', priority: '0.8' })
+  caseStudies.forEach((item) => {
+    staticPages.push({ url: `/cases/${item.slug}`, changefreq: 'monthly', priority: '0.6' })
+  })
 
   // Fetch from Workers API
   const [blogPosts, services, projects] = await Promise.all([

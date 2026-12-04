@@ -44,7 +44,13 @@ export const LOCALE_META: Record<Locale, LocaleMeta> = {
  * 목록에 없는 경로의 비기본 언어 주소는 본문이 아직 한국어이므로 noindex 로 둔다.
  * 끝이 `/*` 인 항목은 그 아래 경로 전체를 뜻한다.
  */
-export const TRANSLATED_PATHS: readonly string[] = [];
+export const TRANSLATED_PATHS: readonly string[] = [
+  "/",
+  "/services",
+  "/services/fde-platform",
+  "/cases/*",
+  "/connect/inquiry",
+];
 
 export function isLocale(value: string): value is Locale {
   return (SUPPORTED_LOCALES as readonly string[]).includes(value);

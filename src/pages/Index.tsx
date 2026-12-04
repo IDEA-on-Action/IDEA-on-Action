@@ -29,6 +29,8 @@ import { useBlogPosts } from "@/hooks/cms/useBlogPosts";
 import { Link } from "react-router-dom";
 import { analytics } from "@/lib/analytics";
 import { generateOrganizationSchema, generateWebSiteSchema, injectJsonLd } from "@/lib/json-ld";
+import { useSiteText } from "@/lib/site-text";
+import { Highlight } from "@/components/shared/Highlight";
 
 // 서비스 카테고리 데이터
 const SERVICE_CATEGORIES = [
@@ -58,6 +60,7 @@ const SERVICE_CATEGORIES = [
 ];
 
 const Index = () => {
+  const { tx, locale } = useSiteText();
   // Version 2.0 데이터 훅
   const { data: logs } = useLogs();
   const { data: projects } = useProjects();
@@ -131,37 +134,37 @@ const Index = () => {
 
   const getTypeLabel = (type: string) => {
     switch (type) {
-      case 'release': return '릴리스';
-      case 'learning': return '학습';
-      case 'decision': return '결정';
-      case 'blog': return '블로그';
-      default: return '소식';
+      case 'release': return tx('릴리스');
+      case 'learning': return tx('학습');
+      case 'decision': return tx('결정');
+      case 'blog': return tx('블로그');
+      default: return tx('소식');
     }
   };
 
   return (
     <div className="min-h-screen gradient-bg text-foreground">
       <Helmet>
-        <title>IDEA on Action - 아이디어 실험실 & 커뮤니티형 프로덕트 스튜디오</title>
+        <title>{tx("IDEA on Action - 아이디어 실험실 & 커뮤니티형 프로덕트 스튜디오")}</title>
         <meta
           name="description"
-          content="생각을 멈추지 않고, 행동으로 옮기는 회사. 아이디어 실험실이자 커뮤니티형 프로덕트 스튜디오로, 투명한 개발 과정과 커뮤니티 참여를 통해 혁신적인 프로젝트를 만들어갑니다."
+          content={tx("생각을 멈추지 않고, 행동으로 옮기는 회사. 아이디어 실험실이자 커뮤니티형 프로덕트 스튜디오로, 투명한 개발 과정과 커뮤니티 참여를 통해 혁신적인 프로젝트를 만들어갑니다.")}
         />
-        <meta name="keywords" content="아이디어 실험실, 프로덕트 스튜디오, 커뮤니티, 오픈 소스, 투명한 개발, 로드맵, 포트폴리오, 바운티, IDEA on Action" />
+        <meta name="keywords" content={tx("아이디어 실험실, 프로덕트 스튜디오, 커뮤니티, 오픈 소스, 투명한 개발, 로드맵, 포트폴리오, 바운티, IDEA on Action")} />
 
         {/* Open Graph */}
-        <meta property="og:title" content="IDEA on Action - 아이디어 실험실 & 커뮤니티형 프로덕트 스튜디오" />
-        <meta property="og:description" content="투명한 개발 과정과 커뮤니티 참여를 통해 혁신적인 프로젝트를 만들어갑니다" />
+        <meta property="og:title" content={tx("IDEA on Action - 아이디어 실험실 & 커뮤니티형 프로덕트 스튜디오")} />
+        <meta property="og:description" content={tx("투명한 개발 과정과 커뮤니티 참여를 통해 혁신적인 프로젝트를 만들어갑니다")} />
         <meta property="og:type" content="website" />
-        <meta property="og:url" content="https://www.ideaonaction.ai/" />
+        <meta property="og:url" content={`https://www.ideaonaction.ai${locale === "ko" ? "/" : `/${locale}`}`} />
         <meta property="og:image" content="https://www.ideaonaction.ai/og-image.png" />
         <meta property="og:image:width" content="1200" />
         <meta property="og:image:height" content="630" />
 
         {/* Twitter Card */}
         <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content="IDEA on Action - 아이디어 실험실" />
-        <meta name="twitter:description" content="투명한 개발 과정과 커뮤니티 참여를 통해 혁신적인 프로젝트를 만들어갑니다" />
+        <meta name="twitter:title" content={tx("IDEA on Action - 아이디어 실험실")} />
+        <meta name="twitter:description" content={tx("투명한 개발 과정과 커뮤니티 참여를 통해 혁신적인 프로젝트를 만들어갑니다")} />
         <meta name="twitter:image" content="https://www.ideaonaction.ai/og-image.png" />
 
         {/* JSON-LD Structured Data - Organization */}
@@ -188,10 +191,10 @@ const Index = () => {
                 <span className="text-sm font-semibold">What We Do</span>
               </div>
               <h2 className="text-3xl md:text-4xl font-bold mb-4">
-                아이디어를 현실로 만드는 <span className="bg-gradient-primary bg-clip-text text-transparent">두 가지 방법</span>
+                <Highlight text={tx("아이디어를 현실로 만드는 <1>두 가지 방법</1>")} />
               </h2>
               <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-                프로젝트 기반 개발 서비스와 SaaS 플랫폼으로 다양한 니즈에 대응합니다
+                {tx("프로젝트 기반 개발 서비스와 SaaS 플랫폼으로 다양한 니즈에 대응합니다")}
               </p>
             </div>
 
@@ -211,7 +214,7 @@ const Index = () => {
                         </div>
                         <div>
                           <h3 className="text-xl font-bold mb-1">{category.title}</h3>
-                          <p className="text-muted-foreground">{category.description}</p>
+                          <p className="text-muted-foreground">{tx(category.description)}</p>
                         </div>
                       </div>
 
@@ -219,7 +222,7 @@ const Index = () => {
                         <div className="flex flex-wrap gap-2 mb-6">
                           {category.services.map((service) => (
                             <Badge key={service as string} variant="secondary" className="text-sm">
-                              {service as string}
+                              {tx(service as string)}
                             </Badge>
                           ))}
                         </div>
@@ -235,7 +238,7 @@ const Index = () => {
                                 <ServiceIcon className="w-4 h-4 text-primary" />
                                 <div>
                                   <div className="text-sm font-medium">{service.name}</div>
-                                  <div className="text-xs text-muted-foreground">{service.desc}</div>
+                                  <div className="text-xs text-muted-foreground">{tx(service.desc)}</div>
                                 </div>
                               </div>
                             );
@@ -245,7 +248,7 @@ const Index = () => {
 
                       <Link to={category.href}>
                         <Button variant="outline" className="w-full gap-2 group-hover:bg-primary group-hover:text-primary-foreground transition-colors">
-                          자세히 보기
+                          {tx("자세히 보기")}
                           <ArrowRight className="w-4 h-4" />
                         </Button>
                       </Link>
@@ -258,7 +261,7 @@ const Index = () => {
             <div className="text-center mt-8">
               <Link to="/services">
                 <Button variant="ghost" className="gap-2">
-                  모든 서비스 보기
+                  {tx("모든 서비스 보기")}
                   <ArrowRight className="w-4 h-4" />
                 </Button>
               </Link>
@@ -276,10 +279,10 @@ const Index = () => {
                   <span className="text-sm font-semibold">What We're Building</span>
                 </div>
                 <h2 className="text-3xl md:text-4xl font-bold mb-4">
-                  현재 진행 중인 <span className="bg-gradient-primary bg-clip-text text-transparent">프로젝트</span>
+                  <Highlight text={tx("현재 진행 중인 <1>프로젝트</1>")} />
                 </h2>
                 <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-                  아이디어부터 출시까지, 전 과정을 투명하게 공개합니다
+                  {tx("아이디어부터 출시까지, 전 과정을 투명하게 공개합니다")}
                 </p>
               </div>
 
@@ -289,7 +292,7 @@ const Index = () => {
                     <Card className="glass-card p-6 hover-lift h-full">
                       <div className="flex items-start justify-between mb-4">
                         <Badge variant={getStatusBadgeVariant(project.status)}>
-                          {project.status === 'in-progress' ? '진행중' : '출시'}
+                          {project.status === 'in-progress' ? tx('진행중') : tx('출시')}
                         </Badge>
                       </div>
                       <h3 className="text-xl font-bold mb-2 line-clamp-2">{project.title}</h3>
@@ -298,13 +301,13 @@ const Index = () => {
                       {/* Progress Bar */}
                       <div className="space-y-2 mb-4">
                         <div className="flex justify-between text-sm">
-                          <span className="text-muted-foreground">진행률</span>
+                          <span className="text-muted-foreground">{tx("진행률")}</span>
                           <span className="font-semibold text-primary">{project.metrics.progress}%</span>
                         </div>
                         <Progress
                           value={project.metrics.progress}
                           className="h-2"
-                          aria-label={`프로젝트 진행률 ${project.metrics.progress}%`}
+                          aria-label={tx('프로젝트 진행률 {progress}%', { progress: project.metrics.progress })}
                         />
                       </div>
 
@@ -318,11 +321,11 @@ const Index = () => {
                       <div className="flex items-center gap-4 text-sm text-muted-foreground border-t pt-4">
                         <div className="flex items-center gap-1">
                           <TrendingUp className="w-4 h-4" />
-                          <span>{project.metrics.contributors} 기여자</span>
+                          <span>{tx('{count} 기여자', { count: project.metrics.contributors })}</span>
                         </div>
                         <div className="flex items-center gap-1">
                           <Code className="w-4 h-4" />
-                          <span>{project.metrics.commits} 커밋</span>
+                          <span>{tx('{count} 커밋', { count: project.metrics.commits })}</span>
                         </div>
                       </div>
                     </Card>
@@ -333,7 +336,7 @@ const Index = () => {
               <div className="text-center">
                 <Link to="/portfolio">
                   <Button variant="outline" className="gap-2">
-                    모든 프로젝트 보기
+                    {tx("모든 프로젝트 보기")}
                     <ArrowRight className="w-4 h-4" />
                   </Button>
                 </Link>
@@ -352,10 +355,10 @@ const Index = () => {
                   <span className="text-sm font-semibold">Latest Updates</span>
                 </div>
                 <h2 className="text-3xl md:text-4xl font-bold mb-4">
-                  최신 <span className="bg-gradient-primary bg-clip-text text-transparent">소식</span>
+                  <Highlight text={tx("최신 <1>소식</1>")} />
                 </h2>
                 <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-                  프로젝트 진행 상황과 새로운 이야기를 확인하세요
+                  {tx("프로젝트 진행 상황과 새로운 이야기를 확인하세요")}
                 </p>
               </div>
 
@@ -373,7 +376,7 @@ const Index = () => {
                               {getTypeLabel(update.type)}
                             </Badge>
                             <span className="text-xs text-muted-foreground">
-                              {new Date(update.date).toLocaleDateString('ko-KR')}
+                              {new Date(update.date).toLocaleDateString(locale === 'ko' ? 'ko-KR' : 'en-US')}
                             </span>
                           </div>
                           <h3 className="font-semibold mb-2 line-clamp-2">{update.title}</h3>
@@ -388,7 +391,7 @@ const Index = () => {
               <div className="text-center">
                 <Link to={blogPosts && blogPosts.length > 0 ? "/blog" : "/now"}>
                   <Button variant="outline" className="gap-2">
-                    더 많은 이야기
+                    {tx("더 많은 이야기")}
                     <ArrowRight className="w-4 h-4" />
                   </Button>
                 </Link>
@@ -410,21 +413,21 @@ const Index = () => {
                 <span className="text-sm font-semibold">Stay Connected</span>
               </div>
               <h2 className="text-3xl md:text-4xl font-bold">
-                최신 소식을 받아보세요
+                {tx("최신 소식을 받아보세요")}
               </h2>
               <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-                새로운 프로젝트, 인사이트, 그리고 업데이트를 가장 먼저 확인하세요.
+                {tx("새로운 프로젝트, 인사이트, 그리고 업데이트를 가장 먼저 확인하세요.")}
               </p>
               <div className="flex justify-center pt-4">
                 <NewsletterForm
                   variant="inline"
-                  placeholder="이메일 주소"
-                  buttonText="구독"
+                  placeholder={tx("이메일 주소")}
+                  buttonText={tx("구독")}
                   location="home_inline"
                 />
               </div>
               <p className="text-xs text-muted-foreground">
-                언제든지 구독을 취소할 수 있습니다. 개인정보는 안전하게 보호됩니다.
+                {tx("언제든지 구독을 취소할 수 있습니다. 개인정보는 안전하게 보호됩니다.")}
               </p>
             </div>
           </div>

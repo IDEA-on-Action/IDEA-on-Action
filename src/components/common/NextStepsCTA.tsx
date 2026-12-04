@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { ArrowRight, LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { useSiteText } from "@/lib/site-text";
 
 export interface NextStepCTA {
   label: string;
@@ -42,6 +43,7 @@ export const NextStepsCTA = ({
   variant = "default",
   className = "",
 }: NextStepsCTAProps) => {
+  const { tx } = useSiteText();
   // Variant에 따른 배경 스타일 결정
   const getVariantClasses = () => {
     switch (variant) {
@@ -57,7 +59,7 @@ export const NextStepsCTA = ({
   return (
     <section
       className={`py-16 md:py-20 ${getVariantClasses()} ${className}`}
-      aria-label="다음 단계 안내"
+      aria-label={tx("다음 단계 안내")}
     >
       <div className="container mx-auto px-4 max-w-4xl">
         <Card className="glass-card p-8 md:p-12">
