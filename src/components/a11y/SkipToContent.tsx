@@ -1,4 +1,5 @@
 import { cn } from "@/lib/utils";
+import { useSiteText } from "@/lib/site-text";
 
 interface SkipToContentProps {
   targetId?: string;
@@ -21,6 +22,7 @@ export function SkipToContent({
   targetId = "main-content",
   className
 }: SkipToContentProps) {
+  const { tx } = useSiteText();
   const handleClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
     e.preventDefault();
     const target = document.getElementById(targetId);
@@ -57,7 +59,7 @@ export function SkipToContent({
         className
       )}
     >
-      본문으로 바로가기
+      {tx("본문으로 바로가기")}
     </a>
   );
 }

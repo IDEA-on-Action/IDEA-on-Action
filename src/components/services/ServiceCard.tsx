@@ -14,12 +14,14 @@ import { Button } from '@/components/ui/button'
 import { ArrowRight, Users, Star } from 'lucide-react'
 import type { ServiceWithCategory } from '@/types/shared/database'
 import ReactMarkdown from 'react-markdown'
+import { useSiteText } from '@/lib/site-text'
 
 interface ServiceCardProps {
   service: ServiceWithCategory
 }
 
 export function ServiceCard({ service }: ServiceCardProps) {
+  const { tx } = useSiteText()
   const { id, slug, title, description, price, image_url, category, metrics } = service
 
   // 가격 포맷팅
@@ -87,7 +89,7 @@ export function ServiceCard({ service }: ServiceCardProps) {
             {userCount > 0 && (
               <div className="flex items-center gap-1">
                 <Users className="h-4 w-4" />
-                <span>{userCount.toLocaleString()}명</span>
+                <span>{tx("{count}명", { count: userCount.toLocaleString() })}</span>
               </div>
             )}
             {satisfaction > 0 && (
@@ -103,14 +105,14 @@ export function ServiceCard({ service }: ServiceCardProps) {
             <div className="text-2xl font-bold text-primary">
               {formattedPrice}
             </div>
-            <div className="text-sm text-muted-foreground">부가세 별도</div>
+            <div className="text-sm text-muted-foreground">{tx("부가세 별도")}</div>
           </div>
         </CardContent>
 
         {/* 푸터 - CTA */}
         <CardFooter>
           <Button variant="ghost" className="w-full group-hover:bg-primary group-hover:text-primary-foreground transition-colors">
-            자세히 보기
+            {tx("자세히 보기")}
             <ArrowRight className="ml-2 h-4 w-4 group-hover:translate-x-1 transition-transform" />
           </Button>
         </CardFooter>

@@ -10,10 +10,12 @@ import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { useCartStore } from '@/stores/cartStore'
 import { useCart } from '@/hooks/payments/useCart'
+import { useSiteText } from '@/lib/site-text'
 
 export function CartButton() {
   const { openCart, serviceItems } = useCartStore()
   const { data: cart } = useCart()
+  const { tx } = useSiteText()
 
   const regularItemCount = cart?.items?.length || 0
   const serviceItemCount = serviceItems.length
@@ -25,7 +27,7 @@ export function CartButton() {
       size="icon"
       onClick={openCart}
       className="relative"
-      aria-label="장바구니 열기"
+      aria-label={tx("장바구니 열기")}
     >
       <ShoppingCart className="h-5 w-5" aria-hidden="true" />
       {itemCount > 0 && (

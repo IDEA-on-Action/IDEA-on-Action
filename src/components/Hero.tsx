@@ -2,6 +2,7 @@ import { Button } from "@/components/ui/button";
 import { ArrowRight, Sparkles } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import logoFull from "@/assets/logo-full.webp";
+import { useSiteText } from "@/lib/site-text";
 
 // Constants
 const ANIMATION_DELAYS = {
@@ -26,6 +27,7 @@ interface HeroProps {
 
 const Hero = ({ className = "" }: HeroProps) => {
   const navigate = useNavigate();
+  const { tx } = useSiteText();
 
   const handleStartFree = () => {
     navigate('/services');
@@ -69,15 +71,15 @@ const Hero = ({ className = "" }: HeroProps) => {
           {/* Badge */}
           <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-card/50 backdrop-blur-sm border border-primary/20 mb-8">
             <Sparkles className="w-4 h-4 text-primary" aria-hidden="true" />
-            <span className="text-sm text-muted-foreground">{HERO_CONTENT.BADGE_TEXT}</span>
+            <span className="text-sm text-muted-foreground">{tx(HERO_CONTENT.BADGE_TEXT)}</span>
           </div>
 
           {/* Main Heading */}
           <h1 className="text-5xl md:text-7xl font-bold mb-6 leading-tight">
-            {HERO_CONTENT.MAIN_TITLE}
+            {tx(HERO_CONTENT.MAIN_TITLE)}
             <br />
             <span className="bg-gradient-primary bg-clip-text text-transparent">
-              {HERO_CONTENT.GRADIENT_TITLE}
+              {tx(HERO_CONTENT.GRADIENT_TITLE)}
             </span>
           </h1>
 
@@ -88,7 +90,7 @@ const Hero = ({ className = "" }: HeroProps) => {
 
           {/* Description */}
           <p className="text-lg md:text-xl text-muted-foreground mb-12 max-w-2xl mx-auto">
-            {HERO_CONTENT.DESCRIPTION.split('\n').map((line, index) => (
+            {tx(HERO_CONTENT.DESCRIPTION).split('\n').map((line, index) => (
               <span key={index}>
                 {line}
                 {index === 0 && <br className="hidden md:block" />}
@@ -101,20 +103,20 @@ const Hero = ({ className = "" }: HeroProps) => {
             <Button
               size="lg"
               className="bg-gradient-primary hover:opacity-90 text-lg px-8 shadow-glow group"
-              aria-label="서비스 살펴보기"
+              aria-label={tx("서비스 살펴보기")}
               onClick={handleStartFree}
             >
-              {HERO_CONTENT.CTA_PRIMARY}
+              {tx(HERO_CONTENT.CTA_PRIMARY)}
               <ArrowRight className="ml-2 h-5 w-5 group-hover:translate-x-1 transition-transform" aria-hidden="true" />
             </Button>
             <Button
               size="lg"
               variant="outline"
               className="text-lg px-8 border-primary/30 hover:bg-primary/10"
-              aria-label="프로젝트 보기"
+              aria-label={tx("프로젝트 보기")}
               onClick={handleViewProjects}
             >
-              {HERO_CONTENT.CTA_SECONDARY}
+              {tx(HERO_CONTENT.CTA_SECONDARY)}
             </Button>
           </div>
         </div>

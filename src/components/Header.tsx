@@ -17,6 +17,7 @@ import { useIsAdmin } from "@/hooks/auth/useIsAdmin";
 import { CartButton } from "@/components/cart";
 import { NotificationBell } from "@/components/notifications";
 import logoSymbol from "@/assets/logo-symbol.webp";
+import { useSiteText } from "@/lib/site-text";
 
 // Types
 interface HeaderProps {
@@ -46,6 +47,7 @@ const NAVIGATION_ITEMS: NavigationItem[] = [
 ];
 
 const Header = ({ className = "" }: HeaderProps) => {
+  const { tx } = useSiteText();
   const { t } = useTranslation(['common', 'search']);
   const location = useLocation();
   const navigate = useNavigate();
@@ -84,7 +86,7 @@ const Header = ({ className = "" }: HeaderProps) => {
     >
       <nav
         className="container mx-auto px-4 h-16 flex items-center justify-between"
-        aria-label="메인 네비게이션"
+        aria-label={tx("메인 네비게이션")}
       >
         <Link
           to="/"
@@ -99,7 +101,7 @@ const Header = ({ className = "" }: HeaderProps) => {
           />
           <div className="flex flex-col">
             <span className="font-bold text-lg leading-tight">{BRAND_INFO.name}</span>
-            <span className="text-xs text-muted-foreground">{BRAND_INFO.tagline}</span>
+            <span className="text-xs text-muted-foreground">{tx(BRAND_INFO.tagline)}</span>
           </div>
         </Link>
 
@@ -116,10 +118,10 @@ const Header = ({ className = "" }: HeaderProps) => {
                   ? 'text-foreground font-medium border-b-2 border-primary pb-1'
                   : 'text-foreground/80 hover:text-foreground'
                   }`}
-                aria-label={`${item.label} 페이지로 이동`}
+                aria-label={tx("{page} 페이지로 이동", { page: tx(item.label) })}
                 aria-current={isActive ? 'page' : undefined}
               >
-                {item.label}
+                {tx(item.label)}
               </a>
             ) : (
               <Link
@@ -129,10 +131,10 @@ const Header = ({ className = "" }: HeaderProps) => {
                   ? 'text-foreground font-medium border-b-2 border-primary pb-1'
                   : 'text-foreground/80 hover:text-foreground'
                   }`}
-                aria-label={`${item.label} 페이지로 이동`}
+                aria-label={tx("{page} 페이지로 이동", { page: tx(item.label) })}
                 aria-current={isActive ? 'page' : undefined}
               >
-                {item.label}
+                {tx(item.label)}
               </Link>
             );
           })}
@@ -163,7 +165,7 @@ const Header = ({ className = "" }: HeaderProps) => {
                 <Button
                   variant="ghost"
                   className="relative h-10 w-10 rounded-full"
-                  aria-label="사용자 메뉴 열기"
+                  aria-label={tx("사용자 메뉴 열기")}
                 >
                   <Avatar>
                     <AvatarFallback className="bg-gradient-primary text-white">
@@ -175,43 +177,43 @@ const Header = ({ className = "" }: HeaderProps) => {
               <DropdownMenuContent align="end" className="w-56">
                 <DropdownMenuItem
                   onClick={() => navigate('/profile')}
-                  aria-label="프로필 페이지로 이동"
+                  aria-label={tx("프로필 페이지로 이동")}
                 >
-                  프로필
+                  {tx("프로필")}
                 </DropdownMenuItem>
                 <DropdownMenuItem
                   onClick={() => navigate('/orders')}
-                  aria-label="내 주문 페이지로 이동"
+                  aria-label={tx("내 주문 페이지로 이동")}
                 >
-                  내 주문
+                  {tx("내 주문")}
                 </DropdownMenuItem>
                 <DropdownMenuItem
                   onClick={() => navigate('/profile/subscriptions')}
-                  aria-label="구독 관리 페이지로 이동"
+                  aria-label={tx("구독 관리 페이지로 이동")}
                 >
-                  구독 관리
+                  {tx("구독 관리")}
                 </DropdownMenuItem>
                 {isAdmin && (
                   <>
                     <DropdownMenuItem
                       onClick={() => navigate('/admin/services/new')}
-                      aria-label="서비스 등록 페이지로 이동"
+                      aria-label={tx("서비스 등록 페이지로 이동")}
                     >
-                      서비스 등록
+                      {tx("서비스 등록")}
                     </DropdownMenuItem>
                     <DropdownMenuItem
                       onClick={() => navigate('/admin/services')}
-                      aria-label="관리자 페이지로 이동"
+                      aria-label={tx("관리자 페이지로 이동")}
                     >
-                      관리자 대시보드
+                      {tx("관리자 대시보드")}
                     </DropdownMenuItem>
                   </>
                 )}
                 <DropdownMenuItem
                   onClick={signOut}
-                  aria-label="로그아웃"
+                  aria-label={tx("로그아웃")}
                 >
-                  로그아웃
+                  {tx("로그아웃")}
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
@@ -220,9 +222,9 @@ const Header = ({ className = "" }: HeaderProps) => {
               variant="default"
               className="hidden md:inline-flex bg-gradient-primary hover:opacity-90"
               onClick={() => navigate('/login')}
-              aria-label="로그인 페이지로 이동"
+              aria-label={tx("로그인 페이지로 이동")}
             >
-              로그인
+              {tx("로그인")}
             </Button>
           )}
 
@@ -232,7 +234,7 @@ const Header = ({ className = "" }: HeaderProps) => {
             size="icon"
             className="md:hidden"
             onClick={toggleMobileMenu}
-            aria-label={isMobileMenuOpen ? "메뉴 닫기" : "메뉴 열기"}
+            aria-label={isMobileMenuOpen ? tx("메뉴 닫기") : tx("메뉴 열기")}
             aria-expanded={isMobileMenuOpen}
           >
             {isMobileMenuOpen ? (
@@ -249,7 +251,7 @@ const Header = ({ className = "" }: HeaderProps) => {
         <div
           className="md:hidden absolute top-16 left-0 right-0 bg-background/95 backdrop-blur-md border-b border-gray-200 dark:border-gray-700"
           role="menu"
-          aria-label="모바일 메뉴"
+          aria-label={tx("모바일 메뉴")}
         >
           <div className="container mx-auto px-4 py-4 space-y-4" role="none">
             {/* 모바일 검색 */}
@@ -278,11 +280,11 @@ const Header = ({ className = "" }: HeaderProps) => {
                     ? 'text-primary font-medium'
                     : 'text-foreground/80 hover:text-foreground'
                     }`}
-                  aria-label={`${item.label} 페이지로 이동`}
+                  aria-label={tx("{page} 페이지로 이동", { page: tx(item.label) })}
                   aria-current={isActive ? 'page' : undefined}
                   role="menuitem"
                 >
-                  {item.label}
+                  {tx(item.label)}
                 </a>
               ) : (
                 <Link
@@ -292,11 +294,11 @@ const Header = ({ className = "" }: HeaderProps) => {
                     ? 'text-primary font-medium'
                     : 'text-foreground/80 hover:text-foreground'
                     }`}
-                  aria-label={`${item.label} 페이지로 이동`}
+                  aria-label={tx("{page} 페이지로 이동", { page: tx(item.label) })}
                   aria-current={isActive ? 'page' : undefined}
                   role="menuitem"
                 >
-                  {item.label}
+                  {tx(item.label)}
                 </Link>
               );
             })}
@@ -311,7 +313,7 @@ const Header = ({ className = "" }: HeaderProps) => {
                 }}
                 role="menuitem"
               >
-                로그인
+                {tx("로그인")}
               </Button>
             )}
           </div>

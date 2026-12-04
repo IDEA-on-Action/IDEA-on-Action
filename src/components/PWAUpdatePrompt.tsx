@@ -3,9 +3,11 @@ import { useRegisterSW } from "virtual:pwa-register/react";
 import { Button } from "@/components/ui/button";
 import { RefreshCw } from "lucide-react";
 import { devLog } from "@/lib/errors";
+import { useSiteText } from '@/lib/site-text';
 
 export function PWAUpdatePrompt() {
   const [showReload, setShowReload] = useState(false);
+  const { tx } = useSiteText();
 
   const {
     offlineReady: [offlineReady, setOfflineReady],
@@ -47,10 +49,10 @@ export function PWAUpdatePrompt() {
             </div>
             <div className="flex-1">
               <h3 className="font-semibold text-green-900 dark:text-green-100">
-                오프라인 모드 준비 완료
+                {tx("오프라인 모드 준비 완료")}
               </h3>
               <p className="text-sm text-green-700 dark:text-green-300 mt-1">
-                이제 인터넷 연결 없이도 앱을 사용할 수 있습니다.
+                {tx("이제 인터넷 연결 없이도 앱을 사용할 수 있습니다.")}
               </p>
               <Button
                 onClick={handleClose}
@@ -58,7 +60,7 @@ export function PWAUpdatePrompt() {
                 size="sm"
                 className="mt-2"
               >
-                확인
+                {tx("확인")}
               </Button>
             </div>
           </div>
@@ -77,17 +79,17 @@ export function PWAUpdatePrompt() {
             <RefreshCw className="h-5 w-5 text-primary" />
           </div>
           <div className="flex-1">
-            <h3 className="font-semibold text-foreground">새 버전 사용 가능</h3>
+            <h3 className="font-semibold text-foreground">{tx("새 버전 사용 가능")}</h3>
             <p className="text-sm text-muted-foreground mt-1">
-              새로운 콘텐츠를 사용하려면 페이지를 새로고침하세요.
+              {tx("새로운 콘텐츠를 사용하려면 페이지를 새로고침하세요.")}
             </p>
             <div className="flex gap-2 mt-3">
               <Button onClick={handleUpdate} size="sm">
                 <RefreshCw className="h-4 w-4 mr-2" />
-                새로고침
+                {tx("새로고침")}
               </Button>
               <Button onClick={handleClose} variant="ghost" size="sm">
-                나중에
+                {tx("나중에")}
               </Button>
             </div>
           </div>

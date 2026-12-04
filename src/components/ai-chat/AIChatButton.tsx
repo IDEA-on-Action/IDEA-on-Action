@@ -1,6 +1,7 @@
 import { MessageCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
+import { useSiteText } from '@/lib/site-text';
 
 interface AIChatButtonProps {
   onClick: () => void;
@@ -20,6 +21,7 @@ export function AIChatButton({
   position = 'bottom-right',
   hasUnread = false,
 }: AIChatButtonProps) {
+  const { tx } = useSiteText();
   return (
     <Button
       onClick={onClick}
@@ -30,7 +32,7 @@ export function AIChatButton({
         'focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2',
         position === 'bottom-right' ? 'bottom-6 right-6' : 'bottom-6 left-6'
       )}
-      aria-label="AI 채팅 열기"
+      aria-label={tx("AI 채팅 열기")}
     >
       <MessageCircle className="h-6 w-6" />
       {hasUnread && (

@@ -7,7 +7,9 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { isProductInquiryOpen } from "@/data/products/product-inquiry";
 import { cn } from "@/lib/utils";
-import { FDE_PLATFORM_INQUIRY_PATH, FDE_PLATFORM_PATH, fdePlatformCopy as copy } from "@/data/products/fde-platform";
+import { FDE_PLATFORM_INQUIRY_PATH, FDE_PLATFORM_PATH } from "@/data/products/fde-platform";
+import { useFdePlatformCopy } from "@/hooks/products/useFdePlatformCopy";
+import { useSiteText } from "@/lib/site-text";
 
 /**
  * 공개 문구판의 표를 그대로 옮기는 표.
@@ -58,6 +60,7 @@ function CopyTable({
 }
 
 function InquiryButton({ className }: { className?: string }) {
+  const copy = useFdePlatformCopy();
   // 문의 양식의 공개가 확정되기 전에는 버튼을 보여 주지 않습니다.
   if (!isProductInquiryOpen()) return null;
 
@@ -72,6 +75,8 @@ function InquiryButton({ className }: { className?: string }) {
 }
 
 export default function FdePlatformPage() {
+  const copy = useFdePlatformCopy();
+  const { tx } = useSiteText();
   return (
     <PageLayout maxWidth="xl">
       <SEO
@@ -80,8 +85,8 @@ export default function FdePlatformPage() {
         canonical={FDE_PLATFORM_PATH}
         ogType="product"
         breadcrumbs={[
-          { name: "홈", url: "/" },
-          { name: "서비스", url: "/services" },
+          { name: tx("홈"), url: "/" },
+          { name: tx("서비스"), url: "/services" },
           { name: copy.name, url: FDE_PLATFORM_PATH },
         ]}
       />
@@ -146,7 +151,7 @@ export default function FdePlatformPage() {
             <p className="mt-4 rounded-lg border border-dashed px-4 py-3 text-center text-sm">{copy.flow.audit}</p>
           </div>
           <p className="text-sm text-muted-foreground">{copy.flow.modesNote}</p>
-          <ul className="flex flex-wrap gap-2" aria-label="실행 모드">
+          <ul className="flex flex-wrap gap-2" aria-label={tx("실행 모드")}>
             {copy.flow.modes.map((mode) => (
               <li key={mode} className="rounded-md bg-primary/10 px-3 py-1 font-mono text-sm text-primary">
                 {mode}

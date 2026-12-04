@@ -20,6 +20,8 @@
 - `npm run deploy:worker`: 미커밋 변경·origin/main 불일치·미적용 마이그레이션을 막고, 배포 커밋을 `DEPLOY_COMMIT` 변수로 기록
 - 비로그인 방문자에게 AI 채팅 로그인 안내 표시
 - 다국어 주소 체계: 한국어는 기존 주소 그대로, 영어는 `/en` 접두 아래에 제공. 언어 전환 메뉴가 같은 화면의 다른 언어 주소로 이동. 번역을 마친 경로(`src/lib/locale.ts` 의 `TRANSLATED_PATHS`)에만 hreflang 과 사이트맵 대체 주소를 내보내고, 번역 전 영어 주소는 noindex
+- 영어 화면: 홈, 서비스, FDE Platform 소개, 수행 사례(30건), 문의와 공통 머리말·꼬리말. 화면 문구는 한국어 원문을 키로 `src/locales/en/site.json` 에서 찾고(`useSiteText`), 긴 본문은 `fde-platform.en.ts`·`case-studies.en.ts` 에 둠. 서비스 카드·프로젝트·블로그처럼 API 가 내려 주는 내용은 영어 화면에서도 한국어로 보임
+- 사이트맵에 수행 사례 목록과 사례별 주소 추가
 
 ### Changed
 - K-FDE Studio 를 FDE Platform 으로 명칭 변경 (#43)

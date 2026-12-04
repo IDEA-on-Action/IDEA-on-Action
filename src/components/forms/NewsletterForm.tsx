@@ -13,6 +13,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Mail, Loader2 } from 'lucide-react'
 import { analytics } from '@/lib/analytics'
+import { useSiteText } from '@/lib/site-text'
 
 export interface NewsletterFormProps {
   variant?: 'inline' | 'stacked'
@@ -30,6 +31,7 @@ export function NewsletterForm({
   location = 'unknown',
 }: NewsletterFormProps) {
   const [email, setEmail] = useState('')
+  const { tx } = useSiteText()
   const subscribe = useSubscribeNewsletter()
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -58,13 +60,13 @@ export function NewsletterForm({
           )}
           <Input
             type="email"
-            placeholder={placeholder}
+            placeholder={tx(placeholder)}
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             disabled={subscribe.isPending}
             required
             className={showIcon ? 'pl-10' : ''}
-            aria-label="뉴스레터 구독을 위한 이메일 주소"
+            aria-label={tx("뉴스레터 구독을 위한 이메일 주소")}
           />
         </div>
         <Button
@@ -75,10 +77,10 @@ export function NewsletterForm({
           {subscribe.isPending ? (
             <>
               <Loader2 className="w-4 h-4 mr-2 animate-spin" aria-hidden="true" />
-              구독 중...
+              {tx("구독 중...")}
             </>
           ) : (
-            buttonText
+            tx(buttonText)
           )}
         </Button>
       </form>
@@ -94,13 +96,13 @@ export function NewsletterForm({
         )}
         <Input
           type="email"
-          placeholder={placeholder}
+          placeholder={tx(placeholder)}
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           disabled={subscribe.isPending}
           required
           className={showIcon ? 'pl-10' : ''}
-          aria-label="뉴스레터 구독을 위한 이메일 주소"
+          aria-label={tx("뉴스레터 구독을 위한 이메일 주소")}
         />
       </div>
       <Button
@@ -110,7 +112,7 @@ export function NewsletterForm({
         {subscribe.isPending ? (
           <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
         ) : (
-          buttonText
+          tx(buttonText)
         )}
       </Button>
     </form>
