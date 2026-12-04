@@ -8,6 +8,7 @@
 
 import fs from 'fs'
 import path from 'path'
+import { buildAlternates } from '../../src/lib/locale'
 
 // Load .env.local manually
 function loadEnv() {
@@ -71,6 +72,24 @@ async function fetchFromWorkersAPI<T>(endpoint: string): Promise<T[]> {
   }
 }
 
+// 번역을 마친 경로에만 언어별 대체 주소(hreflang)를 붙인다.
+// 판정 규칙은 src/lib/locale.ts 의 TRANSLATED_PATHS 가 갖는다.
+function alternateLinks(pagePath: string): string {
+  return buildAlternates(pagePath || '/')
+    .map(({ hreflang, href }) => `    <xhtml:link rel="alternate" hreflang="${hreflang}" href="${href}"/>\n`)
+    .join('')
+}
+
+// 번역을 마친 경로의 비기본 언어 주소를 별도 url 항목으로 낸다.
+function localizedEntries(pagePath: string, body: string): string {
+  const alternates = buildAlternates(pagePath || '/')
+  const defaultHref = alternates.find(a => a.hreflang === 'x-default')?.href
+  return alternates
+    .filter(a => a.hreflang !== 'x-default' && a.href !== defaultHref)
+    .map(a => `  <url>\n    <loc>${a.href}</loc>\n${alternateLinks(pagePath)}${body}  </url>\n`)
+    .join('')
+}
+
 async function generateSitemap() {
   console.log('🔄 Generating sitemap.xml...')
   console.log(`📡 Workers API: ${WORKERS_API_URL}`)
@@ -105,15 +124,17 @@ async function generateSitemap() {
 
   // Build XML
   let xml = '<?xml version="1.0" encoding="UTF-8"?>\n'
-  xml += '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+  xml += '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'
 
   // Static pages
   staticPages.forEach(page => {
     xml += '  <url>\n'
+    const body = `    <changefreq>${page.changefreq}</changefreq>\n    <priority>${page.priority}</priority>\n`
     xml += `    <loc>${SITE_URL}${page.url}</loc>\n`
-    xml += `    <changefreq>${page.changefreq}</changefreq>\n`
-    xml += `    <priority>${page.priority}</priority>\n`
+    xml += alternateLinks(page.url)
+    xml += body
     xml += '  </url>\n'
+    xml += localizedEntries(page.url, body)
   })
 
   // Blog posts (새 경로: /stories/blog/:slug)

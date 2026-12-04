@@ -19,9 +19,12 @@
 - CI: `cloudflare-workers/` 변경 시 수동 배포 필요 경고, 운영 Workers 배포본과 main 비교 단계
 - `npm run deploy:worker`: 미커밋 변경·origin/main 불일치·미적용 마이그레이션을 막고, 배포 커밋을 `DEPLOY_COMMIT` 변수로 기록
 - 비로그인 방문자에게 AI 채팅 로그인 안내 표시
+- 다국어 주소 체계: 한국어는 기존 주소 그대로, 영어는 `/en` 접두 아래에 제공. 언어 전환 메뉴가 같은 화면의 다른 언어 주소로 이동. 번역을 마친 경로(`src/lib/locale.ts` 의 `TRANSLATED_PATHS`)에만 hreflang 과 사이트맵 대체 주소를 내보내고, 번역 전 영어 주소는 noindex
 
 ### Changed
 - K-FDE Studio 를 FDE Platform 으로 명칭 변경 (#43)
+- 화면 언어를 브라우저 설정이 아니라 주소로 정하도록 변경. `<html lang>` 기본값을 `en` 에서 `ko` 로 수정
+- canonical 을 화면별 자기 주소로 변경 (종전에는 `index.html` 의 고정 태그 때문에 모든 화면에 홈 주소 canonical 이 함께 남았음)
 - AI 채팅 지침의 기술 스택을 Cloudflare Workers·D1·R2·Pages 로 고치고 FDE Platform 소개 추가
 
 ### Fixed
