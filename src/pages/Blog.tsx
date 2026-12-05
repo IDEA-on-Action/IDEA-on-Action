@@ -16,10 +16,12 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import Header from '@/components/Header'
 import Footer from '@/components/Footer'
 import { formatBlogDate, matchesBlogSearch, toPublicBlogPosts } from '@/lib/blog-public'
+import { useSiteText } from '@/lib/site-text'
 
 const BLOG_LIST_LIMIT = 100
 
 export default function Blog() {
+  const { tx } = useSiteText()
   const [search, setSearch] = useState('')
 
   const { data, isLoading, isError } = useBlogPosts({
@@ -33,10 +35,10 @@ export default function Blog() {
   return (
     <>
       <Helmet>
-        <title>블로그 - IDEA on Action</title>
-        <meta name="description" content="생각과행동이 직접 쓰는 블로그입니다." />
-        <meta property="og:title" content="블로그 - IDEA on Action" />
-        <meta property="og:description" content="생각과행동이 직접 쓰는 블로그입니다." />
+        <title>{tx("블로그 - IDEA on Action")}</title>
+        <meta name="description" content={tx("생각과행동이 직접 쓰는 블로그입니다.")} />
+        <meta property="og:title" content={tx("블로그 - IDEA on Action")} />
+        <meta property="og:description" content={tx("생각과행동이 직접 쓰는 블로그입니다.")} />
         <meta property="og:type" content="website" />
         <link rel="canonical" href="https://www.ideaonaction.ai/blog" />
       </Helmet>
@@ -46,9 +48,9 @@ export default function Blog() {
         <section className="relative py-16 md:py-24">
           <div className="container mx-auto px-4">
             <div className="text-center max-w-3xl mx-auto">
-              <h1 className="text-4xl md:text-5xl font-bold mb-4">블로그</h1>
+              <h1 className="text-4xl md:text-5xl font-bold mb-4">{tx("블로그")}</h1>
               <p className="text-lg md:text-xl text-muted-foreground">
-                생각과행동이 직접 쓰는 블로그입니다.
+                {tx("생각과행동이 직접 쓰는 블로그입니다.")}
               </p>
             </div>
           </div>
@@ -60,8 +62,8 @@ export default function Blog() {
               <div className="relative max-w-md">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" aria-hidden="true" />
                 <Input
-                  placeholder="글 검색"
-                  aria-label="글 검색"
+                  placeholder={tx("글 검색")}
+                  aria-label={tx("글 검색")}
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   className="pl-10"
@@ -76,25 +78,25 @@ export default function Blog() {
             {isLoading && (
               <div className="text-center py-12" role="status">
                 <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-primary" aria-hidden="true"></div>
-                <p className="mt-4 text-muted-foreground">글을 불러오는 중입니다.</p>
+                <p className="mt-4 text-muted-foreground">{tx("글을 불러오는 중입니다.")}</p>
               </div>
             )}
 
             {!isLoading && isError && (
               <div className="text-center py-12">
-                <p className="text-destructive">글을 불러오지 못했습니다. 잠시 뒤에 다시 시도해 주세요.</p>
+                <p className="text-destructive">{tx("글을 불러오지 못했습니다. 잠시 뒤에 다시 시도해 주세요.")}</p>
               </div>
             )}
 
             {!isLoading && !isError && posts.length === 0 && (
               <div className="text-center py-12" data-testid="blog-empty">
-                <p className="text-muted-foreground">아직 게시한 글이 없습니다.</p>
+                <p className="text-muted-foreground">{tx("아직 게시한 글이 없습니다.")}</p>
               </div>
             )}
 
             {!isLoading && !isError && posts.length > 0 && visible.length === 0 && (
               <div className="text-center py-12">
-                <p className="text-muted-foreground">검색어에 맞는 글이 없습니다.</p>
+                <p className="text-muted-foreground">{tx("검색어에 맞는 글이 없습니다.")}</p>
               </div>
             )}
 

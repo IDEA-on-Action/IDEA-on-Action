@@ -50,6 +50,7 @@ export const TRANSLATED_PATHS: readonly string[] = [
   "/services/fde-platform",
   "/cases/*",
   "/connect/inquiry",
+  "/about",
 ];
 
 export function isLocale(value: string): value is Locale {

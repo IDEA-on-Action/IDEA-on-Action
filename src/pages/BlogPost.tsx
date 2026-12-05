@@ -19,15 +19,17 @@ import { devError } from '@/lib/errors'
 import { generateArticleSchema, injectJsonLd } from '@/lib/json-ld'
 import { formatBlogDate, toPublicBlogPost } from '@/lib/blog-public'
 import { toast } from 'sonner'
+import { useSiteText } from '@/lib/site-text'
 
 export default function BlogPost() {
   const { slug } = useParams<{ slug: string }>()
+  const { tx } = useSiteText()
   const { data, isLoading } = useBlogPostBySlug(slug)
 
   if (isLoading) {
     return (
       <PageLayout>
-        <LoadingState message="글을 불러오는 중입니다." />
+        <LoadingState message={tx("글을 불러오는 중입니다.")} />
       </PageLayout>
     )
   }
@@ -39,18 +41,18 @@ export default function BlogPost() {
       <PageLayout>
         {/* 없는 글 주소는 검색에서 제외한다 */}
         <Helmet>
-          <title>글을 찾을 수 없습니다 - IDEA on Action</title>
+          <title>{tx("글을 찾을 수 없습니다 - IDEA on Action")}</title>
           <meta name="robots" content="noindex" />
         </Helmet>
         <div className="container mx-auto px-4 py-24 text-center space-y-6" data-testid="blog-post-missing">
-          <h1 className="text-3xl font-bold">글을 찾을 수 없습니다</h1>
+          <h1 className="text-3xl font-bold">{tx("글을 찾을 수 없습니다")}</h1>
           <p className="text-muted-foreground">
-            주소가 바뀌었거나 내려간 글입니다. 블로그 목록에서 다시 찾아 주세요.
+            {tx("주소가 바뀌었거나 내려간 글입니다. 블로그 목록에서 다시 찾아 주세요.")}
           </p>
           <Button asChild>
             <Link to="/blog">
               <ArrowLeft className="w-4 h-4 mr-2" aria-hidden="true" />
-              블로그 목록
+              {tx("블로그 목록")}
             </Link>
           </Button>
         </div>
@@ -72,7 +74,7 @@ export default function BlogPost() {
     }
     try {
       await navigator.clipboard.writeText(globalThis.location.href)
-      toast.success('주소를 복사했습니다.')
+      toast.success(tx("주소를 복사했습니다."))
     } catch (err) {
       devError(err, { operation: '주소 복사', service: 'Blog' })
     }
@@ -109,7 +111,7 @@ export default function BlogPost() {
           <Button variant="ghost" asChild>
             <Link to="/blog">
               <ArrowLeft className="w-4 h-4 mr-2" aria-hidden="true" />
-              블로그 목록
+              {tx("블로그 목록")}
             </Link>
           </Button>
         </div>
@@ -138,7 +140,7 @@ export default function BlogPost() {
             )}
             <Button variant="outline" size="sm" onClick={handleShare} className="ml-auto">
               <Share2 className="w-4 h-4 mr-2" aria-hidden="true" />
-              공유
+              {tx("공유")}
             </Button>
           </div>
 
@@ -169,7 +171,7 @@ export default function BlogPost() {
             <Button asChild>
               <Link to="/blog">
                 <ArrowLeft className="w-4 h-4 mr-2" aria-hidden="true" />
-                블로그 목록으로
+                {tx("블로그 목록으로")}
               </Link>
             </Button>
           </div>
