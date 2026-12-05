@@ -31,6 +31,8 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '.
 export const TARGET_FILES = [
   'src/data/products/fde-platform.ts',
   'src/pages/services-platform/FdePlatformPage.tsx',
+  'src/data/services/ai-operating-partner.ts',
+  'src/pages/services-platform/AiOperatingPartnerPage.tsx',
 ];
 
 const LONG_DASHES = ['—', '―'];

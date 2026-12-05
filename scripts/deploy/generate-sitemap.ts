@@ -85,6 +85,7 @@ async function generateSitemap() {
     { url: '/connect', changefreq: 'weekly', priority: '0.8' },
     { url: '/stories/blog', changefreq: 'daily', priority: '0.9' },
     { url: '/stories/notices', changefreq: 'daily', priority: '0.8' },
+    { url: '/services/ai-operating-partner', changefreq: 'monthly', priority: '0.8' },
     { url: '/connect/inquiry', changefreq: 'monthly', priority: '0.8' },
     { url: '/connect/community', changefreq: 'daily', priority: '0.8' },
     { url: '/now', changefreq: 'daily', priority: '0.9' },

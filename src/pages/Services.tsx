@@ -27,6 +27,7 @@ import { Badge } from '@/components/ui/badge'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { features } from '@/config/features'
 import { FDE_PLATFORM_PATH, fdePlatformCopy } from '@/data/products/fde-platform'
+import { AI_OPERATING_PARTNER_PATH, aiOperatingPartnerCopy } from '@/data/services/ai-operating-partner'
 
 export default function Services() {
   const [selectedCategory, setSelectedCategory] = useState<string>('all')
@@ -111,6 +112,24 @@ export default function Services() {
               </Card>
             </section>
           )}
+
+          {/* AI 운영 파트너 소개 카드 */}
+          <section aria-label="AI 운영 파트너 소개">
+            <Card className="hover-lift transition-all">
+              <CardHeader>
+                <CardTitle className="text-2xl">{aiOperatingPartnerCopy.name}</CardTitle>
+                <CardDescription className="text-base">{aiOperatingPartnerCopy.cardSummary}</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <Button asChild variant="outline" className="group">
+                  <Link to={AI_OPERATING_PARTNER_PATH}>
+                    자세히 보기
+                    <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+                  </Link>
+                </Button>
+              </CardContent>
+            </Card>
+          </section>
 
           {/* 필터 섹션 */}
           <div className="glass-card p-6 space-y-6">
