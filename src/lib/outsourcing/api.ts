@@ -1,4 +1,4 @@
-// 외주 지원 화면의 API 호출. scout-console `src/web/api.ts` 에서 옮겼다(읽기와 접속 기록만, 쓰기는 다음 단계).
+// 외주 지원 화면의 API 호출. scout-console `src/web/api.ts` 에서 옮겼다.
 // 주소는 홈페이지 Pages Functions 중계 경로다(functions/admin/outsourcing/api).
 // HTTP 상태는 인증·바인딩 실패에만 쓰이고, 업무 거절은 200 + outcome:'rejected' 로 온다.
 // api_version 이 없는 응답은 계약을 모르는 응답이라 실패로 본다.
@@ -6,7 +6,7 @@
 import { API_VERSION } from "./contract";
 export const API_BASE = "/admin/outsourcing/api";
 
-import type { AuditEntry, CountsData, CountsQuery, ItemDetail, ListData, ListFilter, Result } from "./contract";
+import type { AuditEntry, CountsData, CountsQuery, ItemDetail, ListData, ListFilter, RecordStagesData, Result, StageEntry } from "./contract";
 
 export type ApiState<T> =
   | { kind: "ok"; result: Result<T> }
@@ -94,3 +94,21 @@ export const getCounts = (q: CountsQuery) => {
   if (q.channel) p.set("channel", q.channel);
   return call<CountsData>(`${API_BASE}/counts?${p.toString()}`);
 };
+
+// 쓰기. 판정(쓰기 스위치, 채널 정책, 기준값 대조)은 scout-worker 가 한다. 화면은 본 값(초안 해시, 승인 시각)을 함께 보낸다.
+// 자동 재시도는 하지 않는다. 결과를 알 수 없으면 화면이 그 사실을 보여 주고 사람이 다시 읽는다.
+const jsonInit = (method: "POST" | "PUT", body?: unknown): RequestInit => ({
+  method,
+  headers: { "content-type": "application/json" },
+  body: JSON.stringify(body ?? {}),
+});
+
+export const recordStages = (entries: StageEntry[]) => call<RecordStagesData>(`${API_BASE}/stages`, jsonInit("POST", { entries }));
+export const saveDraft = (gid: string, body: string, baseHash: string) =>
+  call<{ draft_sha: string; draft_issues: string }>(`${itemBase(gid)}/draft`, jsonInit("PUT", { body, baseHash }));
+export const regenerate = (gid: string) => call<undefined>(`${itemBase(gid)}/regenerate`, jsonInit("POST"));
+export const setAmount = (gid: string, won: number) => call<undefined>(`${itemBase(gid)}/amount`, jsonInit("POST", { won }));
+export const approve = (gid: string, body: { baseDraftSha: string; seenApprovedAt: string | null; won?: number }) =>
+  call<undefined>(`${itemBase(gid)}/approve`, jsonInit("POST", body));
+export const confirm = (gid: string, seenApprovedAt: string) => call<undefined>(`${itemBase(gid)}/confirm`, jsonInit("POST", { seenApprovedAt }));
+export const cancel = (gid: string, seenApprovedAt: string) => call<undefined>(`${itemBase(gid)}/cancel`, jsonInit("POST", { seenApprovedAt }));

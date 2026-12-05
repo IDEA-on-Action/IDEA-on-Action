@@ -1,10 +1,10 @@
 /**
  * 건 상세 (/admin/outsourcing/items/:gid)
- * 공고 정보, 제안서 초안, 사전 질문과 답변, 결과 이력, 통합 이력을 보여 준다(보기 전용).
+ * 공고 정보, 제안서 초안 편집, 금액·승인·확정·취소, 사전 질문과 답변, 결과 기록, 통합 이력.
  * 제안서 본문과 금액은 화면에만 표시하고 브라우저 저장소에 저장하지 않는다.
  */
 
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, ExternalLink } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
@@ -23,12 +23,15 @@ import {
   channelLabel,
   reasonLabel,
 } from '@/lib/outsourcing/labels';
-import { sortAudit } from '@/lib/outsourcing/logic';
+import { buttonStates, canRecordResult, sortAudit } from '@/lib/outsourcing/logic';
 import { deadlineHint, formatKst, formatWon } from '@/lib/outsourcing/time';
 import { useLoad } from '@/lib/outsourcing/useLoad';
 import { safeExternalUrl } from '@/lib/outsourcing/url';
+import { ApproveBar } from './ApproveBar';
 import { StatusBanner } from './components';
 import { OUTSOURCING_BASE, useOutsourcing } from './context';
+import { DraftEditor } from './DraftEditor';
+import { ResultPicker } from './ResultPicker';
 
 function Row({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -85,8 +88,10 @@ function AuditTrail({ gid, reloadKey, enabled }: { gid: string; reloadKey: numbe
   );
 }
 
-function DetailBody({ it, reloadKey }: { it: Detail; reloadKey: number }) {
+function DetailBody({ it, reloadKey, onReload }: { it: Detail; reloadKey: number; onReload: () => void }) {
   const { caps } = useOutsourcing();
+  const [dirty, setDirty] = useState(false);
+  const buttons = buttonStates(it, caps, dirty);
   const ext = safeExternalUrl(it.url);
   const badge = badgeLabel(it.badge, it);
   const hint = deadlineHint(it.deadline);
@@ -144,25 +149,9 @@ function DetailBody({ it, reloadKey }: { it: Detail; reloadKey: number }) {
         </CardContent>
       </Card>
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-lg">제안서 초안</CardTitle>
-          <CardDescription>
-            {it.draft_edited_at
-              ? `사람이 수정함: ${formatKst(it.draft_edited_at)}${it.draft_edited_by ? ` · ${it.draft_edited_by}` : ''}`
-              : '수정, 승인, 확정은 다음 단계에서 이 화면에 추가됩니다. 그때까지는 텔레그램에서 처리합니다.'}
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-3">
-          {it.draft ? <pre className={pre}>{it.draft}</pre> : <p className="text-muted-foreground">초안이 없습니다.</p>}
-          {it.draft_issues && (
-            <div>
-              <h3 className="mb-1 text-sm font-semibold">초안 점검 결과</h3>
-              <pre className={pre}>{it.draft_issues}</pre>
-            </div>
-          )}
-        </CardContent>
-      </Card>
+      <ApproveBar item={it} buttons={buttons} onDone={onReload} />
+
+      <DraftEditor item={it} save={buttons.saveDraft} onDirty={setDirty} onSaved={onReload} />
 
       {(it.questions || it.answers || it.answers_draft) && (
         <Card>
@@ -193,7 +182,8 @@ function DetailBody({ it, reloadKey }: { it: Detail; reloadKey: number }) {
         <CardHeader>
           <CardTitle className="text-lg">결과 단계 이력</CardTitle>
         </CardHeader>
-        <CardContent>
+        <CardContent className="space-y-4">
+          <ResultPicker item={it} state={canRecordResult(it, caps)} onDone={onReload} />
           {stages.length === 0 ? (
             <p className="text-muted-foreground">기록된 결과 단계가 없습니다.</p>
           ) : (
@@ -242,7 +232,10 @@ function DetailBody({ it, reloadKey }: { it: Detail; reloadKey: number }) {
 export default function ItemDetail() {
   const { gid = '' } = useParams<{ gid: string }>();
   const { reloadKey } = useOutsourcing();
-  const { state, loading } = useLoad(() => getItem(gid), [gid, reloadKey]);
+  // 쓰기 뒤와 「다시 읽기」는 이 화면만 다시 읽는다
+  const [localKey, setLocalKey] = useState(0);
+  const key = reloadKey * 100_000 + localKey;
+  const { state, loading } = useLoad(() => getItem(gid), [gid, key]);
   const it = state?.kind === 'ok' ? state.result.data : undefined;
 
   return (
@@ -252,7 +245,7 @@ export default function ItemDetail() {
         조치 필요로 돌아가기
       </Link>
       <StatusBanner state={state} loading={loading} />
-      {it && <DetailBody it={it} reloadKey={reloadKey} />}
+      {it && <DetailBody it={it} reloadKey={key} onReload={() => setLocalKey((k) => k + 1)} />}
     </section>
   );
 }

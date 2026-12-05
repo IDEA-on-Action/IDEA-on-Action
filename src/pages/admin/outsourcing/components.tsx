@@ -3,35 +3,73 @@
  * scout-console `src/web/components.tsx` 를 홈페이지 관리자 화면 구성 요소로 옮겼다.
  */
 
+import { Fragment } from 'react';
 import { Link } from 'react-router-dom';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import type { ApiState } from '@/lib/outsourcing/api';
-import type { ItemCard, Result } from '@/lib/outsourcing/contract';
+import type { ItemCard, Result, RowState } from '@/lib/outsourcing/contract';
 import {
   LANE_LABELS,
   NEXT_LABELS,
   OUTCOME_LABELS,
+  ROW_LABELS,
   STAGE_LABELS,
   badgeLabel,
   channelLabel,
   reasonLabel,
 } from '@/lib/outsourcing/labels';
-import { outcomeTone } from '@/lib/outsourcing/logic';
+import { isStale, outcomeTone } from '@/lib/outsourcing/logic';
 import { deadlineHint, formatKst, formatWon } from '@/lib/outsourcing/time';
 import { itemPath } from './context';
 
-function OutcomeAlert({ result }: { result: Result<unknown> }) {
+/** 결과를 확정할 수 없을 때 워커가 다시 읽은 행 상태를 그대로 보여 준다(추정하지 않는다) */
+function RowTable({ row }: { row: RowState }) {
+  return (
+    <dl className="mt-2 grid grid-cols-[8rem_1fr] gap-x-4 gap-y-1 text-sm">
+      {(Object.entries(row) as [keyof RowState, unknown][]).map(([k, v]) => (
+        <Fragment key={k}>
+          <dt className="text-muted-foreground">{ROW_LABELS[k] ?? k}</dt>
+          <dd>
+            {k === 'applied' ? (v === 1 ? '예' : '아니요') : v === null || v === undefined ? '-' : k.endsWith('_at') ? formatKst(String(v)) : String(v)}
+          </dd>
+        </Fragment>
+      ))}
+    </dl>
+  );
+}
+
+/**
+ * 워커가 돌려준 결과를 보여 준다. 문구는 워커의 message 를 우선하고, 없으면 사유 코드를 한국어로 옮긴다.
+ * messages(텔레그램과 같은 안내 문구)는 고치지 않고 그대로 보여 준다.
+ */
+export function OutcomeAlert({ result, title, onReload }: { result: Result<unknown>; title?: string; onReload?: () => void }) {
   const tone = outcomeTone(result.outcome);
   const main = result.message || (result.reason ? reasonLabel(result.reason) : null);
   return (
     <Alert variant={tone === 'error' ? 'destructive' : 'default'} role={tone === 'ok' ? 'status' : 'alert'}>
-      <AlertTitle>{OUTCOME_LABELS[result.outcome] ?? result.outcome}</AlertTitle>
+      <AlertTitle>
+        {title ? `${title}: ` : ''}
+        {OUTCOME_LABELS[result.outcome] ?? result.outcome}
+      </AlertTitle>
       <AlertDescription className="space-y-1">
         {main && <p>{main}</p>}
+        {result.reason && result.message && <p className="text-sm">사유: {reasonLabel(result.reason)}</p>}
         {result.messages?.map((m) => <p key={m}>{m}</p>)}
         {result.next && NEXT_LABELS[result.next] && <p className="text-sm">{NEXT_LABELS[result.next]}</p>}
+        {isStale(result.reason) && onReload && (
+          <Button size="sm" variant="outline" onClick={onReload}>
+            다시 읽기
+          </Button>
+        )}
+        {result.outcome === 'unknown' && result.row && (
+          <>
+            <p className="text-sm">결과를 확정할 수 없어서 워커가 다시 읽은 행 상태를 보여 드립니다. 자동으로 다시 시도하지 않습니다.</p>
+            <RowTable row={result.row} />
+          </>
+        )}
       </AlertDescription>
     </Alert>
   );

@@ -1,7 +1,7 @@
 /**
  * 외주 지원 (/admin/outsourcing/*)
  *
- * 위시켓, 크몽 지원 건을 보는 화면의 틀이다. 자료는 scout-worker 에 있고 이 화면은 보여 주기만 한다.
+ * 위시켓, 크몽 지원 건을 관리하는 화면의 틀이다. 자료와 판정은 scout-worker 에 있고 이 화면은 요청만 보낸다.
  * 제안서 본문과 금액은 브라우저 저장소에 저장하지 않는다.
  */
 
@@ -51,7 +51,7 @@ export default function OutsourcingLayout() {
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <h1 className="text-3xl font-bold">외주 지원</h1>
-            <p className="text-muted-foreground">위시켓과 크몽 지원 건의 진행 상태를 확인합니다. 지금은 보기 전용입니다.</p>
+            <p className="text-muted-foreground">위시켓과 크몽 지원 건의 진행 상태를 확인하고 초안 수정, 승인, 확정, 결과 기록을 합니다.</p>
           </div>
           <Button variant="outline" onClick={() => setReloadKey((k) => k + 1)}>
             <RefreshCw className="mr-2 h-4 w-4" aria-hidden="true" />
