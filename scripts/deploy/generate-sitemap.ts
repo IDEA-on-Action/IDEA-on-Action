@@ -1,7 +1,7 @@
 /**
  * Generate sitemap.xml
  * Phase 11 Week 2: SEO Optimization
- * Updated: Workers API 마이그레이션 (2025-12-29)
+ * Updated: 2026-12 개편, 남는 주소만 싣는다 (저장소의 데이터 파일만 읽고 API 는 부르지 않는다)
  *
  * Run: npm run generate:sitemap
  */
@@ -36,42 +36,6 @@ function loadEnv() {
 loadEnv()
 
 const SITE_URL = 'https://www.ideaonaction.ai'
-const WORKERS_API_URL = process.env.VITE_WORKERS_API_URL || 'https://api.ideaonaction.ai'
-
-interface BlogPost {
-  slug: string
-  updated_at: string
-}
-
-interface Service {
-  slug: string
-  updated_at: string
-}
-
-interface Project {
-  id: string
-  updated_at: string
-}
-
-interface ApiResponse<T> {
-  data: T[]
-  total?: number
-}
-
-async function fetchFromWorkersAPI<T>(endpoint: string): Promise<T[]> {
-  try {
-    const response = await fetch(`${WORKERS_API_URL}${endpoint}`)
-    if (!response.ok) {
-      console.warn(`⚠️ API 호출 실패: ${endpoint} (${response.status})`)
-      return []
-    }
-    const result: ApiResponse<T> = await response.json()
-    return result.data || []
-  } catch (error) {
-    console.warn(`⚠️ API 호출 에러: ${endpoint}`, error)
-    return []
-  }
-}
 
 // 번역을 마친 경로에만 언어별 대체 주소(hreflang)를 붙인다.
 // 판정 규칙은 src/lib/locale.ts 의 TRANSLATED_PATHS 가 갖는다.
@@ -93,28 +57,23 @@ function localizedEntries(pagePath: string, body: string): string {
 
 async function generateSitemap() {
   console.log('🔄 Generating sitemap.xml...')
-  console.log(`📡 Workers API: ${WORKERS_API_URL}`)
 
-  // Static pages (Version 2.5 - Site Restructure)
-  // 7개 메뉴 → 5개 메뉴로 재구성 (홈, 서비스, 프로젝트, 이야기, 함께하기)
+  // 2026-12 개편: 남는 주소만 싣는다.
+  // 블로그 글 주소는 자체 블로그로 옮기는 단계에서 넣는다(지금은 목록 주소만).
   const staticPages = [
-    { url: '', changefreq: 'daily', priority: '1.0' },
-    { url: '/services', changefreq: 'daily', priority: '0.9' },
-    { url: '/projects', changefreq: 'weekly', priority: '0.9' },
-    { url: '/stories', changefreq: 'weekly', priority: '0.9' },
-    { url: '/connect', changefreq: 'weekly', priority: '0.8' },
-    { url: '/stories/blog', changefreq: 'daily', priority: '0.9' },
-    { url: '/stories/notices', changefreq: 'daily', priority: '0.8' },
-    { url: '/services/ai-operating-partner', changefreq: 'monthly', priority: '0.8' },
+    { url: '', changefreq: 'weekly', priority: '1.0' },
+    { url: '/services', changefreq: 'monthly', priority: '0.8' },
+    { url: '/services/ai-operating-partner', changefreq: 'monthly', priority: '0.9' },
+    { url: '/blog', changefreq: 'weekly', priority: '0.7' },
+    { url: '/about', changefreq: 'monthly', priority: '0.6' },
     { url: '/connect/inquiry', changefreq: 'monthly', priority: '0.8' },
-    { url: '/connect/community', changefreq: 'daily', priority: '0.8' },
-    { url: '/now', changefreq: 'daily', priority: '0.9' },
-    { url: '/status', changefreq: 'daily', priority: '0.7' },
+    { url: '/terms', changefreq: 'yearly', priority: '0.3' },
+    { url: '/privacy', changefreq: 'yearly', priority: '0.3' },
   ]
 
   // FDE Platform 소개 페이지는 공개 설정이 켜진 빌드에서만 사이트맵에 넣는다
   if (process.env.VITE_FEATURE_KFDE_STUDIO === 'true') {
-    staticPages.push({ url: '/services/fde-platform', changefreq: 'monthly', priority: '0.8' })
+    staticPages.push({ url: '/services/fde-platform', changefreq: 'monthly', priority: '0.9' })
   }
 
   // 수행 사례는 저장소의 데이터 파일이 정본이라 API 없이 넣는다
@@ -122,13 +81,6 @@ async function generateSitemap() {
   caseStudies.forEach((item) => {
     staticPages.push({ url: `/cases/${item.slug}`, changefreq: 'monthly', priority: '0.6' })
   })
-
-  // Fetch from Workers API
-  const [blogPosts, services, projects] = await Promise.all([
-    fetchFromWorkersAPI<BlogPost>('/api/v1/blog/posts?status=published&limit=1000'),
-    fetchFromWorkersAPI<Service>('/api/v1/services?status=active&limit=1000'),
-    fetchFromWorkersAPI<Project>('/api/v1/projects?limit=1000'),
-  ])
 
   // Build XML
   let xml = '<?xml version="1.0" encoding="UTF-8"?>\n'
@@ -145,40 +97,6 @@ async function generateSitemap() {
     xml += localizedEntries(page.url, body)
   })
 
-  // Blog posts (새 경로: /stories/blog/:slug)
-  blogPosts.forEach((post: BlogPost) => {
-    if (!post.slug) return
-    xml += '  <url>\n'
-    xml += `    <loc>${SITE_URL}/stories/blog/${post.slug}</loc>\n`
-    xml += `    <lastmod>${new Date(post.updated_at).toISOString().split('T')[0]}</lastmod>\n`
-    xml += '    <changefreq>weekly</changefreq>\n'
-    xml += '    <priority>0.7</priority>\n'
-    xml += '  </url>\n'
-  })
-
-  // Services (filter out null slugs)
-  services
-    .filter((service: Service) => service.slug && service.slug !== 'null')
-    .forEach((service: Service) => {
-      xml += '  <url>\n'
-      xml += `    <loc>${SITE_URL}/services/${service.slug}</loc>\n`
-      xml += `    <lastmod>${new Date(service.updated_at).toISOString().split('T')[0]}</lastmod>\n`
-      xml += '    <changefreq>weekly</changefreq>\n'
-      xml += '    <priority>0.8</priority>\n'
-      xml += '  </url>\n'
-    })
-
-  // Projects (새 경로: /projects/:id)
-  projects.forEach((project: Project) => {
-    if (!project.id) return
-    xml += '  <url>\n'
-    xml += `    <loc>${SITE_URL}/projects/${project.id}</loc>\n`
-    xml += `    <lastmod>${new Date(project.updated_at).toISOString().split('T')[0]}</lastmod>\n`
-    xml += '    <changefreq>weekly</changefreq>\n'
-    xml += '    <priority>0.7</priority>\n'
-    xml += '  </url>\n'
-  })
-
   xml += '</urlset>'
 
   // Write to public directory
@@ -187,10 +105,6 @@ async function generateSitemap() {
 
   console.log('✅ Sitemap generated successfully!')
   console.log(`📊 Static pages: ${staticPages.length}`)
-  console.log(`📝 Blog posts: ${blogPosts.length}`)
-  console.log(`📦 Services: ${services.length}`)
-  console.log(`💼 Projects: ${projects.length}`)
-  console.log(`📄 Total URLs: ${staticPages.length + blogPosts.length + services.length + projects.length}`)
   console.log(`💾 Saved to: ${outputPath}`)
 }
 

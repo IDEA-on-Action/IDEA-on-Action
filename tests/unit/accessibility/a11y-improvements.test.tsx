@@ -75,34 +75,22 @@ const renderWithProviders = (component: React.ReactElement) => {
 }
 
 describe('접근성 개선 - Services 페이지', () => {
-  it('button-name: 모든 버튼에 접근 가능한 이름이 있어야 함', () => {
+  // 2026-12 개편: 서비스 카탈로그(카테고리 탭, 결과 수)를 내리고 두 축 요약 화면으로 바꿨다
+  it('link-name: 모든 링크에 접근 가능한 이름이 있어야 함', () => {
     renderWithProviders(<Services />)
 
-    // "서비스 등록" 버튼 (관리자일 경우에만 표시되지만, useIsAdmin을 mock하여 false로 설정)
-    // 카테고리 탭 버튼들
-    const allTab = screen.getByRole('tab', { name: /모든 카테고리 보기/i })
-    expect(allTab).toBeInTheDocument()
-    expect(allTab).toHaveAccessibleName()
-
-    const categoryTabs = screen.getAllByRole('tab')
-    categoryTabs.forEach((tab) => {
-      expect(tab).toHaveAccessibleName()
+    const links = screen.getAllByRole('link')
+    expect(links.length).toBeGreaterThan(0)
+    links.forEach((link) => {
+      expect(link).toHaveAccessibleName()
     })
   })
 
-  it('aria-label: 카테고리 필터에 적절한 aria-label이 있어야 함', () => {
+  it('aria-label: 본문 영역에 적절한 aria-label이 있어야 함', () => {
     renderWithProviders(<Services />)
 
-    const tabList = screen.getByRole('tablist')
-    expect(tabList).toBeInTheDocument()
-
-    // 모든 탭에 aria-label 확인
-    const tabs = screen.getAllByRole('tab')
-    expect(tabs.length).toBeGreaterThan(0)
-
-    tabs.forEach((tab) => {
-      expect(tab).toHaveAttribute('aria-label')
-    })
+    expect(screen.getByRole('main')).toHaveAttribute('aria-label', '제품·서비스')
+    expect(screen.queryByRole('tablist')).not.toBeInTheDocument()
   })
 
   it('주요 접근성 규칙을 준수해야 함 (axe-core)', async () => {
@@ -177,35 +165,11 @@ describe('접근성 개선 - Login 페이지', () => {
 })
 
 describe('추가 접근성 개선', () => {
-  it('Services: aria-label이 카테고리 필터에 적용되어야 함', () => {
-    renderWithProviders(<Services />)
-
-    // 카테고리 탭리스트가 있는지 확인
-    const tablist = screen.getByRole('tablist')
-    expect(tablist).toBeInTheDocument()
-  })
-
   it('Login: 아이콘에 aria-hidden이 적용되어야 함', () => {
     renderWithProviders(<Login />)
 
     // SVG 아이콘들은 장식용이므로 aria-hidden="true"
     const svgIcons = document.querySelectorAll('svg[aria-hidden="true"]')
     expect(svgIcons.length).toBeGreaterThan(0)
-  })
-
-  it('Services: 결과 카운트가 의미 있는 정보를 제공해야 함', () => {
-    renderWithProviders(<Services />)
-
-    // "0개" 텍스트와 "의 서비스" 텍스트 확인 (여러 요소 중 두 번째 - 결과 카운트)
-    const countTexts = screen.getAllByText((content, element) => {
-      return element?.textContent?.includes('0개') ?? false
-    })
-    expect(countTexts.length).toBeGreaterThan(0)
-    expect(countTexts[0]).toBeInTheDocument()
-
-    const servicesTexts = screen.getAllByText(/의 서비스/i)
-    expect(servicesTexts.length).toBeGreaterThan(0)
-    // "우리의 서비스" (제목) 와 "총 0개의 서비스" (카운트) 구분
-    expect(servicesTexts[1]).toBeInTheDocument()
   })
 })

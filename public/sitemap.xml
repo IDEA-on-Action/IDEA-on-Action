@@ -1,148 +1,556 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://www.ideaonaction.ai</loc>
-    <changefreq>daily</changefreq>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.ideaonaction.ai"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ideaonaction.ai/en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ideaonaction.ai"/>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://www.ideaonaction.ai/en</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.ideaonaction.ai"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ideaonaction.ai/en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ideaonaction.ai"/>
+    <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
     <loc>https://www.ideaonaction.ai/services</loc>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>https://www.ideaonaction.ai/projects</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>https://www.ideaonaction.ai/stories</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>https://www.ideaonaction.ai/connect</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://www.ideaonaction.ai/stories/blog</loc>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>https://www.ideaonaction.ai/stories/notices</loc>
-    <changefreq>daily</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://www.ideaonaction.ai/connect/inquiry</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.ideaonaction.ai/services"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ideaonaction.ai/en/services"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ideaonaction.ai/services"/>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://www.ideaonaction.ai/connect/community</loc>
-    <changefreq>daily</changefreq>
+    <loc>https://www.ideaonaction.ai/en/services</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.ideaonaction.ai/services"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ideaonaction.ai/en/services"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ideaonaction.ai/services"/>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://www.ideaonaction.ai/now</loc>
-    <changefreq>daily</changefreq>
+    <loc>https://www.ideaonaction.ai/services/ai-operating-partner</loc>
+    <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://www.ideaonaction.ai/status</loc>
-    <changefreq>daily</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://www.ideaonaction.ai/stories/blog/v2-37-0-release-notes</loc>
-    <lastmod>2025-12-14</lastmod>
+    <loc>https://www.ideaonaction.ai/blog</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://www.ideaonaction.ai/stories/blog/v2-36-1-release-notes</loc>
-    <lastmod>2025-12-14</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
+    <loc>https://www.ideaonaction.ai/about</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://www.ideaonaction.ai/stories/blog/v2-36-0-release-notes</loc>
-    <lastmod>2025-12-14</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
+    <loc>https://www.ideaonaction.ai/connect/inquiry</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.ideaonaction.ai/connect/inquiry"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ideaonaction.ai/en/connect/inquiry"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ideaonaction.ai/connect/inquiry"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://www.ideaonaction.ai/stories/blog/v2-35-0-release-notes</loc>
-    <lastmod>2025-12-14</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
+    <loc>https://www.ideaonaction.ai/en/connect/inquiry</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.ideaonaction.ai/connect/inquiry"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ideaonaction.ai/en/connect/inquiry"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ideaonaction.ai/connect/inquiry"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://www.ideaonaction.ai/stories/blog/v2-34-1-release-notes</loc>
-    <lastmod>2025-12-14</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
+    <loc>https://www.ideaonaction.ai/terms</loc>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
   </url>
   <url>
-    <loc>https://www.ideaonaction.ai/stories/blog/v2-30-0-release-notes</loc>
-    <lastmod>2025-12-14</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
+    <loc>https://www.ideaonaction.ai/privacy</loc>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
   </url>
   <url>
-    <loc>https://www.ideaonaction.ai/stories/blog/v2-29-0-release-notes</loc>
-    <lastmod>2025-12-14</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://www.ideaonaction.ai/stories/blog/v2-28-0-release-notes</loc>
-    <lastmod>2025-12-14</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://www.ideaonaction.ai/stories/blog/getting-started-with-ai</loc>
-    <lastmod>2025-11-15</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://www.ideaonaction.ai/stories/blog/10-productivity-hacks-remote-workers</loc>
-    <lastmod>2025-11-15</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://www.ideaonaction.ai/services/find</loc>
-    <lastmod>2025-11-22</lastmod>
+    <loc>https://www.ideaonaction.ai/cases</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.ideaonaction.ai/cases"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ideaonaction.ai/en/cases"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ideaonaction.ai/cases"/>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://www.ideaonaction.ai/services/operations</loc>
-    <lastmod>2025-11-16</lastmod>
+    <loc>https://www.ideaonaction.ai/en/cases</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.ideaonaction.ai/cases"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ideaonaction.ai/en/cases"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ideaonaction.ai/cases"/>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://www.ideaonaction.ai/services/fullstack</loc>
-    <lastmod>2025-11-16</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <loc>https://www.ideaonaction.ai/cases/new-business-discovery-platform</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.ideaonaction.ai/cases/new-business-discovery-platform"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ideaonaction.ai/en/cases/new-business-discovery-platform"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ideaonaction.ai/cases/new-business-discovery-platform"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://www.ideaonaction.ai/services/mvp</loc>
-    <lastmod>2025-11-16</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <loc>https://www.ideaonaction.ai/en/cases/new-business-discovery-platform</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.ideaonaction.ai/cases/new-business-discovery-platform"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ideaonaction.ai/en/cases/new-business-discovery-platform"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ideaonaction.ai/cases/new-business-discovery-platform"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://www.ideaonaction.ai/services/design</loc>
-    <lastmod>2025-11-16</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <loc>https://www.ideaonaction.ai/cases/document-analysis-ai-assistant</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.ideaonaction.ai/cases/document-analysis-ai-assistant"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ideaonaction.ai/en/cases/document-analysis-ai-assistant"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ideaonaction.ai/cases/document-analysis-ai-assistant"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.ideaonaction.ai/en/cases/document-analysis-ai-assistant</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.ideaonaction.ai/cases/document-analysis-ai-assistant"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ideaonaction.ai/en/cases/document-analysis-ai-assistant"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ideaonaction.ai/cases/document-analysis-ai-assistant"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.ideaonaction.ai/cases/multi-agent-bizdev-automation</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.ideaonaction.ai/cases/multi-agent-bizdev-automation"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ideaonaction.ai/en/cases/multi-agent-bizdev-automation"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ideaonaction.ai/cases/multi-agent-bizdev-automation"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.ideaonaction.ai/en/cases/multi-agent-bizdev-automation</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.ideaonaction.ai/cases/multi-agent-bizdev-automation"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ideaonaction.ai/en/cases/multi-agent-bizdev-automation"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ideaonaction.ai/cases/multi-agent-bizdev-automation"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.ideaonaction.ai/cases/easy-word-learning-service</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.ideaonaction.ai/cases/easy-word-learning-service"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ideaonaction.ai/en/cases/easy-word-learning-service"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ideaonaction.ai/cases/easy-word-learning-service"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.ideaonaction.ai/en/cases/easy-word-learning-service</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.ideaonaction.ai/cases/easy-word-learning-service"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ideaonaction.ai/en/cases/easy-word-learning-service"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ideaonaction.ai/cases/easy-word-learning-service"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.ideaonaction.ai/cases/child-development-expert-matching</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.ideaonaction.ai/cases/child-development-expert-matching"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ideaonaction.ai/en/cases/child-development-expert-matching"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ideaonaction.ai/cases/child-development-expert-matching"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.ideaonaction.ai/en/cases/child-development-expert-matching</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.ideaonaction.ai/cases/child-development-expert-matching"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ideaonaction.ai/en/cases/child-development-expert-matching"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ideaonaction.ai/cases/child-development-expert-matching"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.ideaonaction.ai/cases/drawing-pdf-price-prediction-poc</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.ideaonaction.ai/cases/drawing-pdf-price-prediction-poc"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ideaonaction.ai/en/cases/drawing-pdf-price-prediction-poc"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ideaonaction.ai/cases/drawing-pdf-price-prediction-poc"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.ideaonaction.ai/en/cases/drawing-pdf-price-prediction-poc</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.ideaonaction.ai/cases/drawing-pdf-price-prediction-poc"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ideaonaction.ai/en/cases/drawing-pdf-price-prediction-poc"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ideaonaction.ai/cases/drawing-pdf-price-prediction-poc"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.ideaonaction.ai/cases/traditional-market-voucher-payment</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.ideaonaction.ai/cases/traditional-market-voucher-payment"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ideaonaction.ai/en/cases/traditional-market-voucher-payment"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ideaonaction.ai/cases/traditional-market-voucher-payment"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.ideaonaction.ai/en/cases/traditional-market-voucher-payment</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.ideaonaction.ai/cases/traditional-market-voucher-payment"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ideaonaction.ai/en/cases/traditional-market-voucher-payment"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ideaonaction.ai/cases/traditional-market-voucher-payment"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.ideaonaction.ai/cases/insurance-commission-reconciliation</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.ideaonaction.ai/cases/insurance-commission-reconciliation"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ideaonaction.ai/en/cases/insurance-commission-reconciliation"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ideaonaction.ai/cases/insurance-commission-reconciliation"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.ideaonaction.ai/en/cases/insurance-commission-reconciliation</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.ideaonaction.ai/cases/insurance-commission-reconciliation"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ideaonaction.ai/en/cases/insurance-commission-reconciliation"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ideaonaction.ai/cases/insurance-commission-reconciliation"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.ideaonaction.ai/cases/local-delivery-order-platform</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.ideaonaction.ai/cases/local-delivery-order-platform"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ideaonaction.ai/en/cases/local-delivery-order-platform"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ideaonaction.ai/cases/local-delivery-order-platform"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.ideaonaction.ai/en/cases/local-delivery-order-platform</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.ideaonaction.ai/cases/local-delivery-order-platform"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ideaonaction.ai/en/cases/local-delivery-order-platform"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ideaonaction.ai/cases/local-delivery-order-platform"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.ideaonaction.ai/cases/medical-center-generative-ai</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.ideaonaction.ai/cases/medical-center-generative-ai"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ideaonaction.ai/en/cases/medical-center-generative-ai"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ideaonaction.ai/cases/medical-center-generative-ai"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.ideaonaction.ai/en/cases/medical-center-generative-ai</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.ideaonaction.ai/cases/medical-center-generative-ai"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ideaonaction.ai/en/cases/medical-center-generative-ai"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ideaonaction.ai/cases/medical-center-generative-ai"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.ideaonaction.ai/cases/public-finance-bigdata-visualization</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.ideaonaction.ai/cases/public-finance-bigdata-visualization"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ideaonaction.ai/en/cases/public-finance-bigdata-visualization"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ideaonaction.ai/cases/public-finance-bigdata-visualization"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.ideaonaction.ai/en/cases/public-finance-bigdata-visualization</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.ideaonaction.ai/cases/public-finance-bigdata-visualization"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ideaonaction.ai/en/cases/public-finance-bigdata-visualization"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ideaonaction.ai/cases/public-finance-bigdata-visualization"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.ideaonaction.ai/cases/open-banking-security-review</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.ideaonaction.ai/cases/open-banking-security-review"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ideaonaction.ai/en/cases/open-banking-security-review"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ideaonaction.ai/cases/open-banking-security-review"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.ideaonaction.ai/en/cases/open-banking-security-review</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.ideaonaction.ai/cases/open-banking-security-review"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ideaonaction.ai/en/cases/open-banking-security-review"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ideaonaction.ai/cases/open-banking-security-review"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.ideaonaction.ai/cases/manufacturing-logistics-lakehouse</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.ideaonaction.ai/cases/manufacturing-logistics-lakehouse"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ideaonaction.ai/en/cases/manufacturing-logistics-lakehouse"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ideaonaction.ai/cases/manufacturing-logistics-lakehouse"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.ideaonaction.ai/en/cases/manufacturing-logistics-lakehouse</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.ideaonaction.ai/cases/manufacturing-logistics-lakehouse"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ideaonaction.ai/en/cases/manufacturing-logistics-lakehouse"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ideaonaction.ai/cases/manufacturing-logistics-lakehouse"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.ideaonaction.ai/cases/education-ai-adaptive-learning</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.ideaonaction.ai/cases/education-ai-adaptive-learning"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ideaonaction.ai/en/cases/education-ai-adaptive-learning"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ideaonaction.ai/cases/education-ai-adaptive-learning"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.ideaonaction.ai/en/cases/education-ai-adaptive-learning</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.ideaonaction.ai/cases/education-ai-adaptive-learning"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ideaonaction.ai/en/cases/education-ai-adaptive-learning"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ideaonaction.ai/cases/education-ai-adaptive-learning"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.ideaonaction.ai/cases/shopping-mall-ux-diagnosis</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.ideaonaction.ai/cases/shopping-mall-ux-diagnosis"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ideaonaction.ai/en/cases/shopping-mall-ux-diagnosis"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ideaonaction.ai/cases/shopping-mall-ux-diagnosis"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.ideaonaction.ai/en/cases/shopping-mall-ux-diagnosis</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.ideaonaction.ai/cases/shopping-mall-ux-diagnosis"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ideaonaction.ai/en/cases/shopping-mall-ux-diagnosis"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ideaonaction.ai/cases/shopping-mall-ux-diagnosis"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.ideaonaction.ai/cases/indoor-outdoor-location-ios</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.ideaonaction.ai/cases/indoor-outdoor-location-ios"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ideaonaction.ai/en/cases/indoor-outdoor-location-ios"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ideaonaction.ai/cases/indoor-outdoor-location-ios"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.ideaonaction.ai/en/cases/indoor-outdoor-location-ios</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.ideaonaction.ai/cases/indoor-outdoor-location-ios"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ideaonaction.ai/en/cases/indoor-outdoor-location-ios"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ideaonaction.ai/cases/indoor-outdoor-location-ios"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.ideaonaction.ai/cases/pt-member-workout-management</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.ideaonaction.ai/cases/pt-member-workout-management"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ideaonaction.ai/en/cases/pt-member-workout-management"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ideaonaction.ai/cases/pt-member-workout-management"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.ideaonaction.ai/en/cases/pt-member-workout-management</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.ideaonaction.ai/cases/pt-member-workout-management"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ideaonaction.ai/en/cases/pt-member-workout-management"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ideaonaction.ai/cases/pt-member-workout-management"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.ideaonaction.ai/cases/trade-statistics-data-platform-proposal</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.ideaonaction.ai/cases/trade-statistics-data-platform-proposal"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ideaonaction.ai/en/cases/trade-statistics-data-platform-proposal"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ideaonaction.ai/cases/trade-statistics-data-platform-proposal"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.ideaonaction.ai/en/cases/trade-statistics-data-platform-proposal</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.ideaonaction.ai/cases/trade-statistics-data-platform-proposal"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ideaonaction.ai/en/cases/trade-statistics-data-platform-proposal"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ideaonaction.ai/cases/trade-statistics-data-platform-proposal"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.ideaonaction.ai/cases/ai-ready-lakehouse-product</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.ideaonaction.ai/cases/ai-ready-lakehouse-product"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ideaonaction.ai/en/cases/ai-ready-lakehouse-product"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ideaonaction.ai/cases/ai-ready-lakehouse-product"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.ideaonaction.ai/en/cases/ai-ready-lakehouse-product</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.ideaonaction.ai/cases/ai-ready-lakehouse-product"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ideaonaction.ai/en/cases/ai-ready-lakehouse-product"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ideaonaction.ai/cases/ai-ready-lakehouse-product"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.ideaonaction.ai/cases/ontology-knowledge-management</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.ideaonaction.ai/cases/ontology-knowledge-management"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ideaonaction.ai/en/cases/ontology-knowledge-management"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ideaonaction.ai/cases/ontology-knowledge-management"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.ideaonaction.ai/en/cases/ontology-knowledge-management</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.ideaonaction.ai/cases/ontology-knowledge-management"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ideaonaction.ai/en/cases/ontology-knowledge-management"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ideaonaction.ai/cases/ontology-knowledge-management"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.ideaonaction.ai/cases/industry-statistics-ontology-qa</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.ideaonaction.ai/cases/industry-statistics-ontology-qa"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ideaonaction.ai/en/cases/industry-statistics-ontology-qa"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ideaonaction.ai/cases/industry-statistics-ontology-qa"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.ideaonaction.ai/en/cases/industry-statistics-ontology-qa</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.ideaonaction.ai/cases/industry-statistics-ontology-qa"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ideaonaction.ai/en/cases/industry-statistics-ontology-qa"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ideaonaction.ai/cases/industry-statistics-ontology-qa"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.ideaonaction.ai/cases/retail-vip-platform-analysis</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.ideaonaction.ai/cases/retail-vip-platform-analysis"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ideaonaction.ai/en/cases/retail-vip-platform-analysis"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ideaonaction.ai/cases/retail-vip-platform-analysis"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.ideaonaction.ai/en/cases/retail-vip-platform-analysis</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.ideaonaction.ai/cases/retail-vip-platform-analysis"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ideaonaction.ai/en/cases/retail-vip-platform-analysis"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ideaonaction.ai/cases/retail-vip-platform-analysis"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.ideaonaction.ai/cases/dev-environment-onboarding-harness</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.ideaonaction.ai/cases/dev-environment-onboarding-harness"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ideaonaction.ai/en/cases/dev-environment-onboarding-harness"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ideaonaction.ai/cases/dev-environment-onboarding-harness"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.ideaonaction.ai/en/cases/dev-environment-onboarding-harness</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.ideaonaction.ai/cases/dev-environment-onboarding-harness"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ideaonaction.ai/en/cases/dev-environment-onboarding-harness"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ideaonaction.ai/cases/dev-environment-onboarding-harness"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.ideaonaction.ai/cases/ontology-agent-platform-prototype</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.ideaonaction.ai/cases/ontology-agent-platform-prototype"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ideaonaction.ai/en/cases/ontology-agent-platform-prototype"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ideaonaction.ai/cases/ontology-agent-platform-prototype"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.ideaonaction.ai/en/cases/ontology-agent-platform-prototype</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.ideaonaction.ai/cases/ontology-agent-platform-prototype"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ideaonaction.ai/en/cases/ontology-agent-platform-prototype"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ideaonaction.ai/cases/ontology-agent-platform-prototype"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.ideaonaction.ai/cases/ai-ready-data-platform-architecture</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.ideaonaction.ai/cases/ai-ready-data-platform-architecture"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ideaonaction.ai/en/cases/ai-ready-data-platform-architecture"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ideaonaction.ai/cases/ai-ready-data-platform-architecture"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.ideaonaction.ai/en/cases/ai-ready-data-platform-architecture</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.ideaonaction.ai/cases/ai-ready-data-platform-architecture"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ideaonaction.ai/en/cases/ai-ready-data-platform-architecture"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ideaonaction.ai/cases/ai-ready-data-platform-architecture"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.ideaonaction.ai/cases/railway-data-platform-productization</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.ideaonaction.ai/cases/railway-data-platform-productization"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ideaonaction.ai/en/cases/railway-data-platform-productization"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ideaonaction.ai/cases/railway-data-platform-productization"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.ideaonaction.ai/en/cases/railway-data-platform-productization</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.ideaonaction.ai/cases/railway-data-platform-productization"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ideaonaction.ai/en/cases/railway-data-platform-productization"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ideaonaction.ai/cases/railway-data-platform-productization"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.ideaonaction.ai/cases/manufacturer-ax-consulting</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.ideaonaction.ai/cases/manufacturer-ax-consulting"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ideaonaction.ai/en/cases/manufacturer-ax-consulting"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ideaonaction.ai/cases/manufacturer-ax-consulting"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.ideaonaction.ai/en/cases/manufacturer-ax-consulting</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.ideaonaction.ai/cases/manufacturer-ax-consulting"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ideaonaction.ai/en/cases/manufacturer-ax-consulting"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ideaonaction.ai/cases/manufacturer-ax-consulting"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.ideaonaction.ai/cases/marine-drone-catch-prediction-ontology</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.ideaonaction.ai/cases/marine-drone-catch-prediction-ontology"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ideaonaction.ai/en/cases/marine-drone-catch-prediction-ontology"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ideaonaction.ai/cases/marine-drone-catch-prediction-ontology"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.ideaonaction.ai/en/cases/marine-drone-catch-prediction-ontology</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.ideaonaction.ai/cases/marine-drone-catch-prediction-ontology"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ideaonaction.ai/en/cases/marine-drone-catch-prediction-ontology"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ideaonaction.ai/cases/marine-drone-catch-prediction-ontology"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.ideaonaction.ai/cases/industry-association-decision-ai-poc</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.ideaonaction.ai/cases/industry-association-decision-ai-poc"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ideaonaction.ai/en/cases/industry-association-decision-ai-poc"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ideaonaction.ai/cases/industry-association-decision-ai-poc"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.ideaonaction.ai/en/cases/industry-association-decision-ai-poc</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.ideaonaction.ai/cases/industry-association-decision-ai-poc"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ideaonaction.ai/en/cases/industry-association-decision-ai-poc"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ideaonaction.ai/cases/industry-association-decision-ai-poc"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
   </url>
 </urlset>

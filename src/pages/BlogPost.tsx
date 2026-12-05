@@ -109,7 +109,7 @@ export default function BlogPost() {
         <div className="container mx-auto px-4 pt-8">
           <div className="flex items-center gap-3">
             <Button variant="ghost" asChild>
-              <Link to="/stories/blog">
+              <Link to="/blog">
                 <ArrowLeft className="w-4 h-4 mr-2" />
                 블로그 목록
               </Link>
@@ -255,7 +255,7 @@ export default function BlogPost() {
           {/* Back to Blog */}
           <div className="text-center">
             <Button asChild>
-              <Link to="/stories/blog">
+              <Link to="/blog">
                 <ArrowLeft className="w-4 h-4 mr-2" />
                 블로그 목록으로
               </Link>

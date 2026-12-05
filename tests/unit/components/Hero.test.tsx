@@ -30,13 +30,13 @@ describe('Hero Component', () => {
 
   it('displays the badge text', () => {
     render(<Hero />, { wrapper: TestWrapper });
-    expect(screen.getByText('아이디어 실험실 & 프로덕트 스튜디오')).toBeInTheDocument();
+    expect(screen.getByText('FDE Platform · AI 운영 파트너')).toBeInTheDocument();
   });
 
   it('displays CTA buttons', () => {
     render(<Hero />, { wrapper: TestWrapper });
-    expect(screen.getByLabelText('서비스 살펴보기')).toBeInTheDocument();
-    expect(screen.getByLabelText('프로젝트 보기')).toBeInTheDocument();
+    expect(screen.getByLabelText('제품·서비스 보기')).toBeInTheDocument();
+    expect(screen.getByLabelText('수행 사례 보기')).toBeInTheDocument();
   });
 
   it('displays the logo with proper alt text', () => {
@@ -84,8 +84,8 @@ describe('Hero Component', () => {
     render(<Hero />, { wrapper: TestWrapper });
 
     // Check that buttons are focusable
-    const primaryButton = screen.getByLabelText('서비스 살펴보기');
-    const secondaryButton = screen.getByLabelText('프로젝트 보기');
+    const primaryButton = screen.getByLabelText('제품·서비스 보기');
+    const secondaryButton = screen.getByLabelText('수행 사례 보기');
 
     expect(primaryButton).toBeInTheDocument();
     expect(secondaryButton).toBeInTheDocument();

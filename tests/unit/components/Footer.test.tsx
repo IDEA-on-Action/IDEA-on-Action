@@ -65,38 +65,35 @@ describe('Footer Component', () => {
   it('displays footer sections', () => {
     render(<Footer />);
 
-    expect(screen.getByText('서비스')).toBeInTheDocument();
+    expect(screen.getByText('제품·서비스')).toBeInTheDocument();
     expect(screen.getByText('회사')).toBeInTheDocument();
-    expect(screen.getByText('리소스')).toBeInTheDocument();
     expect(screen.getByText('법적 정보')).toBeInTheDocument();
-    expect(screen.getByText('뉴스레터 구독')).toBeInTheDocument();
+    // 뉴스레터 구독 영역은 내렸다
+    expect(screen.queryByText('뉴스레터 구독')).not.toBeInTheDocument();
   });
 
   it('displays footer links', () => {
     render(<Footer />);
 
-    // 서비스 섹션
-    expect(screen.getByText('모든 서비스')).toBeInTheDocument();
-    expect(screen.getByText('MVP 개발')).toBeInTheDocument();
-    expect(screen.getByText('풀스택 개발')).toBeInTheDocument();
-    expect(screen.getByText('디자인 시스템')).toBeInTheDocument();
+    // 제품·서비스 섹션
+    expect(screen.getByText('AI 운영 파트너')).toBeInTheDocument();
+    expect(screen.getByText('수행 사례')).toBeInTheDocument();
 
     // 회사 섹션
-    expect(screen.getByText('회사소개')).toBeInTheDocument();
-    expect(screen.getByText('로드맵')).toBeInTheDocument();
-    expect(screen.getByText('포트폴리오')).toBeInTheDocument();
-    expect(screen.getByText('실험실')).toBeInTheDocument();
-    expect(screen.getByText('협업하기')).toBeInTheDocument();
+    expect(screen.getByText('회사 소개')).toBeInTheDocument();
+    expect(screen.getByText('블로그')).toBeInTheDocument();
+    expect(screen.getByText('문의하기')).toBeInTheDocument();
 
-    // 리소스 섹션
+    // 내린 화면의 링크는 없다
+    expect(screen.queryByText('MVP 개발')).not.toBeInTheDocument();
+    expect(screen.queryByText('환불정책')).not.toBeInTheDocument();
+
     expect(screen.getByText('GitHub')).toBeInTheDocument();
     expect(screen.getByText('블로그')).toBeInTheDocument();
 
     // 법적 정보 섹션
     expect(screen.getByText('이용약관')).toBeInTheDocument();
     expect(screen.getByText('개인정보처리방침')).toBeInTheDocument();
-    expect(screen.getByText('환불정책')).toBeInTheDocument();
-    expect(screen.getByText('전자금융거래약관')).toBeInTheDocument();
   });
 
   it('displays copyright information', () => {
@@ -124,7 +121,7 @@ describe('Footer Component', () => {
 
     // Check for headings (h3 for better semantic structure)
     const headings = screen.getAllByRole('heading', { level: 3 });
-    expect(headings).toHaveLength(5); // 서비스, 회사, 리소스, 법적 정보, 뉴스레터 구독
+    expect(headings).toHaveLength(3); // 제품·서비스, 회사, 법적 정보
   });
 
   it('has proper accessibility attributes', () => {
@@ -177,7 +174,7 @@ describe('Footer Component', () => {
       expect(link).toHaveClass('hover:border-primary');
     });
 
-    const footerLinks = screen.getAllByText(/모든 서비스|회사소개|GitHub/);
+    const footerLinks = screen.getAllByText(/수행 사례|회사 소개|GitHub/);
     footerLinks.forEach(link => {
       expect(link).toHaveClass('hover:text-primary');
     });
@@ -187,8 +184,8 @@ describe('Footer Component', () => {
     render(<Footer />);
 
     const grid = screen.getByRole('contentinfo').querySelector('.grid');
-    expect(grid).toHaveClass('md:grid-cols-3');
-    expect(grid).toHaveClass('lg:grid-cols-5');
+    expect(grid).toHaveClass('grid-cols-2');
+    expect(grid).toHaveClass('md:grid-cols-4');
   });
 
   it('has proper logo attributes', () => {
@@ -250,11 +247,11 @@ describe('Footer Component', () => {
   it('has proper link structure for internal navigation', () => {
     render(<Footer />);
 
-    const aboutLink = screen.getByText('회사소개');
+    const aboutLink = screen.getByText('회사 소개');
     expect(aboutLink.closest('a')).toHaveAttribute('href', '/about');
 
-    const roadmapLink = screen.getByText('로드맵');
-    expect(roadmapLink.closest('a')).toHaveAttribute('href', '/roadmap');
+    const casesLink = screen.getByText('수행 사례');
+    expect(casesLink.closest('a')).toHaveAttribute('href', '/cases');
   });
 
   it('has proper icon rendering', () => {
@@ -268,13 +265,11 @@ describe('Footer Component', () => {
     render(<Footer />);
 
     const headings = screen.getAllByRole('heading', { level: 3 });
-    expect(headings).toHaveLength(5);
+    expect(headings).toHaveLength(3);
 
     const headingTexts = headings.map(heading => heading.textContent);
-    expect(headingTexts).toContain('서비스');
+    expect(headingTexts).toContain('제품·서비스');
     expect(headingTexts).toContain('회사');
-    expect(headingTexts).toContain('리소스');
     expect(headingTexts).toContain('법적 정보');
-    expect(headingTexts).toContain('뉴스레터 구독');
   });
 });

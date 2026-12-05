@@ -1,38 +1,15 @@
 # robots.txt for IDEA on Action
 # https://www.ideaonaction.ai/
-# Updated: 2025-11-22
+# Updated: 2026-12-05
 
-# Allow search engines to crawl public content
 User-agent: *
 Allow: /
-Allow: /about
-Allow: /roadmap
-Allow: /portfolio
-Allow: /now
-Allow: /lab
-Allow: /community
-Allow: /work-with-us
-Allow: /status
-Allow: /services
-Allow: /services/*
-Allow: /blog
-Allow: /notices
-Allow: /terms
-Allow: /privacy
-Allow: /refund-policy
 
-# Disallow private/admin pages
+# 관리자와 로그인 화면은 수집하지 않는다
 Disallow: /admin/
 Disallow: /login
-Disallow: /profile
+Disallow: /auth/
 Disallow: /2fa/
-
-# Disallow checkout/payment pages (privacy)
-Disallow: /checkout/
-Disallow: /orders/
-Disallow: /subscription/checkout
-Disallow: /subscription/payment
-Disallow: /subscriptions
 
 # Sitemap
 Sitemap: https://www.ideaonaction.ai/sitemap.xml
