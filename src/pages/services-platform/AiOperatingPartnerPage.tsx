@@ -14,7 +14,7 @@ import {
 
 export default function AiOperatingPartnerPage() {
   return (
-    <PageLayout maxWidth="xl">
+    <PageLayout maxWidth="6xl">
       <SEO
         title={copy.name}
         description={copy.tagline}
@@ -28,17 +28,17 @@ export default function AiOperatingPartnerPage() {
         ]}
       />
 
-      <div className="mx-auto flex max-w-5xl flex-col gap-16 break-keep">
+      <div className="flex flex-col gap-20 break-keep">
         {/* 1. 첫 화면 */}
         <header className="flex flex-col gap-5">
-          <p className="font-mono text-sm tracking-wider text-primary">{copy.eyebrow}</p>
+          <p className="text-sm font-medium text-primary">{copy.eyebrow}</p>
           <h1 className="text-4xl font-bold tracking-tight md:text-5xl">{copy.title}</h1>
           <p className="max-w-3xl text-lg text-muted-foreground md:text-xl">{copy.tagline}</p>
           <div className="flex flex-wrap gap-3">
             <Button asChild size="lg">
               <Link to={AI_OPERATING_PARTNER_INQUIRY_PATH}>
                 {copy.inquiryButton}
-                <ArrowRight className="ml-2 h-4 w-4" aria-hidden="true" />
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
             </Button>
             <Button asChild variant="outline" size="lg">
@@ -48,13 +48,13 @@ export default function AiOperatingPartnerPage() {
         </header>
 
         {/* 2. 이런 회사에 맞습니다 */}
-        <section aria-labelledby="aop-fit" className="flex flex-col gap-4">
-          <h2 id="aop-fit" className="text-2xl font-semibold md:text-3xl">
+        <section aria-labelledby="aop-fit" className="flex flex-col gap-6">
+          <h2 id="aop-fit" className="text-3xl font-bold md:text-4xl">
             {copy.fit.title}
           </h2>
-          <ul className="grid gap-3 md:grid-cols-2">
+          <ul className="grid gap-6 md:grid-cols-2">
             {copy.fit.items.map((item) => (
-              <li key={item} className="flex items-start gap-3 rounded-lg border bg-card p-4">
+              <li key={item} className="flex items-start gap-3 rounded-2xl border bg-card p-6 shadow-sm">
                 <CheckCircle2 className="mt-0.5 h-5 w-5 flex-shrink-0 text-primary" aria-hidden="true" />
                 <span>{item}</span>
               </li>
@@ -69,16 +69,16 @@ export default function AiOperatingPartnerPage() {
         </section>
 
         {/* 3. 하는 일 */}
-        <section aria-labelledby="aop-stages" className="flex flex-col gap-4">
-          <h2 id="aop-stages" className="text-2xl font-semibold md:text-3xl">
+        <section aria-labelledby="aop-stages" className="flex flex-col gap-6">
+          <h2 id="aop-stages" className="text-3xl font-bold md:text-4xl">
             {copy.stages.title}
           </h2>
-          <div className="grid gap-4 md:grid-cols-3">
+          <div className="grid gap-6 md:grid-cols-3">
             {copy.stages.items.map((stage) => (
               <Card key={stage.tag}>
                 <CardHeader className="gap-1">
-                  <span className="font-mono text-xs tracking-wide text-primary">{stage.tag}</span>
-                  <CardTitle className="text-lg">{stage.title}</CardTitle>
+                  <span className="text-xs font-semibold text-primary">{stage.tag}</span>
+                  <CardTitle className="text-lg font-bold leading-7">{stage.title}</CardTitle>
                   <CardDescription className="text-base">{stage.description}</CardDescription>
                 </CardHeader>
               </Card>
@@ -90,12 +90,12 @@ export default function AiOperatingPartnerPage() {
         <section
           id={AI_OPERATING_PARTNER_PRICING_ID}
           aria-labelledby="aop-pricing-title"
-          className="flex scroll-mt-24 flex-col gap-4"
+          className="flex scroll-mt-24 flex-col gap-6"
         >
-          <h2 id="aop-pricing-title" className="text-2xl font-semibold md:text-3xl">
+          <h2 id="aop-pricing-title" className="text-3xl font-bold md:text-4xl">
             {copy.pricing.title}
           </h2>
-          <div className="overflow-x-auto rounded-lg border bg-card">
+          <div className="overflow-x-auto rounded-2xl border bg-card shadow-sm">
             <table className="w-full min-w-[640px] border-collapse text-sm md:text-base">
               <caption className="sr-only">{copy.pricing.title}</caption>
               <thead>
@@ -133,13 +133,13 @@ export default function AiOperatingPartnerPage() {
         </section>
 
         {/* 5. 진행 순서 */}
-        <section aria-labelledby="aop-process" className="flex flex-col gap-4">
-          <h2 id="aop-process" className="text-2xl font-semibold md:text-3xl">
+        <section aria-labelledby="aop-process" className="flex flex-col gap-6">
+          <h2 id="aop-process" className="text-3xl font-bold md:text-4xl">
             {copy.process.title}
           </h2>
-          <ol className="flex flex-col gap-3">
+          <ol className="flex flex-col gap-6">
             {copy.process.steps.map((step, index) => (
-              <li key={step.title} className="flex items-start gap-4 rounded-lg border bg-card p-4">
+              <li key={step.title} className="flex items-start gap-4 rounded-2xl border bg-card p-6 shadow-sm">
                 <span
                   aria-hidden="true"
                   className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-primary font-bold text-primary-foreground"
@@ -157,8 +157,8 @@ export default function AiOperatingPartnerPage() {
         </section>
 
         {/* 6. 자료 취급과 승인 원칙 */}
-        <section aria-labelledby="aop-principles" className="flex flex-col gap-4">
-          <h2 id="aop-principles" className="text-2xl font-semibold md:text-3xl">
+        <section aria-labelledby="aop-principles" className="flex flex-col gap-6">
+          <h2 id="aop-principles" className="text-3xl font-bold md:text-4xl">
             {copy.principles.title}
           </h2>
           <ul className="list-disc space-y-2 pl-5">
@@ -169,8 +169,8 @@ export default function AiOperatingPartnerPage() {
         </section>
 
         {/* 7. 자주 묻는 질문 */}
-        <section aria-labelledby="aop-faq" className="flex flex-col gap-4">
-          <h2 id="aop-faq" className="text-2xl font-semibold md:text-3xl">
+        <section aria-labelledby="aop-faq" className="flex flex-col gap-6">
+          <h2 id="aop-faq" className="text-3xl font-bold md:text-4xl">
             {copy.faq.title}
           </h2>
           <Accordion type="single" collapsible className="w-full">
@@ -185,16 +185,16 @@ export default function AiOperatingPartnerPage() {
 
         {/* 8. 문의 */}
         <section aria-labelledby="aop-inquiry">
-          <div className="flex flex-col gap-4 rounded-lg border border-primary bg-card p-6">
-            <h2 id="aop-inquiry" className="text-2xl font-semibold md:text-3xl">
+          <div className="flex flex-col gap-4 rounded-2xl border bg-card p-6 shadow-sm">
+            <h2 id="aop-inquiry" className="text-3xl font-bold md:text-4xl">
               {copy.inquiry.title}
             </h2>
             <p className="max-w-3xl">{copy.inquiry.body}</p>
             <div>
-              <Button asChild size="lg">
+              <Button asChild>
                 <Link to={AI_OPERATING_PARTNER_INQUIRY_PATH}>
                   {copy.inquiry.button}
-                  <ArrowRight className="ml-2 h-4 w-4" aria-hidden="true" />
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
               </Button>
             </div>

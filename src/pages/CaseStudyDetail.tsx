@@ -65,7 +65,7 @@ const CaseStudyDetail = () => {
           <div className="space-y-4 mb-10">
             <div className="flex flex-wrap items-center gap-2">
               <Badge variant="secondary">{tx(CASE_SECTION_LABELS[item.section])}</Badge>
-              <Badge variant="outline" className="bg-primary/10 text-primary border-primary/20">
+              <Badge variant="emphasis">
             {tx(CASE_STAGE_LABELS[item.stage])}
           </Badge>
               <Badge variant="outline">{tx(CASE_CATEGORY_LABELS[item.category])}</Badge>
@@ -129,7 +129,7 @@ const CaseStudyDetail = () => {
             <h2 className="text-xl font-bold">{tx("비슷한 과업을 준비하고 계신가요?")}</h2>
             <p className="text-muted-foreground">{tx("이 사례를 참고해서 문의를 남겨 주시면 빠르게 답변드리겠습니다.")}</p>
             <Link to={`/connect/inquiry?case=${item.slug}`}>
-              <Button size="lg" className="gap-2 bg-gradient-primary hover:opacity-90">
+              <Button>
                 {tx("이 사례로 문의하기")}
                 <ArrowRight className="w-4 h-4" />
               </Button>

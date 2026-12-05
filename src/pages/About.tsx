@@ -52,12 +52,12 @@ const About = () => {
         />
 
         <Section maxWidth="6xl">
-          <h2 className="text-2xl md:text-3xl font-bold mb-6">{tx("하는 일")}</h2>
+          <h2 className="text-3xl md:text-4xl font-bold mb-6">{tx("하는 일")}</h2>
           <PillarCards />
         </Section>
 
         <Section maxWidth="4xl" variant="muted">
-          <h2 className="text-2xl md:text-3xl font-bold mb-6">{tx("사업자 정보")}</h2>
+          <h2 className="text-3xl md:text-4xl font-bold mb-6">{tx("사업자 정보")}</h2>
           <Card className="glass-card p-6">
             <dl className="grid gap-4 sm:grid-cols-[10rem_1fr] text-sm">
               {BUSINESS_INFO.map((row) => (
@@ -72,15 +72,15 @@ const About = () => {
 
         <Section maxWidth="4xl">
           <div className="text-center space-y-6">
-            <h2 className="text-2xl md:text-3xl font-bold">{tx("문의하기")}</h2>
+            <h2 className="text-3xl md:text-4xl font-bold">{tx("문의하기")}</h2>
             <p className="text-muted-foreground">
               {tx("도입이나 사전 상담이 필요하시면 문의 페이지에서 연락해 주세요.")}
             </p>
             <div className="flex flex-wrap justify-center gap-3">
-              <Button asChild className="bg-gradient-primary hover:opacity-90">
+              <Button asChild>
                 <Link to="/connect/inquiry">
                   {tx("문의하기")}
-                  <ArrowRight className="ml-2 h-4 w-4" aria-hidden="true" />
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
               </Button>
               <Button asChild variant="outline">

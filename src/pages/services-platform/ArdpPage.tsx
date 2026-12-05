@@ -14,12 +14,12 @@ import { ARDP_FEATURES_ID, ARDP_INQUIRY_PATH, ARDP_PATH, ardpCopy as copy } from
  * 구성도 구역은 그림 파일을 받은 뒤에 기능 구역 아래에 넣습니다.
  */
 
-function InquiryButton() {
+function InquiryButton({ size = "default" }: { size?: "default" | "lg" }) {
   return (
-    <Button asChild size="lg">
+    <Button asChild size={size}>
       <Link to={ARDP_INQUIRY_PATH}>
         {copy.inquiryButton}
-        <ArrowRight className="ml-2 h-4 w-4" aria-hidden="true" />
+        <ArrowRight className="h-4 w-4" aria-hidden="true" />
       </Link>
     </Button>
   );
@@ -27,14 +27,7 @@ function InquiryButton() {
 
 function StatusBadge({ included, children }: { included: boolean; children: string }) {
   return (
-    <Badge
-      variant="outline"
-      className={
-        included
-          ? "border-primary/60 bg-primary/10 px-3 py-1 text-primary"
-          : "border-amber-600/60 bg-amber-500/10 px-3 py-1 text-amber-700 dark:text-amber-300"
-      }
-    >
+    <Badge variant={included ? "emphasis" : "outline"}>
       {children}
     </Badge>
   );
@@ -42,7 +35,7 @@ function StatusBadge({ included, children }: { included: boolean; children: stri
 
 export default function ArdpPage() {
   return (
-    <PageLayout maxWidth="xl">
+    <PageLayout maxWidth="6xl">
       <SEO
         title={copy.seoTitle}
         description={copy.seoDescription}
@@ -56,25 +49,22 @@ export default function ArdpPage() {
         ]}
       />
 
-      <div className="mx-auto flex max-w-5xl flex-col gap-16 break-keep">
+      <div className="flex flex-col gap-20 break-keep">
         {/* 1. 히어로 */}
         <header className="flex flex-col gap-5">
-          <p className="font-mono text-sm tracking-wider text-primary">
+          <p className="text-sm font-medium text-primary">
             {copy.name} ({copy.shortName})
           </p>
           <h1 className="text-4xl font-bold tracking-tight md:text-5xl">{copy.hero.title}</h1>
           <p className="max-w-3xl text-lg text-muted-foreground md:text-xl">{copy.hero.body}</p>
           <div className="flex flex-wrap items-center gap-3">
-            <Badge
-              variant="outline"
-              className="border-amber-600/60 bg-amber-500/10 px-3 py-1 text-amber-700 dark:text-amber-300"
-            >
+            <Badge variant="emphasis">
               {copy.badge}
             </Badge>
             <span className="text-sm text-muted-foreground">{copy.provider}</span>
           </div>
           <div className="flex flex-wrap gap-3">
-            <InquiryButton />
+            <InquiryButton size="lg" />
             <Button asChild variant="outline" size="lg">
               <a href={`#${ARDP_FEATURES_ID}`}>{copy.featuresButton}</a>
             </Button>
@@ -82,15 +72,15 @@ export default function ArdpPage() {
         </header>
 
         {/* 2. 문제 제기 */}
-        <section aria-labelledby="ardp-problems" className="flex flex-col gap-4">
-          <h2 id="ardp-problems" className="text-2xl font-semibold md:text-3xl">
+        <section aria-labelledby="ardp-problems" className="flex flex-col gap-6">
+          <h2 id="ardp-problems" className="text-3xl font-bold md:text-4xl">
             {copy.problems.title}
           </h2>
-          <div className="grid gap-4 md:grid-cols-3">
+          <div className="grid gap-6 md:grid-cols-3">
             {copy.problems.items.map((item) => (
               <Card key={item.title}>
                 <CardHeader className="pb-3">
-                  <CardTitle className="text-lg">{item.title}</CardTitle>
+                  <CardTitle className="text-lg font-bold leading-7">{item.title}</CardTitle>
                 </CardHeader>
                 <CardContent className="text-sm text-muted-foreground md:text-base">{item.body}</CardContent>
               </Card>
@@ -99,15 +89,15 @@ export default function ArdpPage() {
         </section>
 
         {/* 3. 핵심 가치 */}
-        <section aria-labelledby="ardp-values" className="flex flex-col gap-4">
-          <h2 id="ardp-values" className="text-2xl font-semibold md:text-3xl">
+        <section aria-labelledby="ardp-values" className="flex flex-col gap-6">
+          <h2 id="ardp-values" className="text-3xl font-bold md:text-4xl">
             {copy.values.title}
           </h2>
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid gap-6 sm:grid-cols-2">
             {copy.values.items.map((item) => (
-              <Card key={item.title} className="border-primary/30">
+              <Card key={item.title}>
                 <CardHeader className="pb-3">
-                  <CardTitle className="text-lg">{item.title}</CardTitle>
+                  <CardTitle className="text-lg font-bold leading-7">{item.title}</CardTitle>
                 </CardHeader>
                 <CardContent className="text-sm text-muted-foreground md:text-base">{item.body}</CardContent>
               </Card>
@@ -116,14 +106,14 @@ export default function ArdpPage() {
         </section>
 
         {/* 4. 주요 기능 */}
-        <section aria-labelledby={ARDP_FEATURES_ID} className="flex scroll-mt-24 flex-col gap-4">
-          <h2 id={ARDP_FEATURES_ID} className="text-2xl font-semibold md:text-3xl">
+        <section aria-labelledby={ARDP_FEATURES_ID} className="flex scroll-mt-24 flex-col gap-6">
+          <h2 id={ARDP_FEATURES_ID} className="text-3xl font-bold md:text-4xl">
             {copy.features.title}
           </h2>
-          <p className="border-l-4 border-amber-600/70 bg-amber-500/10 px-4 py-3 text-sm">{copy.features.note}</p>
-          <ul className="grid gap-4 md:grid-cols-2">
+          <p className="rounded-2xl border bg-muted/40 px-6 py-4 text-sm">{copy.features.note}</p>
+          <ul className="grid gap-6 md:grid-cols-2">
             {copy.features.modules.map((module) => (
-              <li key={module.name} data-testid="ardp-module" className="flex flex-col gap-3 rounded-lg border bg-card p-5">
+              <li key={module.name} data-testid="ardp-module" className="flex flex-col gap-3 rounded-2xl border bg-card p-6 shadow-sm">
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <h3 className="text-lg font-semibold">{module.name}</h3>
                   <StatusBadge included={module.included}>{module.status}</StatusBadge>
@@ -144,9 +134,9 @@ export default function ArdpPage() {
               </li>
             ))}
           </ul>
-          <dl className="mt-2 flex flex-col gap-3">
+          <dl className="mt-2 flex flex-col gap-6">
             {copy.features.extras.map((extra) => (
-              <div key={extra.title} className="rounded-lg border border-dashed p-4">
+              <div key={extra.title} className="rounded-2xl border border-dashed p-6">
                 <dt className="font-semibold">{extra.title}</dt>
                 <dd className="mt-1 text-sm text-muted-foreground md:text-base">{extra.body}</dd>
               </div>
@@ -155,17 +145,17 @@ export default function ArdpPage() {
         </section>
 
         {/* 5. 도입 효과와 대상 고객 */}
-        <section aria-labelledby="ardp-effects" className="flex flex-col gap-4">
-          <h2 id="ardp-effects" className="text-2xl font-semibold md:text-3xl">
+        <section aria-labelledby="ardp-effects" className="flex flex-col gap-6">
+          <h2 id="ardp-effects" className="text-3xl font-bold md:text-4xl">
             {copy.effects.title}
           </h2>
           <h3 className="text-xl font-semibold">{copy.effects.effectsTitle}</h3>
           <p className="text-sm text-muted-foreground">{copy.effects.effectsNote}</p>
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid gap-6 sm:grid-cols-2">
             {copy.effects.items.map((item) => (
               <Card key={item.title}>
                 <CardHeader className="pb-3">
-                  <CardTitle className="text-lg">{item.title}</CardTitle>
+                  <CardTitle className="text-lg font-bold leading-7">{item.title}</CardTitle>
                 </CardHeader>
                 <CardContent className="text-sm text-muted-foreground md:text-base">{item.body}</CardContent>
               </Card>
@@ -173,9 +163,9 @@ export default function ArdpPage() {
           </div>
 
           <h3 className="mt-6 text-xl font-semibold">{copy.effects.fitTitle}</h3>
-          <ul className="grid gap-3 md:grid-cols-2">
+          <ul className="grid gap-6 md:grid-cols-2">
             {copy.effects.fitItems.map((item) => (
-              <li key={item} className="flex items-start gap-3 rounded-lg border bg-card p-4">
+              <li key={item} className="flex items-start gap-3 rounded-2xl border bg-card p-6 shadow-sm">
                 <CheckCircle2 className="mt-0.5 h-5 w-5 flex-shrink-0 text-primary" aria-hidden="true" />
                 <span>{item}</span>
               </li>
@@ -183,7 +173,7 @@ export default function ArdpPage() {
           </ul>
 
           <h3 className="mt-6 text-xl font-semibold">{copy.effects.scenariosTitle}</h3>
-          <div className="overflow-x-auto rounded-lg border bg-card">
+          <div className="overflow-x-auto rounded-2xl border bg-card shadow-sm">
             <table className="w-full min-w-[620px] border-collapse text-sm md:text-base">
               <caption className="sr-only">{copy.effects.scenariosTitle}</caption>
               <thead>
@@ -210,11 +200,11 @@ export default function ArdpPage() {
         </section>
 
         {/* 6. 도입 방식 */}
-        <section aria-labelledby="ardp-adoption" className="flex flex-col gap-4">
-          <h2 id="ardp-adoption" className="text-2xl font-semibold md:text-3xl">
+        <section aria-labelledby="ardp-adoption" className="flex flex-col gap-6">
+          <h2 id="ardp-adoption" className="text-3xl font-bold md:text-4xl">
             {copy.adoption.title}
           </h2>
-          <div className="overflow-x-auto rounded-lg border bg-card">
+          <div className="overflow-x-auto rounded-2xl border bg-card shadow-sm">
             <table className="w-full min-w-[520px] border-collapse text-sm md:text-base">
               <caption className="sr-only">{copy.adoption.title}</caption>
               <thead>
@@ -241,13 +231,13 @@ export default function ArdpPage() {
         </section>
 
         {/* 7. FAQ */}
-        <section aria-labelledby="ardp-faq" className="flex flex-col gap-4">
-          <h2 id="ardp-faq" className="text-2xl font-semibold md:text-3xl">
+        <section aria-labelledby="ardp-faq" className="flex flex-col gap-6">
+          <h2 id="ardp-faq" className="text-3xl font-bold md:text-4xl">
             {copy.faq.title}
           </h2>
-          <dl className="flex flex-col gap-4">
+          <dl className="flex flex-col gap-6">
             {copy.faq.items.map((item) => (
-              <div key={item.question} className="rounded-lg border bg-card p-5">
+              <div key={item.question} className="rounded-2xl border bg-card p-6 shadow-sm">
                 <dt className="font-semibold">{item.question}</dt>
                 <dd className="mt-2 text-muted-foreground">{item.answer}</dd>
               </div>
@@ -257,8 +247,8 @@ export default function ArdpPage() {
 
         {/* 8. 문의 */}
         <section aria-labelledby="ardp-inquiry">
-          <div className="flex flex-col gap-4 rounded-lg border border-primary bg-card p-6">
-            <h2 id="ardp-inquiry" className="text-2xl font-semibold md:text-3xl">
+          <div className="flex flex-col gap-4 rounded-2xl border bg-card p-6 shadow-sm">
+            <h2 id="ardp-inquiry" className="text-3xl font-bold md:text-4xl">
               {copy.inquiry.title}
             </h2>
             <p className="max-w-3xl">{copy.inquiry.body}</p>

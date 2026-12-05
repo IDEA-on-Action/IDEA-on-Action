@@ -97,7 +97,7 @@ const Index = () => {
               <Button asChild variant="outline" className="group">
                 <Link to="/cases">
                   {tx("수행 사례 모두 보기")}
-                  <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+                  <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
                 </Link>
               </Button>
             </div>
@@ -106,7 +106,7 @@ const Index = () => {
                 <Link key={item.slug} to={`/cases/${item.slug}`} data-testid="home-case-card">
                   <Card className="glass-card p-6 space-y-3 hover-lift h-full flex flex-col">
                     <div className="flex flex-wrap items-center gap-2">
-                      <Badge variant="outline" className="bg-primary/10 text-primary border-primary/20">
+                      <Badge variant="emphasis">
                         {tx(CASE_STAGE_LABELS[item.stage])}
                       </Badge>
                       <Badge variant="outline">{tx(CASE_CATEGORY_LABELS[item.category])}</Badge>
@@ -129,10 +129,10 @@ const Index = () => {
             <p className="text-lg text-muted-foreground">
               {tx("도입이나 사전 상담이 필요하시면 문의 페이지에서 연락해 주세요.")}
             </p>
-            <Button asChild size="lg" className="bg-gradient-primary hover:opacity-90">
+            <Button asChild>
               <Link to="/connect/inquiry">
                 {tx("문의하기")}
-                <ArrowRight className="ml-2 h-5 w-5" aria-hidden="true" />
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
             </Button>
           </div>

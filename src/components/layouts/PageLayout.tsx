@@ -18,7 +18,7 @@ interface PageLayoutProps {
   showHeader?: boolean;
   showFooter?: boolean;
   className?: string;
-  maxWidth?: "sm" | "md" | "lg" | "xl" | "2xl" | "4xl" | "full";
+  maxWidth?: "sm" | "md" | "lg" | "xl" | "2xl" | "4xl" | "6xl" | "full";
 }
 
 const maxWidthClasses = {
@@ -28,6 +28,8 @@ const maxWidthClasses = {
   xl: "max-w-screen-xl",
   "2xl": "max-w-screen-2xl",
   "4xl": "max-w-4xl",
+  // 디자인 시스템의 본문 폭: 1152px 에서 좌우 여백 32px 를 빼면 1088px
+  "6xl": "max-w-6xl",
   full: "max-w-full",
 };
 

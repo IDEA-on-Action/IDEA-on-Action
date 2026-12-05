@@ -29,7 +29,7 @@ function CaseCard({ item: source }: { item: CaseStudy }) {
     <Link to={`/cases/${item.slug}`} data-testid="case-card">
       <Card className="glass-card p-6 space-y-3 hover-lift h-full flex flex-col">
         <div className="flex flex-wrap items-center gap-2">
-          <Badge variant="outline" className="bg-primary/10 text-primary border-primary/20">
+          <Badge variant="emphasis">
             {tx(CASE_STAGE_LABELS[item.stage])}
           </Badge>
           <Badge variant="outline">{tx(CASE_CATEGORY_LABELS[item.category])}</Badge>
@@ -107,7 +107,7 @@ const CaseStudies = () => {
             const items = filtered.filter((c) => c.section === section);
             return (
               <div key={section} className="mb-16" data-testid={`case-section-${section}`}>
-                <h2 className="text-2xl md:text-3xl font-bold mb-2">
+                <h2 className="text-3xl md:text-4xl font-bold mb-2">
                   {tx(CASE_SECTION_LABELS[section])}
                   <span className="ml-2 text-base font-normal text-muted-foreground">{tx("{count}건", { count: items.length })}</span>
                 </h2>
@@ -127,7 +127,7 @@ const CaseStudies = () => {
 
           <div className="text-center">
             <Link to="/connect/inquiry">
-              <Button size="lg" className="gap-2 bg-gradient-primary hover:opacity-90">
+              <Button>
                 {tx("프로젝트 문의하기")}
                 <ArrowRight className="w-4 h-4" />
               </Button>

@@ -32,7 +32,7 @@ describe('Button', () => {
   it('default variant 스타일이 적용되어야 함', () => {
     render(<Button variant="default">Default</Button>)
     const button = screen.getByRole('button')
-    expect(button.className).toContain('bg-primary')
+    expect(button.className).toContain('bg-gradient-primary')
   })
 
   it('destructive variant 스타일이 적용되어야 함', () => {
