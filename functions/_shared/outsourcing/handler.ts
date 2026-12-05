@@ -5,6 +5,8 @@
 
 import { handleApi } from "./api";
 import type { ApiDeps, ScoutBinding } from "./api";
+import { ENGAGEMENTS_PATH, handleEngagements } from "./engagements";
+import type { D1Like } from "./engagements";
 
 export const API_PREFIX = "/admin/outsourcing/api";
 
@@ -13,6 +15,10 @@ export interface Env {
   ACCESS_AUD?: string;
   /** Pages 프로젝트 설정의 Service Binding. 없으면 503 으로 닫는다 */
   SCOUT?: ScoutBinding;
+  /** 수주 건 대장이 쓰는 홈페이지 D1(idea-on-action-db). 없으면 대장 경로만 503 으로 닫는다 */
+  DB?: D1Like;
+  /** 값을 넣으면 그 이메일만 수주 건 대장을 쓴다 */
+  OUTSOURCING_OWNER_EMAIL?: string;
 }
 
 export function isApiPath(pathname: string): boolean {
@@ -36,6 +42,9 @@ export function createHandler(deps?: Partial<ApiDeps>) {
     async fetch(req: Request, env: Env): Promise<Response> {
       const url = new URL(req.url);
       if (!isApiPath(url.pathname)) return closed(404, "not_found");
+      // 수주 건 대장은 홈페이지 D1 에 있고 scout-worker 를 부르지 않는다. SCOUT 바인딩이 없어도 동작한다
+      const rest = url.pathname.slice(API_PREFIX.length);
+      if (rest === ENGAGEMENTS_PATH || rest.startsWith(`${ENGAGEMENTS_PATH}/`)) return handleEngagements(req, rest, env, d);
       if (!env.SCOUT) return closed(503, "scout_binding_missing");
       // 콘솔에서 옮긴 처리 코드는 `/api/*` 경로를 기준으로 쓰였다. 접두 경로만 바꿔서 넘긴다(출처와 질의 문자열은 그대로).
       url.pathname = `/api${url.pathname.slice(API_PREFIX.length)}`;

@@ -7,6 +7,7 @@
 import { useState, type ReactNode } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, ExternalLink } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { getAudit, getItem } from '@/lib/outsourcing/api';
@@ -184,6 +185,11 @@ function DetailBody({ it, reloadKey, onReload }: { it: Detail; reloadKey: number
         </CardHeader>
         <CardContent className="space-y-4">
           <ResultPicker item={it} state={canRecordResult(it, caps)} onDone={onReload} />
+          {(it.result === 'in_progress' || it.result === 'done') && (
+            <Button asChild variant="outline" size="sm">
+              <Link to={`${OUTSOURCING_BASE}/engagements?gid=${encodeURIComponent(it.gid)}&source=${encodeURIComponent(it.channel)}`}>수주 건으로 등록</Link>
+            </Button>
+          )}
           {stages.length === 0 ? (
             <p className="text-muted-foreground">기록된 결과 단계가 없습니다.</p>
           ) : (
