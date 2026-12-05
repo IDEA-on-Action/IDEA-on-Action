@@ -19,7 +19,7 @@ const mailto = (subject: string) =>
  *
  * 문의 경로를 한 화면에 모은다.
  * - FDE Platform: 제품 문의 양식이 열려 있으면 양식으로, 아니면 메일로 안내한다.
- * - AI 운영 파트너(한국어 화면)와 그 밖의 문의: 메일로 안내한다.
+ * - ARDP Beta 참여, AI 운영 파트너(한국어 화면)와 그 밖의 문의: 메일로 안내한다.
  * 하나의 양식으로 합치는 작업은 Workers API 변경이 필요해서 뒤 단계에서 한다.
  */
 const Inquiry = () => {
@@ -50,7 +50,7 @@ const Inquiry = () => {
         />
 
         <Section maxWidth="6xl">
-          <div className="grid gap-6 md:grid-cols-3">
+          <div className="grid gap-6 md:grid-cols-2">
             {features.fdePlatform && (
               <Card className="flex flex-col" data-testid="inquiry-fde-platform">
                 <CardHeader className="flex-1">
@@ -77,6 +77,25 @@ const Inquiry = () => {
                       </a>
                     </Button>
                   )}
+                </CardContent>
+              </Card>
+            )}
+
+            {locale === "ko" && (
+              <Card className="flex flex-col" data-testid="inquiry-ardp">
+                <CardHeader className="flex-1">
+                  <CardTitle className="text-xl">{tx("ARDP Beta 참여 문의")}</CardTitle>
+                  <CardDescription>
+                    {tx("소속, 관심 기능, 데이터 환경(사내 서버 또는 클라우드)을 메일로 보내 주시면 확인한 뒤 연락드립니다.")}
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <Button asChild variant="outline">
+                    <a href={mailto("ARDP Beta 참여 문의")}>
+                      <Mail className="mr-2 h-4 w-4" aria-hidden="true" />
+                      {tx("메일 보내기")}
+                    </a>
+                  </Button>
                 </CardContent>
               </Card>
             )}

@@ -92,6 +92,7 @@ async function generateSitemap() {
     { url: '', changefreq: 'weekly', priority: '1.0' },
     { url: '/services', changefreq: 'monthly', priority: '0.8' },
     { url: '/services/ai-operating-partner', changefreq: 'monthly', priority: '0.9' },
+    { url: '/services/ardp', changefreq: 'monthly', priority: '0.9' },
     { url: '/blog', changefreq: 'weekly', priority: '0.7' },
     { url: '/about', changefreq: 'monthly', priority: '0.6' },
     { url: '/connect/inquiry', changefreq: 'monthly', priority: '0.8' },

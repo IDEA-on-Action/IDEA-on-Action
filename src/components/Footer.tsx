@@ -3,6 +3,7 @@ import { Link, useLocation } from "react-router-dom";
 import logoSymbol from "@/assets/logo-symbol.webp";
 import { useSiteText } from "@/lib/site-text";
 import { features } from "@/config/features";
+import { ARDP_PATH } from "@/data/products/ardp";
 import { FDE_PLATFORM_PATH } from "@/data/products/fde-platform";
 import { AI_OPERATING_PARTNER_PATH } from "@/data/services/ai-operating-partner";
 
@@ -58,13 +59,18 @@ const SOCIAL_LINKS: SocialLink[] = [
   }
 ];
 
-// AI 운영 파트너는 소개 페이지가 한국어 화면만 있어서 한국어 화면에서만 보인다
+// ARDP 와 AI 운영 파트너는 소개 페이지가 한국어 화면만 있어서 한국어 화면에서만 보인다
 const getFooterSections = (locale: string): FooterSection[] => [
   {
     title: "제품·서비스",
     links: [
       ...(features.fdePlatform ? [{ label: "FDE Platform", href: FDE_PLATFORM_PATH }] : []),
-      ...(locale === "ko" ? [{ label: "AI 운영 파트너", href: AI_OPERATING_PARTNER_PATH }] : []),
+      ...(locale === "ko"
+        ? [
+            { label: "AI Ready Data Platform", href: ARDP_PATH },
+            { label: "AI 운영 파트너", href: AI_OPERATING_PARTNER_PATH }
+          ]
+        : []),
       { label: "수행 사례", href: "/cases" }
     ]
   },

@@ -16,6 +16,7 @@ import { useIsAdmin } from "@/hooks/auth/useIsAdmin";
 import logoSymbol from "@/assets/logo-symbol.webp";
 import { useSiteText } from "@/lib/site-text";
 import { features } from "@/config/features";
+import { ARDP_PATH } from "@/data/products/ardp";
 import { FDE_PLATFORM_PATH } from "@/data/products/fde-platform";
 import { AI_OPERATING_PARTNER_PATH } from "@/data/services/ai-operating-partner";
 
@@ -38,12 +39,17 @@ const BRAND_INFO = {
   logoAlt: "IDEA on Action Logo"
 } as const;
 
-// 상단 메뉴: 두 축(FDE Platform, AI 운영 파트너)과 수행 사례, 블로그, 회사 소개
+// 상단 메뉴: 제품(FDE Platform, ARDP), AI 운영 파트너와 수행 사례, 블로그, 회사 소개
 // - FDE Platform 은 공개 설정이 켜져 있을 때만 보인다
-// - AI 운영 파트너는 소개 페이지가 한국어 화면만 있어서 한국어 화면에서만 보인다
+// - ARDP 와 AI 운영 파트너는 소개 페이지가 한국어 화면만 있어서 한국어 화면에서만 보인다
 const getNavigationItems = (locale: string): NavigationItem[] => [
   ...(features.fdePlatform ? [{ label: "FDE Platform", href: FDE_PLATFORM_PATH }] : []),
-  ...(locale === "ko" ? [{ label: "AI 운영 파트너", href: AI_OPERATING_PARTNER_PATH }] : []),
+  ...(locale === "ko"
+    ? [
+        { label: "ARDP", href: ARDP_PATH },
+        { label: "AI 운영 파트너", href: AI_OPERATING_PARTNER_PATH }
+      ]
+    : []),
   { label: "수행 사례", href: "/cases" },
   { label: "블로그", href: "/blog" },
   { label: "회사 소개", href: "/about" }

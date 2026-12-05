@@ -32,6 +32,8 @@ export const TARGET_FILES = [
   'src/data/products/fde-platform.ts',
   'src/data/products/fde-platform.en.ts',
   'src/pages/services-platform/FdePlatformPage.tsx',
+  'src/data/products/ardp.ts',
+  'src/pages/services-platform/ArdpPage.tsx',
   'src/data/services/ai-operating-partner.ts',
   'src/pages/services-platform/AiOperatingPartnerPage.tsx',
 ];

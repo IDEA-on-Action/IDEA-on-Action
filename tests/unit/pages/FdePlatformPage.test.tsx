@@ -33,70 +33,76 @@ describe('FdePlatformPage', () => {
     featureState.productInquiry = false;
   });
 
-  it('머리 구역에 제품명, 한 줄 소개, 현재 단계를 보여 준다', () => {
+  it('첫 화면에 제품명, 제목, 설명, 현재 단계를 보여 준다', () => {
     renderPage();
 
     expect(screen.getByRole('heading', { level: 1, name: 'FDE Platform' })).toBeInTheDocument();
-    expect(
-      screen.getByText(
-        '업무 개념을 온톨로지로 정의하고, AI 에이전트가 그 정의 위에서 조치를 제안하며 사람이 승인하도록 만드는 온톨로지 기반 AI 에이전트 플랫폼입니다.'
-      )
-    ).toBeInTheDocument();
-    expect(screen.getByText('현재 단계: 개발 중 (Incubation)')).toBeInTheDocument();
+    expect(screen.getByText(copy.hero.title)).toBeInTheDocument();
+    expect(screen.getByText(copy.hero.body)).toBeInTheDocument();
+    expect(screen.getByText('출시 판 준비 중')).toBeInTheDocument();
   });
 
-  it('공개 문구판의 구역 제목을 순서대로 보여 준다', () => {
+  it('게시 자료의 구역 제목을 순서대로 보여 준다', () => {
     renderPage();
 
     const headings = screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent);
     expect(headings).toEqual([
-      '한눈에 보기',
-      '무엇이 달라집니까',
-      '화면 다섯 영역과 기반 기능',
-      '검증 결과와 연동',
-      '로드맵',
-      '도입 문의',
+      'AI 를 업무에 쓰려고 할 때 자주 막히는 지점',
+      '현업이 쓰는 말로 업무를 정의합니다',
+      '과제 발굴부터 현업 결정까지 다섯 영역으로 이어집니다',
+      '데이터를 바꾸는 일은 권한 있는 사람이 승인합니다',
+      '데이터와 기록은 고객 환경 안에 남습니다',
+      '누가 사용합니까',
+      '자주 묻는 질문',
+      '도입과 시연을 문의해 주십시오',
     ]);
   });
 
-  it('흐름 네 단계와 실행 모드 세 가지를 보여 준다', () => {
+  it('문제 네 가지, 다섯 영역 표, 사용자 표, 질문 다섯 개를 보여 준다', () => {
     renderPage();
 
-    copy.flow.steps.forEach((step) => {
-      expect(screen.getAllByText(step.title).length).toBeGreaterThan(0);
+    copy.problems.items.forEach((item) => {
+      expect(screen.getByText(item.title)).toBeInTheDocument();
     });
-    ['바로 실행', '제안만', '사람만'].forEach((mode) => {
-      expect(screen.getByText(mode)).toBeInTheDocument();
+    copy.areas.rows.forEach(([area]) => {
+      expect(screen.getByRole('rowheader', { name: area })).toBeInTheDocument();
+    });
+    copy.users.rows.forEach(([user]) => {
+      expect(screen.getByRole('rowheader', { name: user })).toBeInTheDocument();
+    });
+    expect(copy.faq.items).toHaveLength(5);
+    copy.faq.items.forEach((item) => {
+      expect(screen.getByText(item.question)).toBeInTheDocument();
     });
   });
 
-  it('고민과 답 표 6행, 영역 카드 6장을 보여 준다', () => {
+  it('그림 12장을 대체 글과 함께 보여 주고 가상 데이터임을 알린다', () => {
     renderPage();
 
-    copy.changes.rows.forEach(([concern]) => {
-      expect(screen.getByRole('rowheader', { name: concern })).toBeInTheDocument();
+    const images = screen.getAllByRole('img');
+    expect(images).toHaveLength(12);
+    images.forEach((image) => {
+      expect(image.getAttribute('src')).toMatch(/^\/images\/fde-platform\//);
+      expect(image.getAttribute('alt')).toBeTruthy();
     });
-    copy.areas.items.forEach((area) => {
-      expect(screen.getByText(area.description)).toBeInTheDocument();
+    expect(screen.getByText(copy.sampleDataNote)).toBeInTheDocument();
+  });
+
+  it('소개서 내려받기 버튼 두 개가 PDF 파일로 연결된다', () => {
+    renderPage();
+
+    const links = screen.getAllByRole('link', { name: /소개서 내려받기/ });
+    expect(links).toHaveLength(2);
+    links.forEach((link) => {
+      expect(link).toHaveAttribute('href', '/files/fde-platform-brochure-v0.1.pdf');
     });
   });
 
-  it('로드맵은 Now, Next, Later 만 쓰고 표 바로 아래에 면책 문구를 둔다', () => {
-    renderPage();
-
-    const table = screen.getByRole('table', { name: '로드맵' });
-    const stages = Array.from(table.querySelectorAll('tbody th')).map((th) => th.textContent);
-    expect(stages).toEqual(['Now', 'Next', 'Later', 'Later']);
-
-    const disclaimer = screen.getByText('이 로드맵은 약속이 아니며 구매 결정의 근거로 쓰지 않습니다.');
-    expect(table.parentElement?.nextElementSibling).toBe(disclaimer);
-  });
-
-  it('가격은 싣지 않고 별도 문의로 안내한다', () => {
+  it('가격과 문의처 자리 표시를 싣지 않는다', () => {
     const { container } = renderPage();
 
-    expect(screen.getByText(/별도 문의로 안내합니다/)).toBeInTheDocument();
     expect(container.textContent).not.toMatch(/₩|원\/월|만원/);
+    expect(container.textContent).not.toMatch(/\[[^\]]*(주소|전화번호)\]/);
   });
 
   it('문의 양식 공개 설정이 꺼져 있으면 도입 문의 버튼을 보여 주지 않는다', () => {

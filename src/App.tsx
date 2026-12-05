@@ -93,6 +93,7 @@ const CaseStudyDetail = lazy(() => import("./pages/CaseStudyDetail"));
 const InquiryRoute = lazy(() => import("./pages/connect/InquiryRoute"));
 const AdminProductInquiries = lazy(() => import("./pages/admin/AdminProductInquiries"));
 const AiOperatingPartnerPage = lazy(() => import("./pages/services-platform/AiOperatingPartnerPage"));
+const ArdpPage = lazy(() => import("./pages/services-platform/ArdpPage"));
 const FdePlatformPage = lazy(() => import("./pages/services-platform/FdePlatformPage"));
 
 // Lazy load (Code Split) - Legal pages
@@ -179,6 +180,7 @@ const App = () => (
                 <Route path="/" element={<Index />} />
                 <Route path="/services" element={<Services />} />
                 <Route path="/services/ai-operating-partner" element={<AiOperatingPartnerPage />} />
+                <Route path="/services/ardp" element={<ArdpPage />} />
                 {/* FDE Platform 소개: VITE_FEATURE_KFDE_STUDIO 가 'true' 일 때만 공개 */}
                 {features.fdePlatform && (
                   <Route path="/services/fde-platform" element={<FdePlatformPage />} />
