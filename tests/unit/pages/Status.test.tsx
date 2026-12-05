@@ -12,11 +12,11 @@ vi.mock('@/hooks/projects/useProjects', () => ({
   useProjects: vi.fn(),
 }));
 
-vi.mock('@/hooks/useBounties', () => ({
+vi.mock('@/hooks/projects/useBounties', () => ({
   useBounties: vi.fn(),
 }));
 
-vi.mock('@/hooks/useLogs', () => ({
+vi.mock('@/hooks/analytics/useLogs', () => ({
   useLogs: vi.fn(),
 }));
 

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
@@ -24,19 +24,20 @@ import {
 import { useSubmitWorkInquiry, type WorkInquiry } from '@/hooks/projects/useWorkInquiries';
 import { toast } from 'sonner';
 import { getCaseStudyBySlug } from '@/data/case-studies';
+import { useSiteText, type SiteTextFn } from '@/lib/site-text';
 
-const proposalSchema = z.object({
-  name: z.string().min(2, '이름은 2자 이상 입력해주세요'),
-  email: z.string().email('올바른 이메일 형식이 아닙니다'),
+const buildProposalSchema = (tx: SiteTextFn) => z.object({
+  name: z.string().min(2, tx('이름은 2자 이상 입력해주세요')),
+  email: z.string().email(tx('올바른 이메일 형식이 아닙니다')),
   company: z.string().optional(),
   package: z.enum(['MVP', 'Growth', 'Custom'], {
-    required_error: '패키지를 선택해주세요',
+    required_error: tx('패키지를 선택해주세요'),
   }),
   budget: z.string().optional(),
-  brief: z.string().min(50, '최소 50자 이상 입력해주세요'),
+  brief: z.string().min(50, tx('최소 50자 이상 입력해주세요')),
 });
 
-type ProposalFormValues = z.infer<typeof proposalSchema>;
+type ProposalFormValues = z.infer<ReturnType<typeof buildProposalSchema>>;
 
 const packageLabels = {
   MVP: 'MVP 개발 - 빠른 시장 검증',
@@ -62,6 +63,8 @@ const getInitialBrief = (): string => {
 
 export const WorkWithUsForm = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const { tx } = useSiteText();
+  const proposalSchema = useMemo(() => buildProposalSchema(tx), [tx]);
   const { mutateAsync: submitInquiry } = useSubmitWorkInquiry();
 
   const form = useForm<ProposalFormValues>({
@@ -80,14 +83,14 @@ export const WorkWithUsForm = () => {
     try {
       setIsSubmitting(true);
       await submitInquiry(values as WorkInquiry);
-      toast.success('문의가 접수되었습니다!', {
-        description: '빠른 시일 내에 연락드리겠습니다. 감사합니다!',
+      toast.success(tx('문의가 접수되었습니다!'), {
+        description: tx('빠른 시일 내에 연락드리겠습니다. 감사합니다!'),
       });
       form.reset();
     } catch (error) {
       console.error('제안서 제출 실패:', error);
-      toast.error('제안서 전송에 실패했습니다', {
-        description: error instanceof Error ? error.message : '다시 시도해주세요.',
+      toast.error(tx('제안서 전송에 실패했습니다'), {
+        description: error instanceof Error ? error.message : tx('다시 시도해주세요.'),
       });
     } finally {
       setIsSubmitting(false);
@@ -104,9 +107,9 @@ export const WorkWithUsForm = () => {
             name="name"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>이름 *</FormLabel>
+                <FormLabel>{tx("이름 *")}</FormLabel>
                 <FormControl>
-                  <Input placeholder="홍길동" {...field} />
+                  <Input placeholder={tx("홍길동")} {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -119,7 +122,7 @@ export const WorkWithUsForm = () => {
             name="email"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>이메일 *</FormLabel>
+                <FormLabel>{tx("이메일 *")}</FormLabel>
                 <FormControl>
                   <Input type="email" placeholder="example@company.com" {...field} />
                 </FormControl>
@@ -136,9 +139,9 @@ export const WorkWithUsForm = () => {
             name="company"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>회사명</FormLabel>
+                <FormLabel>{tx("회사명")}</FormLabel>
                 <FormControl>
-                  <Input placeholder="회사명 (선택)" {...field} />
+                  <Input placeholder={tx("회사명 (선택)")} {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -151,17 +154,17 @@ export const WorkWithUsForm = () => {
             name="package"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>협업 패키지 *</FormLabel>
+                <FormLabel>{tx("협업 패키지 *")}</FormLabel>
                 <Select onValueChange={field.onChange} defaultValue={field.value}>
                   <FormControl>
                     <SelectTrigger>
-                      <SelectValue placeholder="패키지 선택" />
+                      <SelectValue placeholder={tx("패키지 선택")} />
                     </SelectTrigger>
                   </FormControl>
                   <SelectContent>
                     {Object.entries(packageLabels).map(([value, label]) => (
                       <SelectItem key={value} value={value}>
-                        {label}
+                        {tx(label)}
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -179,11 +182,11 @@ export const WorkWithUsForm = () => {
             name="budget"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>예산</FormLabel>
+                <FormLabel>{tx("예산")}</FormLabel>
                 <FormControl>
-                  <Input placeholder="예: 500만원 ~ 1000만원" {...field} />
+                  <Input placeholder={tx("예: 500만원 ~ 1000만원")} {...field} />
                 </FormControl>
-                <FormDescription>대략적인 예산 범위를 입력해주세요</FormDescription>
+                <FormDescription>{tx("대략적인 예산 범위를 입력해주세요")}</FormDescription>
                 <FormMessage />
               </FormItem>
             )}
@@ -195,17 +198,17 @@ export const WorkWithUsForm = () => {
             name="preferred_contact"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>선호하는 연락 방법</FormLabel>
+                <FormLabel>{tx("선호하는 연락 방법")}</FormLabel>
                 <Select onValueChange={field.onChange} defaultValue={field.value}>
                   <FormControl>
                     <SelectTrigger>
-                      <SelectValue placeholder="연락 방법 선택" />
+                      <SelectValue placeholder={tx("연락 방법 선택")} />
                     </SelectTrigger>
                   </FormControl>
                   <SelectContent>
                     {Object.entries(contactLabels).map(([value, label]) => (
                       <SelectItem key={value} value={value}>
-                        {label}
+                        {tx(label)}
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -223,7 +226,7 @@ export const WorkWithUsForm = () => {
             name="phone"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>전화번호</FormLabel>
+                <FormLabel>{tx("전화번호")}</FormLabel>
                 <FormControl>
                   <Input type="tel" placeholder="010-1234-5678" {...field} />
                 </FormControl>
@@ -239,15 +242,15 @@ export const WorkWithUsForm = () => {
           name="brief"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>프로젝트 설명 *</FormLabel>
+              <FormLabel>{tx("프로젝트 설명 *")}</FormLabel>
               <FormControl>
                 <Textarea
-                  placeholder="프로젝트에 대해 상세히 설명해주세요. 어떤 문제를 해결하고 싶으신가요? 목표는 무엇인가요? (최소 50자)"
+                  placeholder={tx("프로젝트에 대해 상세히 설명해주세요. 어떤 문제를 해결하고 싶으신가요? 목표는 무엇인가요? (최소 50자)")}
                   rows={6}
                   {...field}
                 />
               </FormControl>
-              <FormDescription>{field.value?.length || 0} / 50자</FormDescription>
+              <FormDescription>{tx('{count} / 50자', { count: field.value?.length || 0 })}</FormDescription>
               <FormMessage />
             </FormItem>
           )}
@@ -255,7 +258,7 @@ export const WorkWithUsForm = () => {
 
         {/* Submit Button */}
         <Button type="submit" size="lg" className="w-full" disabled={isSubmitting}>
-          {isSubmitting ? '전송 중...' : '제안서 보내기'}
+          {isSubmitting ? tx('전송 중...') : tx('제안서 보내기')}
         </Button>
       </form>
     </Form>

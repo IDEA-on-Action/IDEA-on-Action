@@ -61,7 +61,8 @@ function AnalyticsTracker() {
 
   useEffect(() => {
     // 페이지뷰 추적
-    trackPageView(location.pathname + location.search);
+    // 영어 화면은 /en 접두를 포함한 실제 주소로 기록한다
+    trackPageView((ROUTER_BASENAME ?? "") + location.pathname + location.search);
 
     // 페이지 상단으로 스크롤
     window.scrollTo({
@@ -80,6 +81,8 @@ import Login from "./pages/Login";
 import AuthCallback from "./pages/AuthCallback";
 import NotFound from "./pages/NotFound";
 import { features } from "./config/features";
+import { LocaleHead } from "./components/shared/LocaleHead";
+import { getLocaleFromPath, getRouterBasename } from "./lib/locale";
 
 // Lazy load (Code Split) - Public pages
 const Services = lazy(() => import("./pages/Services"));
@@ -199,6 +202,10 @@ initWebVitals();
 
 const queryClient = new QueryClient();
 
+// 주소의 언어 접두(/en)를 라우터 basename 으로 넘긴다.
+// 화면 안의 링크와 라우트 정의는 접두 없는 경로를 그대로 쓴다.
+const ROUTER_BASENAME = getRouterBasename(getLocaleFromPath(window.location.pathname));
+
 const App = () => (
   <Sentry.ErrorBoundary fallback={<ErrorFallback />} showDialog>
     <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
@@ -209,6 +216,7 @@ const App = () => (
               <Toaster />
               <Sonner />
               <BrowserRouter
+                basename={ROUTER_BASENAME}
                 future={{
                   v7_startTransition: true,
                   v7_relativeSplatPath: true,
@@ -220,6 +228,7 @@ const App = () => (
               {/* Accessibility: Keyboard shortcuts help (WCAG 2.1 - Keyboard Accessible) */}
               <KeyboardShortcuts />
 
+              <LocaleHead />
               <AnalyticsTracker />
               <CartDrawer />
               <CommandPalette />

@@ -30,6 +30,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '.
 /** 검사 대상 파일. 화면 문구가 들어가는 파일을 추가하면 여기에도 추가합니다. */
 export const TARGET_FILES = [
   'src/data/products/fde-platform.ts',
+  'src/data/products/fde-platform.en.ts',
   'src/pages/services-platform/FdePlatformPage.tsx',
   'src/data/services/ai-operating-partner.ts',
   'src/pages/services-platform/AiOperatingPartnerPage.tsx',

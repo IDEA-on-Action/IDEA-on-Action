@@ -9,6 +9,38 @@
 
 ---
 
+## [Unreleased]
+
+> 2026-12-01 ~ 12-02 작업분만 정리했습니다. v3.2.2 이후 그 전 변경(제품 문의 #41·#42 등)은 아직 기록되지 않았습니다.
+
+### Added
+- 수행 사례 페이지 추가 (회사 사례와 대표 경력 구분, #37)
+- CI: TypeScript 타입 오류 기준선(`scripts/guards/type-baseline.json`)을 두고 파일별 증가만 차단. 기준선을 올리는 커밋에는 `Type-Baseline-Increase:` 사유 줄이 필요
+- CI: `cloudflare-workers/` 변경 시 수동 배포 필요 경고, 운영 Workers 배포본과 main 비교 단계
+- `npm run deploy:worker`: 미커밋 변경·origin/main 불일치·미적용 마이그레이션을 막고, 배포 커밋을 `DEPLOY_COMMIT` 변수로 기록
+- 비로그인 방문자에게 AI 채팅 로그인 안내 표시
+- 다국어 주소 체계: 한국어는 기존 주소 그대로, 영어는 `/en` 접두 아래에 제공. 언어 전환 메뉴가 같은 화면의 다른 언어 주소로 이동. 번역을 마친 경로(`src/lib/locale.ts` 의 `TRANSLATED_PATHS`)에만 hreflang 과 사이트맵 대체 주소를 내보내고, 번역 전 영어 주소는 noindex
+- 영어 화면: 홈, 서비스, FDE Platform 소개, 수행 사례(30건), 문의와 공통 머리말·꼬리말. 화면 문구는 한국어 원문을 키로 `src/locales/en/site.json` 에서 찾고(`useSiteText`), 긴 본문은 `fde-platform.en.ts`·`case-studies.en.ts` 에 둠. 서비스 카드·프로젝트·블로그처럼 API 가 내려 주는 내용은 영어 화면에서도 한국어로 보임
+- 사이트맵에 수행 사례 목록과 사례별 주소 추가
+
+### Changed
+- K-FDE Studio 를 FDE Platform 으로 명칭 변경 (#43)
+- 화면 언어를 브라우저 설정이 아니라 주소로 정하도록 변경. `<html lang>` 기본값을 `en` 에서 `ko` 로 수정
+- canonical 을 화면별 자기 주소로 변경 (종전에는 `index.html` 의 고정 태그 때문에 모든 화면에 홈 주소 canonical 이 함께 남았음)
+- AI 채팅 지침의 기술 스택을 Cloudflare Workers·D1·R2·Pages 로 고치고 FDE Platform 소개 추가
+
+### Fixed
+- AI 채팅이 404 를 내던 문제: Workers 에 `/api/v1/ai` 경로 연결
+- PWA 설치 배너가 모바일에서 AI 채팅 버튼과 겹치던 문제
+
+### Security
+- AI 호출 비용 상한 (마이그레이션 0014)
+  - 허용 모델 밖의 요청은 기본 모델로 바꿈
+  - 응답 길이는 2048 토큰으로 제한
+  - 사용자별 하루 50회 제한을 D1 원자적 카운터로 강제
+
+---
+
 ## [3.2.2] - 2026-01-04 🔄 GitHub Releases 자동 동기화
 
 ### ✨ 신규 기능

@@ -2,6 +2,7 @@ import { Github, Linkedin, Mail, LucideIcon } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import logoSymbol from "@/assets/logo-symbol.webp";
 import { NewsletterForm } from "@/components/forms/NewsletterForm";
+import { useSiteText } from "@/lib/site-text";
 
 // Types
 interface FooterProps {
@@ -105,6 +106,7 @@ const COPYRIGHT_INFO = {
 
 const Footer = ({ className = "" }: FooterProps) => {
   const location = useLocation();
+  const { tx } = useSiteText();
 
   return (
     <footer
@@ -119,7 +121,7 @@ const Footer = ({ className = "" }: FooterProps) => {
             <Link
               to="/"
               className="flex items-center gap-3 mb-4 hover:opacity-80 transition-opacity"
-              aria-label="IDEA on Action 홈페이지로 이동"
+              aria-label={tx("IDEA on Action 홈페이지로 이동")}
             >
               <img
                 src={BRAND_INFO.logo}
@@ -130,13 +132,13 @@ const Footer = ({ className = "" }: FooterProps) => {
               />
               <div className="flex flex-col">
                 <span className="font-bold text-lg leading-tight">{BRAND_INFO.name}</span>
-                <span className="text-xs text-muted-foreground">{BRAND_INFO.tagline}</span>
+                <span className="text-xs text-muted-foreground">{tx(BRAND_INFO.tagline)}</span>
               </div>
             </Link>
             <p className="text-sm text-muted-foreground mb-4">
-              {BRAND_INFO.description}
+              {tx(BRAND_INFO.description)}
             </p>
-            <nav aria-label="소셜 미디어 링크">
+            <nav aria-label={tx("소셜 미디어 링크")}>
               <div className="flex items-center gap-3">
                 {SOCIAL_LINKS.map((social, index) => {
                   const Icon = social.icon;
@@ -146,7 +148,7 @@ const Footer = ({ className = "" }: FooterProps) => {
                       href={social.href}
                       target={social.isExternal ? "_blank" : undefined}
                       rel={social.isExternal ? "noopener noreferrer" : undefined}
-                      aria-label={social.label}
+                      aria-label={tx(social.label)}
                       className="w-10 h-10 rounded-lg bg-background border border-border flex items-center justify-center hover:border-primary transition-colors focus:outline-none focus:ring-2 focus:ring-primary/20"
                     >
                       <Icon className="w-5 h-5" aria-hidden="true" />
@@ -167,7 +169,7 @@ const Footer = ({ className = "" }: FooterProps) => {
                 id={`footer-section-${sectionIndex}`}
                 className="font-semibold mb-4 text-sm"
               >
-                {section.title}
+                {tx(section.title)}
               </h3>
               <ul className="space-y-2 text-sm text-muted-foreground" role="list">
                 {section.links.map((link, linkIndex) => {
@@ -188,10 +190,10 @@ const Footer = ({ className = "" }: FooterProps) => {
                         className={`hover:text-primary transition-colors focus:outline-none focus:ring-2 focus:ring-primary/20 rounded-sm ${
                           isActive ? 'text-primary font-medium' : ''
                         }`}
-                        aria-label={`${link.label} 페이지로 이동`}
+                        aria-label={tx("{page} 페이지로 이동", { page: tx(link.label) })}
                         aria-current={isActive ? 'page' : undefined}
                       >
-                        {link.label}
+                        {tx(link.label)}
                       </Component>
                     </li>
                   );
@@ -204,9 +206,9 @@ const Footer = ({ className = "" }: FooterProps) => {
         {/* Newsletter Section */}
         <div className="pt-8 pb-8 border-t border-border">
           <div className="max-w-md mx-auto text-center">
-            <h3 className="font-semibold mb-2">뉴스레터 구독</h3>
+            <h3 className="font-semibold mb-2">{tx("뉴스레터 구독")}</h3>
             <p className="text-sm text-muted-foreground mb-4">
-              최신 소식과 인사이트를 받아보세요
+              {tx("최신 소식과 인사이트를 받아보세요")}
             </p>
             <NewsletterForm variant="inline" showIcon={false} location="footer" />
           </div>
@@ -217,23 +219,23 @@ const Footer = ({ className = "" }: FooterProps) => {
           {/* Business Information */}
           <div className="text-center text-xs text-muted-foreground mb-4 space-y-1">
             <p>
-              <span className="font-semibold">생각과 행동 (IDEA on Action)</span> | 대표자: 서민원
+              <span className="font-semibold">{tx("생각과 행동 (IDEA on Action)")}</span> | {tx("대표자: 서민원")}
             </p>
             <p>
-              사업자등록번호: 537-05-01511 | 신고번호: 2025-경기시흥-2094
+              {tx("사업자등록번호: 537-05-01511 | 신고번호: 2025-경기시흥-2094")}
             </p>
             <p>
-              주소: 경기도 시흥시 대은로104번길 11 (은행동, 우남아파트) 103동 601호
+              {tx("주소: 경기도 시흥시 대은로104번길 11 (은행동, 우남아파트) 103동 601호")}
             </p>
             <p>
-              이메일: sinclair.seo@ideaonaction.ai | 전화: 010-4904-2671
+              {tx("이메일: sinclair.seo@ideaonaction.ai | 전화: 010-4904-2671")}
             </p>
           </div>
 
           {/* Copyright & Slogan */}
           <div className="text-center text-sm text-muted-foreground">
             <p>
-              © {COPYRIGHT_INFO.year} {COPYRIGHT_INFO.company}. {COPYRIGHT_INFO.rights}
+              © {COPYRIGHT_INFO.year} {tx(COPYRIGHT_INFO.company)}. {COPYRIGHT_INFO.rights}
             </p>
             <p className="mt-2 text-accent font-semibold">{BRAND_INFO.slogan}</p>
           </div>

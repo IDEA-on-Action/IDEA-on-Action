@@ -165,3 +165,14 @@ export const fdePlatformCopy = {
 
   footer: ['FDE Platform 상품 소개서 v0.1', '2026-12-01', '제공사 생각과행동'],
 } as const;
+
+/** 리터럴 타입을 넓힌 문구 구조. 다른 언어 문구가 같은 구조를 따르게 한다. */
+type Widen<T> = T extends string
+  ? string
+  : T extends boolean
+    ? boolean
+    : T extends readonly (infer U)[]
+      ? readonly Widen<U>[]
+      : { readonly [K in keyof T]: Widen<T[K]> };
+
+export type FdePlatformCopy = Widen<typeof fdePlatformCopy>;
