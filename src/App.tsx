@@ -131,6 +131,11 @@ const AdminIntegrations = lazy(() => import("./pages/admin/AdminIntegrations"));
 const CentralHubDashboard = lazy(() => import("./pages/admin/CentralHubDashboard"));
 const AdminPromptTemplates = lazy(() => import("./pages/admin/AdminPromptTemplates"));
 const D1Dashboard = lazy(() => import("./pages/admin/D1Dashboard"));
+const OutsourcingLayout = lazy(() => import("./pages/admin/outsourcing/OutsourcingLayout"));
+const OutsourcingActionLane = lazy(() => import("./pages/admin/outsourcing/ActionLane"));
+const OutsourcingBoard = lazy(() => import("./pages/admin/outsourcing/Board"));
+const OutsourcingItemDetail = lazy(() => import("./pages/admin/outsourcing/ItemDetail"));
+const OutsourcingResults = lazy(() => import("./pages/admin/outsourcing/Results"));
 
 // Sentry 초기화 - Phase 3: 프로덕션 환경에서만 동적 로딩
 if (import.meta.env.PROD) {
@@ -288,6 +293,13 @@ const App = () => (
                   <Route path="media" element={<AdminMedia />} />
                   <Route path="integrations" element={<AdminIntegrations />} />
                   <Route path="central-hub" element={<CentralHubDashboard />} />
+                  {/* 외주 지원(위시켓, 크몽). 자료는 scout-worker 에 있고 /admin/outsourcing/api 로 읽는다 */}
+                  <Route path="outsourcing" element={<OutsourcingLayout />}>
+                    <Route index element={<OutsourcingActionLane />} />
+                    <Route path="board" element={<OutsourcingBoard />} />
+                    <Route path="items/:gid" element={<OutsourcingItemDetail />} />
+                    <Route path="results" element={<OutsourcingResults />} />
+                  </Route>
                 </Route>
 
                 {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
