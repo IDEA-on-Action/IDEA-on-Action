@@ -1,6 +1,7 @@
 // 외주 지원 읽기 화면: 중계 API 응답을 흉내 내어 화면이 그리는 내용과 저장하지 않는 내용을 확인한다.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import OutsourcingLayout from '@/pages/admin/outsourcing/OutsourcingLayout';
 import ActionLane from '@/pages/admin/outsourcing/ActionLane';
@@ -42,14 +43,14 @@ function json(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
 }
 
-let calls: { url: string; method: string }[] = [];
+let calls: { url: string; method: string; body?: unknown }[] = [];
 function mockApi(routes: (path: string) => Response) {
   calls = [];
   vi.stubGlobal(
     'fetch',
     vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
       const url = String(input);
-      calls.push({ url, method: init?.method ?? 'GET' });
+      calls.push({ url, method: init?.method ?? 'GET', body: typeof init?.body === 'string' ? JSON.parse(init.body) : undefined });
       return routes(url);
     }),
   );
@@ -69,7 +70,7 @@ function renderAt(path: string) {
 }
 
 const defaultRoutes = (url: string): Response => {
-  if (url.endsWith('/health')) return json({ api_version: 1, methods: ['listItems', 'getItem', 'audit'] });
+  if (url.endsWith('/health')) return json({ api_version: 1, methods: ['listItems', 'getItem', 'audit', 'saveDraft', 'regenerate', 'setAmount', 'approve', 'confirm', 'cancel', 'recordStages'] });
   if (url.endsWith('/usage')) return json(ok(undefined));
   if (url.includes('/items?')) return json(ok({ items: [card], nextCursor: null, laneCounts, stageCounts: {}, now: '2026-12-05T00:00:00Z' }));
   if (url.endsWith('/audit')) return json(ok([]));
@@ -91,7 +92,7 @@ describe('외주 지원 읽기 화면', () => {
     expect(screen.getByText('12,000,000원')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /사내 문서 검색 시스템 구축/ })).toHaveAttribute('href', '/admin/outsourcing/items/159311');
     expect(calls.every((c) => c.url.startsWith('/admin/outsourcing/api/'))).toBe(true);
-    // 읽기 단계에서 보내는 POST 는 접속 기록 하나뿐이다
+    // 화면을 여는 것만으로 보내는 쓰기 요청은 접속 기록 하나뿐이다
     expect(calls.filter((c) => c.method !== 'GET').map((c) => c.url)).toEqual(['/admin/outsourcing/api/usage']);
   });
 
@@ -104,6 +105,66 @@ describe('외주 지원 읽기 화면', () => {
     expect(stored).not.toContain('제안서');
     expect(stored).not.toContain('12000000');
     expect(sessionStorage.length).toBe(0);
+  });
+
+  it('승인은 확인 창을 거친 뒤에만 보내고, 화면이 본 초안 해시와 승인 시각을 함께 보낸다', async () => {
+    mockApi((url) => (url.endsWith('/approve') ? json({ api_version: 1, outcome: 'accepted', reason: 'remote_started' }) : defaultRoutes(url)));
+    const user = userEvent.setup();
+    renderAt('/admin/outsourcing/items/159311');
+    await user.click(await screen.findByRole('button', { name: '승인' }));
+    expect(calls.some((c) => c.url.endsWith('/approve'))).toBe(false);
+    const dialog = await screen.findByRole('alertdialog');
+    expect(dialog).toHaveTextContent('180초 유예');
+    expect(dialog).toHaveTextContent('12,000,000원');
+    await user.click(screen.getByRole('button', { name: '승인', hidden: false }));
+    await waitFor(() => expect(calls.some((c) => c.url.endsWith('/approve'))).toBe(true));
+    const sent = calls.find((c) => c.url.endsWith('/approve'));
+    expect(sent?.method).toBe('POST');
+    expect(sent?.body).toEqual({ baseDraftSha: 'x', seenApprovedAt: null });
+    expect(await screen.findByText(/원격 제출을 시작했습니다/)).toBeInTheDocument();
+  });
+
+  it('확인 창에서 닫기를 누르면 승인 요청을 보내지 않는다', async () => {
+    mockApi(defaultRoutes);
+    const user = userEvent.setup();
+    renderAt('/admin/outsourcing/items/159311');
+    await user.click(await screen.findByRole('button', { name: '승인' }));
+    await user.click(await screen.findByRole('button', { name: '닫기' }));
+    expect(calls.some((c) => c.method !== 'GET' && !c.url.endsWith('/usage'))).toBe(false);
+  });
+
+  it('초안을 고치면 승인이 꺼지고, 저장은 기준 해시와 함께 보낸다', async () => {
+    mockApi((url) => (url.endsWith('/draft') ? json(ok({ draft_sha: 'y', draft_issues: '' })) : defaultRoutes(url)));
+    const user = userEvent.setup();
+    renderAt('/admin/outsourcing/items/159311');
+    const box = await screen.findByLabelText('초안 본문');
+    await user.type(box, ' 추가');
+    expect(screen.getByRole('button', { name: '승인' })).toBeDisabled();
+    await user.click(screen.getByRole('button', { name: '저장하고 점검' }));
+    await waitFor(() => expect(calls.some((c) => c.url.endsWith('/draft'))).toBe(true));
+    const sent = calls.find((c) => c.url.endsWith('/draft'));
+    expect(sent?.method).toBe('PUT');
+    expect(sent?.body).toEqual({ body: `${SECRET_DRAFT} 추가`, baseHash: 'x' });
+  });
+
+  it('쓰기 불가 채널(크몽)은 버튼이 모두 꺼지고 초안은 읽기 전용이다', async () => {
+    mockApi((url) =>
+      url.includes('/items/159311') && !url.endsWith('/audit')
+        ? json(ok({ ...card, channel: 'kmong', writable: false, draft: SECRET_DRAFT, draft_issues: null, draft_sha: 'x', draft_edited_by: null, draft_edited_at: null, questions: null, answers: null, answers_draft: null, lock: null, row, stages: [] }))
+        : defaultRoutes(url),
+    );
+    renderAt('/admin/outsourcing/items/159311');
+    expect(await screen.findByLabelText('초안 본문')).toHaveAttribute('readonly');
+    for (const name of ['승인', '확정', '취소', '초안 다시 만들기', '금액 기록']) {
+      expect(screen.getByRole('button', { name })).toBeDisabled();
+    }
+  });
+
+  it('워커 응답이 없으면(health 502) 쓰기 버튼이 꺼진다', async () => {
+    mockApi((url) => (url.endsWith('/health') ? json({ ok: false }, 502) : defaultRoutes(url)));
+    renderAt('/admin/outsourcing/items/159311');
+    await screen.findByLabelText('초안 본문');
+    expect(screen.getByRole('button', { name: '승인' })).toBeDisabled();
   });
 
   it('연결 설정이 없으면(503) 설정 안내를 보여 주고 건을 그리지 않는다', async () => {

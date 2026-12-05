@@ -160,10 +160,17 @@ export function outcomeTone(o: Outcome): "ok" | "warn" | "error" {
 export function approveConfirmText(it: Pick<ItemDetail, "title" | "amount">, won: number | null): string {
   const amount = won ?? it.amount;
   return [
-    `「${it.title}」 을(를) 승인할까요?`,
+    `「${it.title}」 건을 승인할까요?`,
     `금액: ${formatWon(amount)}`,
-    "승인하면 위시켓은 180초 유예 뒤 실제로 제출됩니다. 유예 중에는 「취소」 할 수 있습니다.",
+    "승인하면 위시켓은 180초 유예 뒤 실제로 제출됩니다. 유예 중에는 「취소」할 수 있습니다.",
   ].join("\n");
+}
+
+/** 쓰기 요청이 계약 응답을 받지 못했을 때 보일 문구. 결과를 추정하지 않는다 */
+export function failText(kind: "unavailable" | "auth" | "error", what: string, message?: string): string {
+  if (kind === "unavailable") return `워커 응답 없음: ${what} 요청의 결과를 알 수 없습니다. 새로고침해서 상태를 확인해 주세요.`;
+  if (kind === "auth") return "접근 권한을 확인하지 못했습니다. 페이지를 새로 열어 다시 로그인해 주세요.";
+  return message ?? "요청이 실패했습니다.";
 }
 
 /** 최근 것이 위. 시각 형식이 섞여 있어(ISO·D1) 문자열 비교 대신 해석한 값으로 정렬한다 */
