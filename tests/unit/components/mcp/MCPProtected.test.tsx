@@ -18,7 +18,7 @@ import * as useMCPPermissionHook from '@/hooks/integrations/useMCPPermission';
 import React from 'react';
 
 // Mock dependencies
-vi.mock('@/hooks/useMCPPermission', () => ({
+vi.mock('@/hooks/integrations/useMCPPermission', () => ({
   useMCPServicePermission: vi.fn(),
 }));
 
