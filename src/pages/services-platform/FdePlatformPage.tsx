@@ -1,18 +1,22 @@
 import { Link } from "react-router-dom";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Download } from "lucide-react";
 import PageLayout from "@/components/layouts/PageLayout";
 import { SEO } from "@/components/shared/SEO";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { isProductInquiryOpen } from "@/data/products/product-inquiry";
-import { cn } from "@/lib/utils";
-import { FDE_PLATFORM_INQUIRY_PATH, FDE_PLATFORM_PATH } from "@/data/products/fde-platform";
+import {
+  FDE_PLATFORM_BROCHURE_PATH,
+  FDE_PLATFORM_INQUIRY_PATH,
+  FDE_PLATFORM_OG_IMAGE,
+  FDE_PLATFORM_PATH,
+} from "@/data/products/fde-platform";
 import { useFdePlatformCopy } from "@/hooks/products/useFdePlatformCopy";
 import { useSiteText } from "@/lib/site-text";
 
 /**
- * 공개 문구판의 표를 그대로 옮기는 표.
+ * 게시 자료의 표를 그대로 옮기는 표.
  * 좁은 화면에서는 표 영역만 가로로 스크롤합니다.
  */
 function CopyTable({
@@ -59,18 +63,43 @@ function CopyTable({
   );
 }
 
-function InquiryButton({ className }: { className?: string }) {
-  const copy = useFdePlatformCopy();
-  // 문의 양식의 공개가 확정되기 전에는 버튼을 보여 주지 않습니다.
-  if (!isProductInquiryOpen()) return null;
+type CopyImage = { readonly src: string; readonly alt: string };
 
+/** 게시 자료의 도식과 화면 캡처. 원본 크기를 알려 화면이 밀리지 않게 합니다. */
+function Figure({ image, width, height, eager }: { image: CopyImage; width: number; height: number; eager?: boolean }) {
   return (
-    <Button asChild size="lg" className={className}>
-      <Link to={FDE_PLATFORM_INQUIRY_PATH}>
-        {copy.inquiryButton}
-        <ArrowRight className="ml-2 h-4 w-4" aria-hidden="true" />
-      </Link>
-    </Button>
+    <img
+      src={image.src}
+      alt={image.alt}
+      width={width}
+      height={height}
+      loading={eager ? "eager" : "lazy"}
+      decoding="async"
+      className="h-auto w-full rounded-lg border bg-white"
+    />
+  );
+}
+
+function ActionButtons() {
+  const copy = useFdePlatformCopy();
+  return (
+    <div className="flex flex-wrap gap-3">
+      {/* 문의 양식의 공개가 확정되기 전에는 문의 버튼을 보여 주지 않습니다. */}
+      {isProductInquiryOpen() && (
+        <Button asChild size="lg">
+          <Link to={FDE_PLATFORM_INQUIRY_PATH}>
+            {copy.inquiryButton}
+            <ArrowRight className="ml-2 h-4 w-4" aria-hidden="true" />
+          </Link>
+        </Button>
+      )}
+      <Button asChild size="lg" variant="outline">
+        <a href={FDE_PLATFORM_BROCHURE_PATH} download>
+          <Download className="mr-2 h-4 w-4" aria-hidden="true" />
+          {copy.brochureButton}
+        </a>
+      </Button>
+    </div>
   );
 }
 
@@ -80,10 +109,12 @@ export default function FdePlatformPage() {
   return (
     <PageLayout maxWidth="xl">
       <SEO
-        title={copy.name}
+        title={copy.seoTitle}
         description={copy.tagline}
         canonical={FDE_PLATFORM_PATH}
         ogType="product"
+        ogImage={FDE_PLATFORM_OG_IMAGE}
+        ogImageAlt={copy.seoTitle}
         breadcrumbs={[
           { name: tx("홈"), url: "/" },
           { name: tx("서비스"), url: "/services" },
@@ -92,11 +123,12 @@ export default function FdePlatformPage() {
       />
 
       <div className="mx-auto flex max-w-5xl flex-col gap-16 break-keep">
-        {/* 1. 머리 */}
+        {/* 1. 첫 화면 */}
         <header className="flex flex-col gap-5">
           <p className="font-mono text-sm tracking-wider text-primary">{copy.eyebrow}</p>
           <h1 className="text-4xl font-bold tracking-tight md:text-5xl lg:text-6xl">{copy.name}</h1>
-          <p className="max-w-3xl text-lg text-muted-foreground md:text-xl">{copy.tagline}</p>
+          <p className="max-w-4xl text-2xl font-semibold md:text-3xl">{copy.hero.title}</p>
+          <p className="max-w-3xl text-lg text-muted-foreground">{copy.hero.body}</p>
           <div className="flex flex-wrap gap-2">
             <Badge
               variant="outline"
@@ -104,120 +136,128 @@ export default function FdePlatformPage() {
             >
               {copy.stage}
             </Badge>
-            {copy.chips.map((chip) => (
-              <Badge key={chip} variant="outline" className="px-3 py-1 font-normal text-muted-foreground">
-                {chip}
-              </Badge>
-            ))}
           </div>
-          <div>
-            <InquiryButton />
-          </div>
+          <ActionButtons />
+          <figure className="mt-2 flex flex-col gap-2">
+            <Figure image={copy.hero.image} width={1440} height={900} eager />
+            <figcaption className="text-sm text-muted-foreground">{copy.hero.image.alt}</figcaption>
+          </figure>
         </header>
 
-        {/* 2. 한눈에 보기 */}
-        <section aria-labelledby="fde-flow" className="flex flex-col gap-4">
-          <h2 id="fde-flow" className="text-2xl font-semibold md:text-3xl">
-            {copy.flow.title}
+        {/* 2. 이런 문제를 풉니다 */}
+        <section aria-labelledby="fde-problems" className="flex flex-col gap-4">
+          <h2 id="fde-problems" className="text-2xl font-semibold md:text-3xl">
+            {copy.problems.title}
           </h2>
-          <div className="rounded-lg border bg-card p-4 md:p-6">
-            <p className="sr-only">{copy.flow.summary}</p>
-            <ol className="grid gap-3 md:grid-cols-4">
-              {copy.flow.steps.map((step, index) => (
-                <li key={step.tag} className="relative flex">
-                  <div
-                    className={cn(
-                      "flex w-full flex-col gap-1 rounded-lg border p-4",
-                      "emphasis" in step && step.emphasis ? "border-primary bg-primary/10" : "bg-muted/40"
-                    )}
-                  >
-                    <span className="font-mono text-xs text-primary">{step.tag}</span>
-                    <span className="text-lg font-semibold">{step.title}</span>
-                    {step.lines.map((line) => (
-                      <span key={line} className="text-sm text-muted-foreground">
-                        {line}
-                      </span>
-                    ))}
-                  </div>
-                  {index < copy.flow.steps.length - 1 && (
-                    <ArrowRight
-                      aria-hidden="true"
-                      className="absolute -right-[14px] top-1/2 z-10 hidden h-4 w-4 -translate-y-1/2 text-muted-foreground md:block"
-                    />
-                  )}
-                </li>
-              ))}
-            </ol>
-            <p className="mt-4 rounded-lg border border-dashed px-4 py-3 text-center text-sm">{copy.flow.audit}</p>
+          <div className="grid gap-4 sm:grid-cols-2">
+            {copy.problems.items.map((item) => (
+              <Card key={item.title}>
+                <CardHeader className="pb-3">
+                  <CardTitle className="text-lg">{item.title}</CardTitle>
+                </CardHeader>
+                <CardContent className="text-sm text-muted-foreground md:text-base">{item.body}</CardContent>
+              </Card>
+            ))}
           </div>
-          <p className="text-sm text-muted-foreground">{copy.flow.modesNote}</p>
-          <ul className="flex flex-wrap gap-2" aria-label={tx("실행 모드")}>
-            {copy.flow.modes.map((mode) => (
-              <li key={mode} className="rounded-md bg-primary/10 px-3 py-1 font-mono text-sm text-primary">
-                {mode}
+        </section>
+
+        {/* 3. 온톨로지란 */}
+        <section aria-labelledby="fde-ontology" className="flex flex-col gap-4">
+          <h2 id="fde-ontology" className="text-2xl font-semibold md:text-3xl">
+            {copy.ontology.title}
+          </h2>
+          {copy.ontology.paragraphs.map((paragraph) => (
+            <p key={paragraph} className="max-w-3xl">
+              {paragraph}
+            </p>
+          ))}
+          <Figure image={copy.ontology.images[0]} width={1800} height={560} />
+          <Figure image={copy.ontology.images[1]} width={1800} height={256} />
+        </section>
+
+        {/* 4. 다섯 영역 */}
+        <section aria-labelledby="fde-areas" className="flex flex-col gap-4">
+          <h2 id="fde-areas" className="text-2xl font-semibold md:text-3xl">
+            {copy.areas.title}
+          </h2>
+          <Figure image={copy.areas.image} width={1800} height={300} />
+          <CopyTable caption={copy.areas.title} headers={copy.areas.headers} rows={copy.areas.rows} />
+          <p className="text-sm text-muted-foreground">{copy.sampleDataNote}</p>
+          <ul className="grid gap-4 sm:grid-cols-2">
+            {copy.areas.shots.map((shot) => (
+              <li key={shot.src}>
+                <figure className="flex flex-col gap-2">
+                  <Figure image={shot} width={1440} height={900} />
+                  <figcaption className="text-sm">
+                    <span className="font-mono text-xs text-primary">{shot.tag}</span>
+                    <span className="ml-2 text-muted-foreground">{shot.alt}</span>
+                  </figcaption>
+                </figure>
               </li>
             ))}
           </ul>
         </section>
 
-        {/* 3. 무엇이 달라집니까 */}
-        <section aria-labelledby="fde-changes" className="flex flex-col gap-4">
-          <h2 id="fde-changes" className="text-2xl font-semibold md:text-3xl">
-            {copy.changes.title}
+        {/* 5. 에이전트가 제안하고 사람이 결정합니다 */}
+        <section aria-labelledby="fde-approval" className="flex flex-col gap-4">
+          <h2 id="fde-approval" className="text-2xl font-semibold md:text-3xl">
+            {copy.approval.title}
           </h2>
-          <CopyTable caption={copy.changes.title} headers={copy.changes.headers} rows={copy.changes.rows} />
+          <p className="max-w-3xl">{copy.approval.body}</p>
+          <ul className="max-w-3xl list-disc space-y-2 pl-5">
+            {copy.approval.points.map((point) => (
+              <li key={point}>{point}</li>
+            ))}
+          </ul>
+          <Figure image={copy.approval.image} width={1800} height={302} />
         </section>
 
-        {/* 4. 다섯 영역과 기반 */}
-        <section aria-labelledby="fde-areas" className="flex flex-col gap-4">
-          <h2 id="fde-areas" className="text-2xl font-semibold md:text-3xl">
-            {copy.areas.title}
+        {/* 6. 고객 환경 안에 설치합니다 */}
+        <section aria-labelledby="fde-install" className="flex flex-col gap-4">
+          <h2 id="fde-install" className="text-2xl font-semibold md:text-3xl">
+            {copy.install.title}
           </h2>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {copy.areas.items.map((area) => (
-              <Card key={area.tag}>
-                <CardHeader className="gap-1 pb-3">
-                  <span className="font-mono text-xs tracking-wide text-primary">{area.tag}</span>
-                  <CardTitle className="text-lg">{area.title}</CardTitle>
-                  <CardDescription>{area.description}</CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <ul className="list-disc space-y-1 pl-5 text-sm">
-                    {area.points.map((point) => (
-                      <li key={point}>{point}</li>
-                    ))}
-                  </ul>
-                </CardContent>
-              </Card>
+          <p className="max-w-3xl">{copy.install.body}</p>
+          <ul className="max-w-3xl list-disc space-y-2 pl-5">
+            {copy.install.points.map((point) => (
+              <li key={point}>{point}</li>
             ))}
-          </div>
-          <h3 className="mt-6 text-xl font-semibold">{copy.users.title}</h3>
+          </ul>
+          <p className="border-l-4 border-amber-600/70 bg-amber-500/10 px-4 py-3 text-sm">{copy.install.note}</p>
+          <Figure image={copy.install.image} width={1800} height={500} />
+        </section>
+
+        {/* 7. 누가 사용합니까 */}
+        <section aria-labelledby="fde-users" className="flex flex-col gap-4">
+          <h2 id="fde-users" className="text-2xl font-semibold md:text-3xl">
+            {copy.users.title}
+          </h2>
           <CopyTable caption={copy.users.title} headers={copy.users.headers} rows={copy.users.rows} />
         </section>
 
-        {/* 5. 검증 결과와 로드맵 */}
-        <section aria-labelledby="fde-proof" className="flex flex-col gap-4">
-          <h2 id="fde-proof" className="text-2xl font-semibold md:text-3xl">
-            {copy.proof.title}
+        {/* 8. 자주 묻는 질문 */}
+        <section aria-labelledby="fde-faq" className="flex flex-col gap-4">
+          <h2 id="fde-faq" className="text-2xl font-semibold md:text-3xl">
+            {copy.faq.title}
           </h2>
-          <CopyTable caption={copy.proof.title} headers={copy.proof.headers} rows={copy.proof.rows} />
-          <h2 id="fde-roadmap" className="mt-6 text-2xl font-semibold md:text-3xl">
-            {copy.roadmap.title}
-          </h2>
-          <CopyTable caption={copy.roadmap.title} headers={copy.roadmap.headers} rows={copy.roadmap.rows} />
-          <p className="border-l-4 border-amber-600/70 bg-amber-500/10 px-4 py-3 text-sm">{copy.roadmap.disclaimer}</p>
+          <dl className="flex flex-col gap-4">
+            {copy.faq.items.map((item) => (
+              <div key={item.question} className="rounded-lg border bg-card p-5">
+                <dt className="font-semibold">{item.question}</dt>
+                <dd className="mt-2 text-muted-foreground">{item.answer}</dd>
+              </div>
+            ))}
+          </dl>
         </section>
 
-        {/* 6. 도입 문의 */}
+        {/* 9. 문의 */}
         <section aria-labelledby="fde-inquiry">
           <div className="flex flex-col gap-4 rounded-lg border border-primary bg-card p-6">
             <h2 id="fde-inquiry" className="text-2xl font-semibold md:text-3xl">
               {copy.inquiry.title}
             </h2>
             <p className="max-w-3xl">{copy.inquiry.body}</p>
-            <div>
-              <InquiryButton />
-            </div>
+            <ActionButtons />
           </div>
         </section>
 
