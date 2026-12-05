@@ -1,4 +1,4 @@
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import PageLayout from "@/components/layouts/PageLayout";
 import Section from "@/components/layouts/Section";
 import PlanComparisonTable from "@/components/services-platform/PlanComparisonTable";
@@ -6,6 +6,7 @@ import FAQSection from "@/components/services-platform/FAQSection";
 import CTASection from "@/components/services-platform/CTASection";
 import { SEO } from "@/components/shared/SEO";
 import { Badge } from "@/components/ui/badge";
+import { AI_OPERATING_PARTNER_PATH, aiOperatingPartnerCopy } from "@/data/services/ai-operating-partner";
 import { operationsManagementService } from "@/data/services/operations-management";
 import { useAuth } from "@/hooks/auth/useAuth";
 import { useAddToCart } from "@/hooks/payments/useCart";
@@ -330,6 +331,14 @@ export default function OperationsPage() {
 
       {/* FAQ */}
       {service.faq && <FAQSection faqs={service.faq} />}
+
+      {/* AI 운영 파트너 안내 */}
+      <p className="text-center text-muted-foreground">
+        {aiOperatingPartnerCopy.operationsLink.body}{" "}
+        <Link to={AI_OPERATING_PARTNER_PATH} className="text-primary hover:underline">
+          {aiOperatingPartnerCopy.operationsLink.label}
+        </Link>
+      </p>
 
       {/* CTA */}
       <CTASection

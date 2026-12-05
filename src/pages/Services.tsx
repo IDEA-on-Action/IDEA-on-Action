@@ -28,6 +28,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { features } from '@/config/features'
 import { FDE_PLATFORM_PATH } from '@/data/products/fde-platform'
 import { getFdePlatformCopy } from '@/data/products/fde-platform.en'
+import { AI_OPERATING_PARTNER_PATH, aiOperatingPartnerCopy } from '@/data/services/ai-operating-partner'
 import { useSiteText } from '@/lib/site-text'
 import { Highlight } from '@/components/shared/Highlight'
 
@@ -108,6 +109,26 @@ export default function Services() {
                 <CardContent>
                   <Button asChild variant="outline" className="group">
                     <Link to={FDE_PLATFORM_PATH}>
+                      {tx("자세히 보기")}
+                      <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+                    </Link>
+                  </Button>
+                </CardContent>
+              </Card>
+            </section>
+          )}
+
+          {/* AI 운영 파트너 소개 카드: 소개 페이지가 한국어 화면만 있어서 한국어 화면에서만 보여 준다 */}
+          {locale === 'ko' && (
+            <section aria-label="AI 운영 파트너 소개">
+              <Card className="hover-lift transition-all">
+                <CardHeader>
+                  <CardTitle className="text-2xl">{aiOperatingPartnerCopy.name}</CardTitle>
+                  <CardDescription className="text-base">{aiOperatingPartnerCopy.cardSummary}</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <Button asChild variant="outline" className="group">
+                    <Link to={AI_OPERATING_PARTNER_PATH}>
                       {tx("자세히 보기")}
                       <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
                     </Link>
