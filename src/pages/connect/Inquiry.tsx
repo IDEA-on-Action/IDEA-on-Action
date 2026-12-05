@@ -63,10 +63,10 @@ const Inquiry = () => {
                 </CardHeader>
                 <CardContent>
                   {productFormOpen ? (
-                    <Button asChild className="bg-gradient-primary hover:opacity-90">
+                    <Button asChild>
                       <Link to={FDE_PLATFORM_INQUIRY_PATH}>
                         {tx("문의 양식 열기")}
-                        <ArrowRight className="ml-2 h-4 w-4" aria-hidden="true" />
+                        <ArrowRight className="h-4 w-4" aria-hidden="true" />
                       </Link>
                     </Button>
                   ) : (

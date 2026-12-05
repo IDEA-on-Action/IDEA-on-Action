@@ -29,7 +29,7 @@ function CopyTable({
   rows: readonly (readonly string[])[];
 }) {
   return (
-    <div className="overflow-x-auto rounded-lg border bg-card">
+    <div className="overflow-x-auto rounded-2xl border bg-card shadow-sm">
       <table className="w-full min-w-[620px] border-collapse text-sm md:text-base">
         <caption className="sr-only">{caption}</caption>
         <thead>
@@ -75,27 +75,27 @@ function Figure({ image, width, height, eager }: { image: CopyImage; width: numb
       height={height}
       loading={eager ? "eager" : "lazy"}
       decoding="async"
-      className="h-auto w-full rounded-lg border bg-white"
+      className="h-auto w-full rounded-2xl border bg-white"
     />
   );
 }
 
-function ActionButtons() {
+function ActionButtons({ size = "default" }: { size?: "default" | "lg" }) {
   const copy = useFdePlatformCopy();
   return (
     <div className="flex flex-wrap gap-3">
       {/* 문의 양식의 공개가 확정되기 전에는 문의 버튼을 보여 주지 않습니다. */}
       {isProductInquiryOpen() && (
-        <Button asChild size="lg">
+        <Button asChild size={size}>
           <Link to={FDE_PLATFORM_INQUIRY_PATH}>
             {copy.inquiryButton}
-            <ArrowRight className="ml-2 h-4 w-4" aria-hidden="true" />
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
         </Button>
       )}
-      <Button asChild size="lg" variant="outline">
+      <Button asChild size={size} variant="outline">
         <a href={FDE_PLATFORM_BROCHURE_PATH} download>
-          <Download className="mr-2 h-4 w-4" aria-hidden="true" />
+          <Download className="h-4 w-4" aria-hidden="true" />
           {copy.brochureButton}
         </a>
       </Button>
@@ -107,7 +107,7 @@ export default function FdePlatformPage() {
   const copy = useFdePlatformCopy();
   const { tx } = useSiteText();
   return (
-    <PageLayout maxWidth="xl">
+    <PageLayout maxWidth="6xl">
       <SEO
         title={copy.seoTitle}
         description={copy.tagline}
@@ -122,22 +122,19 @@ export default function FdePlatformPage() {
         ]}
       />
 
-      <div className="mx-auto flex max-w-5xl flex-col gap-16 break-keep">
+      <div className="flex flex-col gap-20 break-keep">
         {/* 1. 첫 화면 */}
         <header className="flex flex-col gap-5">
-          <p className="font-mono text-sm tracking-wider text-primary">{copy.eyebrow}</p>
+          <p className="text-sm font-medium text-primary">{copy.eyebrow}</p>
           <h1 className="text-4xl font-bold tracking-tight md:text-5xl lg:text-6xl">{copy.name}</h1>
           <p className="max-w-4xl text-2xl font-semibold md:text-3xl">{copy.hero.title}</p>
           <p className="max-w-3xl text-lg text-muted-foreground">{copy.hero.body}</p>
           <div className="flex flex-wrap gap-2">
-            <Badge
-              variant="outline"
-              className="border-amber-600/60 bg-amber-500/10 px-3 py-1 text-amber-700 dark:text-amber-300"
-            >
+            <Badge variant="emphasis">
               {copy.stage}
             </Badge>
           </div>
-          <ActionButtons />
+          <ActionButtons size="lg" />
           <figure className="mt-2 flex flex-col gap-2">
             <Figure image={copy.hero.image} width={1440} height={900} eager />
             <figcaption className="text-sm text-muted-foreground">{copy.hero.image.alt}</figcaption>
@@ -145,15 +142,15 @@ export default function FdePlatformPage() {
         </header>
 
         {/* 2. 이런 문제를 풉니다 */}
-        <section aria-labelledby="fde-problems" className="flex flex-col gap-4">
-          <h2 id="fde-problems" className="text-2xl font-semibold md:text-3xl">
+        <section aria-labelledby="fde-problems" className="flex flex-col gap-6">
+          <h2 id="fde-problems" className="text-3xl font-bold md:text-4xl">
             {copy.problems.title}
           </h2>
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid gap-6 sm:grid-cols-2">
             {copy.problems.items.map((item) => (
               <Card key={item.title}>
                 <CardHeader className="pb-3">
-                  <CardTitle className="text-lg">{item.title}</CardTitle>
+                  <CardTitle className="text-lg font-bold leading-7">{item.title}</CardTitle>
                 </CardHeader>
                 <CardContent className="text-sm text-muted-foreground md:text-base">{item.body}</CardContent>
               </Card>
@@ -162,8 +159,8 @@ export default function FdePlatformPage() {
         </section>
 
         {/* 3. 온톨로지란 */}
-        <section aria-labelledby="fde-ontology" className="flex flex-col gap-4">
-          <h2 id="fde-ontology" className="text-2xl font-semibold md:text-3xl">
+        <section aria-labelledby="fde-ontology" className="flex flex-col gap-6">
+          <h2 id="fde-ontology" className="text-3xl font-bold md:text-4xl">
             {copy.ontology.title}
           </h2>
           {copy.ontology.paragraphs.map((paragraph) => (
@@ -176,20 +173,20 @@ export default function FdePlatformPage() {
         </section>
 
         {/* 4. 다섯 영역 */}
-        <section aria-labelledby="fde-areas" className="flex flex-col gap-4">
-          <h2 id="fde-areas" className="text-2xl font-semibold md:text-3xl">
+        <section aria-labelledby="fde-areas" className="flex flex-col gap-6">
+          <h2 id="fde-areas" className="text-3xl font-bold md:text-4xl">
             {copy.areas.title}
           </h2>
           <Figure image={copy.areas.image} width={1800} height={300} />
           <CopyTable caption={copy.areas.title} headers={copy.areas.headers} rows={copy.areas.rows} />
           <p className="text-sm text-muted-foreground">{copy.sampleDataNote}</p>
-          <ul className="grid gap-4 sm:grid-cols-2">
+          <ul className="grid gap-6 sm:grid-cols-2">
             {copy.areas.shots.map((shot) => (
               <li key={shot.src}>
                 <figure className="flex flex-col gap-2">
                   <Figure image={shot} width={1440} height={900} />
                   <figcaption className="text-sm">
-                    <span className="font-mono text-xs text-primary">{shot.tag}</span>
+                    <span className="text-xs font-semibold text-primary">{shot.tag}</span>
                     <span className="ml-2 text-muted-foreground">{shot.alt}</span>
                   </figcaption>
                 </figure>
@@ -199,8 +196,8 @@ export default function FdePlatformPage() {
         </section>
 
         {/* 5. 에이전트가 제안하고 사람이 결정합니다 */}
-        <section aria-labelledby="fde-approval" className="flex flex-col gap-4">
-          <h2 id="fde-approval" className="text-2xl font-semibold md:text-3xl">
+        <section aria-labelledby="fde-approval" className="flex flex-col gap-6">
+          <h2 id="fde-approval" className="text-3xl font-bold md:text-4xl">
             {copy.approval.title}
           </h2>
           <p className="max-w-3xl">{copy.approval.body}</p>
@@ -213,8 +210,8 @@ export default function FdePlatformPage() {
         </section>
 
         {/* 6. 고객 환경 안에 설치합니다 */}
-        <section aria-labelledby="fde-install" className="flex flex-col gap-4">
-          <h2 id="fde-install" className="text-2xl font-semibold md:text-3xl">
+        <section aria-labelledby="fde-install" className="flex flex-col gap-6">
+          <h2 id="fde-install" className="text-3xl font-bold md:text-4xl">
             {copy.install.title}
           </h2>
           <p className="max-w-3xl">{copy.install.body}</p>
@@ -223,26 +220,26 @@ export default function FdePlatformPage() {
               <li key={point}>{point}</li>
             ))}
           </ul>
-          <p className="border-l-4 border-amber-600/70 bg-amber-500/10 px-4 py-3 text-sm">{copy.install.note}</p>
+          <p className="rounded-2xl border bg-muted/40 px-6 py-4 text-sm">{copy.install.note}</p>
           <Figure image={copy.install.image} width={1800} height={500} />
         </section>
 
         {/* 7. 누가 사용합니까 */}
-        <section aria-labelledby="fde-users" className="flex flex-col gap-4">
-          <h2 id="fde-users" className="text-2xl font-semibold md:text-3xl">
+        <section aria-labelledby="fde-users" className="flex flex-col gap-6">
+          <h2 id="fde-users" className="text-3xl font-bold md:text-4xl">
             {copy.users.title}
           </h2>
           <CopyTable caption={copy.users.title} headers={copy.users.headers} rows={copy.users.rows} />
         </section>
 
         {/* 8. 자주 묻는 질문 */}
-        <section aria-labelledby="fde-faq" className="flex flex-col gap-4">
-          <h2 id="fde-faq" className="text-2xl font-semibold md:text-3xl">
+        <section aria-labelledby="fde-faq" className="flex flex-col gap-6">
+          <h2 id="fde-faq" className="text-3xl font-bold md:text-4xl">
             {copy.faq.title}
           </h2>
-          <dl className="flex flex-col gap-4">
+          <dl className="flex flex-col gap-6">
             {copy.faq.items.map((item) => (
-              <div key={item.question} className="rounded-lg border bg-card p-5">
+              <div key={item.question} className="rounded-2xl border bg-card p-6 shadow-sm">
                 <dt className="font-semibold">{item.question}</dt>
                 <dd className="mt-2 text-muted-foreground">{item.answer}</dd>
               </div>
@@ -252,8 +249,8 @@ export default function FdePlatformPage() {
 
         {/* 9. 문의 */}
         <section aria-labelledby="fde-inquiry">
-          <div className="flex flex-col gap-4 rounded-lg border border-primary bg-card p-6">
-            <h2 id="fde-inquiry" className="text-2xl font-semibold md:text-3xl">
+          <div className="flex flex-col gap-4 rounded-2xl border bg-card p-6 shadow-sm">
+            <h2 id="fde-inquiry" className="text-3xl font-bold md:text-4xl">
               {copy.inquiry.title}
             </h2>
             <p className="max-w-3xl">{copy.inquiry.body}</p>

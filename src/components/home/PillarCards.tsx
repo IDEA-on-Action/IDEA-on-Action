@@ -27,22 +27,22 @@ export function PillarCards({ className = "" }: PillarCardsProps) {
   const fdeCopy = getFdePlatformCopy(locale);
 
   return (
-    <div className={`grid gap-6 md:grid-cols-2 lg:grid-cols-3 ${className}`} data-testid="pillar-cards">
+    <div className={`grid gap-6 md:grid-cols-2 ${className}`} data-testid="pillar-cards">
       {features.fdePlatform && (
         <Card className="hover-lift transition-all flex flex-col" data-testid="pillar-fde-platform">
           <CardHeader className="flex-1">
             <div className="flex flex-wrap items-center gap-2">
-              <Badge variant="outline">{fdeCopy.stage}</Badge>
+              <Badge variant="emphasis">{fdeCopy.stage}</Badge>
               <span className="text-sm text-muted-foreground">{fdeCopy.footer[2]}</span>
             </div>
-            <CardTitle className="text-2xl">{fdeCopy.name}</CardTitle>
+            <CardTitle className="text-2xl leading-8">{fdeCopy.name}</CardTitle>
             <CardDescription className="text-base">{fdeCopy.tagline}</CardDescription>
           </CardHeader>
           <CardContent>
             <Button asChild variant="outline" className="group">
               <Link to={FDE_PLATFORM_PATH}>
                 {tx("자세히 보기")}
-                <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
               </Link>
             </Button>
           </CardContent>
@@ -53,17 +53,17 @@ export function PillarCards({ className = "" }: PillarCardsProps) {
         <Card className="hover-lift transition-all flex flex-col" data-testid="pillar-ardp">
           <CardHeader className="flex-1">
             <div className="flex flex-wrap items-center gap-2">
-              <Badge variant="outline">{ardpCopy.badge}</Badge>
+              <Badge variant="emphasis">{ardpCopy.badge}</Badge>
               <span className="text-sm text-muted-foreground">{ardpCopy.provider}</span>
             </div>
-            <CardTitle className="text-2xl">{ardpCopy.name}</CardTitle>
+            <CardTitle className="text-2xl leading-8">{ardpCopy.name}</CardTitle>
             <CardDescription className="text-base">{ardpCopy.cardSummary}</CardDescription>
           </CardHeader>
           <CardContent>
             <Button asChild variant="outline" className="group">
               <Link to={ARDP_PATH}>
                 {tx("자세히 보기")}
-                <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
               </Link>
             </Button>
           </CardContent>
@@ -73,14 +73,14 @@ export function PillarCards({ className = "" }: PillarCardsProps) {
       {locale === "ko" && (
         <Card className="hover-lift transition-all flex flex-col" data-testid="pillar-ai-operating-partner">
           <CardHeader className="flex-1">
-            <CardTitle className="text-2xl">{aiOperatingPartnerCopy.name}</CardTitle>
+            <CardTitle className="text-2xl leading-8">{aiOperatingPartnerCopy.name}</CardTitle>
             <CardDescription className="text-base">{aiOperatingPartnerCopy.cardSummary}</CardDescription>
           </CardHeader>
           <CardContent>
             <Button asChild variant="outline" className="group">
               <Link to={AI_OPERATING_PARTNER_PATH}>
                 {tx("자세히 보기")}
-                <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
               </Link>
             </Button>
           </CardContent>
