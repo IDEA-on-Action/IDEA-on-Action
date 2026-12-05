@@ -18,23 +18,6 @@ import Login from '@/pages/Login'
 
 expect.extend(toHaveNoViolations)
 
-// Mock dependencies
-vi.mock('@/hooks/services/useServices', () => ({
-  useServices: () => ({
-    data: [],
-    isLoading: false,
-    isError: false,
-    error: null,
-  }),
-  useServiceCategories: () => ({
-    data: [
-      { id: '1', name: 'AI 솔루션' },
-      { id: '2', name: '웹 개발' },
-    ],
-    isLoading: false,
-  }),
-}))
-
 vi.mock('@/hooks/auth/useIsAdmin', () => ({
   useIsAdmin: () => ({ data: false }),
 }))
