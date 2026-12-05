@@ -12,7 +12,8 @@ export const FDE_PLATFORM_PRODUCT_ID = 'fde-platform';
 export const FDE_PLATFORM_PATH = '/services/fde-platform';
 export const FDE_PLATFORM_INQUIRY_PATH = '/connect/inquiry?product=fde-platform';
 export const FDE_PLATFORM_BROCHURE_PATH = '/files/fde-platform-brochure-v0.1.pdf';
-export const FDE_PLATFORM_OG_IMAGE = '/images/fde-platform/og-product.png';
+// 배포 전에 조회된 빈 응답이 CDN 캐시에 남아 있어 질의(?v=2)를 붙여 새 주소로 쓴다.
+export const FDE_PLATFORM_OG_IMAGE = '/images/fde-platform/og-product.png?v=2';
 
 const IMAGE_BASE = '/images/fde-platform';
 
