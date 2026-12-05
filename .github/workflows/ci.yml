@@ -138,7 +138,7 @@ jobs:
   # ============================================
   # Cloudflare Pages 배포 (Phase 1: 호스팅 마이그레이션)
   # ============================================
-  # 마이그레이션 완료 후 Vercel 배포 제거 예정
+  # 배포는 Cloudflare Pages 만 쓴다. Vercel 연동은 쓰지 않는다(vercel.json 에서 자동 배포를 끔).
   deploy-cloudflare:
     name: Deploy to Cloudflare Pages
     runs-on: ubuntu-latest
