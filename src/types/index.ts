@@ -67,7 +67,6 @@ export * from './documents/template-version.types';
 // ============================================================================
 export * from './integrations/minu-integration.types';
 export * from './integrations/mcp-sync.types';
-export * from './integrations/wordpress';
 export * from './integrations/integrations';
 
 // ============================================================================

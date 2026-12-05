@@ -87,7 +87,6 @@ export { useMCPSync } from './integrations/useMCPSync';
 export { useMCPToken } from './integrations/useMCPToken';
 export { useMinuSandbox } from './integrations/useMinuSandbox';
 export { useMinuSSO } from './integrations/useMinuSSO';
-export { useWordPressPosts } from './integrations/useWordPressPosts';
 
 // ============================================================================
 // Media
