@@ -109,7 +109,7 @@ export default defineConfig(({ mode }) => ({
 
         // Offline fallback configuration
         navigateFallback: "/index.html",
-        navigateFallbackDenylist: [/^\/api/, /^\/auth/],
+        navigateFallbackDenylist: [/^\/api/, /^\/auth/, /^\/rss\.xml$/, /^\/sitemap\.xml$/],
 
         // Exclude admin pages and lazy-loaded components from precache
         // Phase 3: PWA Precache 최적화 - 번들 크기 목표 < 600 KB

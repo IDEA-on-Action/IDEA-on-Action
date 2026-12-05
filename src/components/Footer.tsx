@@ -73,6 +73,8 @@ const getFooterSections = (locale: string): FooterSection[] => [
     links: [
       { label: "회사 소개", href: "/about" },
       { label: "블로그", href: "/blog" },
+      // RSS 는 화면이 아니라 서버가 만드는 문서라서 바깥 링크로 연다
+      { label: "블로그 RSS", href: "/rss.xml", isExternal: true },
       { label: "문의하기", href: "/connect/inquiry" },
       {
         label: "GitHub",
