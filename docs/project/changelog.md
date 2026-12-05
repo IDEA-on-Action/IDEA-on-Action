@@ -11,9 +11,19 @@
 
 ## [Unreleased]
 
-> 2026-12-01 ~ 12-02 작업분만 정리했습니다. v3.2.2 이후 그 전 변경(제품 문의 #41·#42 등)은 아직 기록되지 않았습니다.
+---
+
+## [3.3.0] - 2026-12-05
+
+> v3.2.2(`8f9e0c7`, 2026-01-04) 이후 2026-11-15 ~ 12-05 작업분입니다.
 
 ### Added
+- 제품 문의 양식, API, 저장, 관리 화면 추가 (#41). 수신자와 개인정보 안내 값 확정 (#42)
+- K-FDE Studio(현 FDE Platform) 소개 페이지 추가 (#39)
+- AI 운영 파트너 서비스 소개 페이지 추가 (`/services/ai-operating-partner`, #46)
+- 공개 블로그를 자체 글 관리 기능으로 전환 (#48). 글 주소 서버 처리, RSS, 요청 시 사이트맵 추가 (#49, Cloudflare Pages Functions 첫 도입)
+- ARDP 소개 페이지 추가 (#50)
+- 관리자 외주 지원 화면: scout 중계 API(`/admin/outsourcing/api`, #54)와 읽기 전용 화면 네 개(`/admin/outsourcing`, #55)
 - 수행 사례 페이지 추가 (회사 사례와 대표 경력 구분, #37)
 - CI: TypeScript 타입 오류 기준선(`scripts/guards/type-baseline.json`)을 두고 파일별 증가만 차단. 기준선을 올리는 커밋에는 `Type-Baseline-Increase:` 사유 줄이 필요
 - CI: `cloudflare-workers/` 변경 시 수동 배포 필요 경고, 운영 Workers 배포본과 main 비교 단계
@@ -25,11 +35,20 @@
 
 ### Changed
 - K-FDE Studio 를 FDE Platform 으로 명칭 변경 (#43)
+- 메뉴와 홈을 FDE Platform·AI 운영 파트너 두 축으로 개편 (#47), FDE Platform 페이지 개편 (#50)
+- 개인정보처리방침과 이용약관 개정: 회원 가입, 결제, 구독, 뉴스레터, Minu 관련 조항 삭제 (#50)
+- 디자인 시스템 규칙을 공개 화면에 적용 (기본 버튼 그라디언트, 큰 버튼은 첫 화면에만 등, #52)
+- 구형 Claude 모델 ID 를 Claude 5.5 계열로 교체
+
+### Removed
+- WordPress.com 블로그 연동 (#48)
 - 화면 언어를 브라우저 설정이 아니라 주소로 정하도록 변경. `<html lang>` 기본값을 `en` 에서 `ko` 로 수정
 - canonical 을 화면별 자기 주소로 변경 (종전에는 `index.html` 의 고정 태그 때문에 모든 화면에 홈 주소 canonical 이 함께 남았음)
 - AI 채팅 지침의 기술 스택을 Cloudflare Workers·D1·R2·Pages 로 고치고 FDE Platform 소개 추가
 
 ### Fixed
+- 기본 버튼이 흰 바탕에 흰 글자로 보이던 문제 (`bg-primary` 가 브랜드 색을 덮어씀, #38)
+- FDE Platform 공유 이미지가 CDN 캐시에 남은 빈 응답으로 보이던 문제: 이미지 주소에 `?v=2` 추가 (#53)
 - AI 채팅이 404 를 내던 문제: Workers 에 `/api/v1/ai` 경로 연결
 - PWA 설치 배너가 모바일에서 AI 채팅 버튼과 겹치던 문제
 

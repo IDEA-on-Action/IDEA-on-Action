@@ -1,7 +1,7 @@
 # IDEA on Action 문서 인덱스
 
 **마지막 업데이트**: 2025-12-31
-**프로젝트 버전**: 3.2.0
+**프로젝트 버전**: 3.3.0
 **개발 방법론**: SSDD (Skillful Spec-Driven Development)
 
 ---
@@ -116,4 +116,4 @@ idea-on-action/
 ---
 
 **Last Updated**: 2025-12-31
-**Version**: v3.2.0
+**Version**: v3.3.0
