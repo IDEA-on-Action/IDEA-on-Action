@@ -39,16 +39,24 @@ export async function onRequestGet(context: FunctionContext): Promise<Response> 
   // 글을 읽지 못한 경우: 화면이 직접 다시 읽도록 그대로 둔다
   if (!result.reached || result.status >= 500) return shell
 
-  const post = result.status === 200 ? parsePostResponse(result.json) : null
+  let post: ReturnType<typeof parsePostResponse> = null
+  let prepared: { head: ReturnType<typeof buildPostHead>; article: string } | null = null
+  try {
+    post = result.status === 200 ? parsePostResponse(result.json) : null
+    if (post) prepared = { head: buildPostHead(post), article: renderArticleHtml(post) }
+  } catch {
+    // 변환에 실패하면 서버 처리를 건너뛰고 화면에 맡긴다
+    return shell
+  }
 
-  if (!post) {
+  if (!post || !prepared) {
     const notFound = new HTMLRewriter()
       .on('meta[name="robots"]', setContent('noindex, nofollow'))
       .transform(shell)
     return new Response(notFound.body, { status: 404, headers: notFound.headers })
   }
 
-  const head = buildPostHead(post)
+  const { head, article } = prepared
   const extraHead = [
     '<meta property="article:published_time" content="' + (head.publishedAt ?? '') + '" />',
     `<script type="application/ld+json">${head.jsonLd}</script>`,
@@ -82,7 +90,7 @@ export async function onRequestGet(context: FunctionContext): Promise<Response> 
     })
     .on('div#root', {
       element(element) {
-        element.setInnerContent(renderArticleHtml(post), { html: true })
+        element.setInnerContent(article, { html: true })
       },
     })
     .transform(shell)
