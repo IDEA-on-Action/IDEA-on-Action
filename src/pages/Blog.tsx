@@ -228,7 +228,7 @@ export default function Blog() {
                       {/* Title */}
                       <CardTitle className="line-clamp-2">
                         <Link
-                          to={`/stories/blog/${post.id}`}
+                          to={`/blog/${post.id}`}
                           className="hover:text-primary transition-colors"
                         >
                           {post.title}

@@ -1,12 +1,118 @@
-# Cloudflare Pages SPA 라우팅 설정
+# Cloudflare Pages 주소 이동 규칙과 SPA 라우팅 설정
 # IDEA on Action - React Router 지원
+
+# 2026-12 개편: 내린 화면의 종전 주소를 새 주소로 영구 이동(301)한다.
+# - 같은 주소에 규칙이 여럿이면 위에 있는 규칙이 적용되므로, 이 규칙들을 SPA 규칙(/* → /index.html)보다 위에 둔다.
+# - 주소 뒤의 질의 문자열은 규칙 조건으로 쓸 수 없다. /projects?tab=roadmap 은 /projects 규칙으로 처리된다.
+# - /services/:id 같은 묶음 규칙은 쓰지 않는다. 유지하는 두 제품 주소까지 걸리기 때문이다.
+# - 화면 안의 이동(src/App.tsx 의 Navigate)과 목적지를 같게 유지한다.
+
+# ===== 한국어 주소 =====
+# 개발 서비스 → AI 운영 파트너
+/services/development/*  /services/ai-operating-partner  301
+/services/mvp  /services/ai-operating-partner  301
+/services/fullstack  /services/ai-operating-partner  301
+/services/design  /services/ai-operating-partner  301
+/services/operations  /services/ai-operating-partner  301
+
+# Minu, COMPASS, 요금 → 제품·서비스 요약
+/services-platform  /services  301
+/services/minu  /services  301
+/services/minu/*  /services  301
+/services/find  /services  301
+/services/compass  /services  301
+/services/compass/*  /services  301
+/pricing  /services  301
+
+# 종전 제품 주소 → FDE Platform
+/services/kfde-studio  /services/fde-platform  301
+
+# 프로젝트 허브, 포트폴리오, 로드맵, 실험실 → 수행 사례
+/projects  /cases  301
+/projects/*  /cases  301
+/portfolio  /cases  301
+/portfolio/*  /cases  301
+/roadmap  /cases  301
+/lab  /cases  301
+
+# 이야기 허브, 공지, 변경 기록, 뉴스레터 → 블로그
+/stories  /blog  301
+/stories/blog  /blog  301
+/stories/blog/*  /blog/:splat  301
+/stories/notices  /blog  301
+/notices  /blog  301
+/stories/changelog  /blog  301
+/stories/newsletter  /blog  301
+/stories/newsletter/*  /blog  301
+
+# 함께하기 → 문의하기
+/connect  /connect/inquiry  301
+/work-with-us  /connect/inquiry  301
+
+# 커뮤니티, Now, Status, 검색 → 홈
+/connect/community  /  301
+/community  /  301
+/now  /  301
+/status  /  301
+/search  /  301
+
+# 환불정책, 전자금융거래약관 → 이용약관
+/refund-policy  /terms  301
+/electronic-finance-terms  /terms  301
+
+# ===== 영어 주소(/en) =====
+# 개발 서비스 → AI 운영 파트너
+/en/services/development/*  /en/services/ai-operating-partner  301
+/en/services/mvp  /en/services/ai-operating-partner  301
+/en/services/fullstack  /en/services/ai-operating-partner  301
+/en/services/design  /en/services/ai-operating-partner  301
+/en/services/operations  /en/services/ai-operating-partner  301
+
+# Minu, COMPASS, 요금 → 제품·서비스 요약
+/en/services-platform  /en/services  301
+/en/services/minu  /en/services  301
+/en/services/minu/*  /en/services  301
+/en/services/find  /en/services  301
+/en/services/compass  /en/services  301
+/en/services/compass/*  /en/services  301
+/en/pricing  /en/services  301
+
+# 종전 제품 주소 → FDE Platform
+/en/services/kfde-studio  /en/services/fde-platform  301
+
+# 프로젝트 허브, 포트폴리오, 로드맵, 실험실 → 수행 사례
+/en/projects  /en/cases  301
+/en/projects/*  /en/cases  301
+/en/portfolio  /en/cases  301
+/en/portfolio/*  /en/cases  301
+/en/roadmap  /en/cases  301
+/en/lab  /en/cases  301
+
+# 이야기 허브, 공지, 변경 기록, 뉴스레터 → 블로그
+/en/stories  /en/blog  301
+/en/stories/blog  /en/blog  301
+/en/stories/blog/*  /en/blog/:splat  301
+/en/stories/notices  /en/blog  301
+/en/notices  /en/blog  301
+/en/stories/changelog  /en/blog  301
+/en/stories/newsletter  /en/blog  301
+/en/stories/newsletter/*  /en/blog  301
+
+# 함께하기 → 문의하기
+/en/connect  /en/connect/inquiry  301
+/en/work-with-us  /en/connect/inquiry  301
+
+# 커뮤니티, Now, Status, 검색 → 홈
+/en/connect/community  /en  301
+/en/community  /en  301
+/en/now  /en  301
+/en/status  /en  301
+/en/search  /en  301
+
+# 환불정책, 전자금융거래약관 → 이용약관
+/en/refund-policy  /en/terms  301
+/en/electronic-finance-terms  /en/terms  301
 
 # 모든 요청을 index.html로 라우팅 (SPA)
 # 정적 파일은 자동으로 서빙됨
 /*    /index.html   200
-
-# API 프록시 (Phase 2에서 Workers로 대체 예정)
-# /api/*  https://zykjdneewbzyazfukzyg.supabase.co/functions/v1/:splat  200
-
-# 레거시 URL 리다이렉트 (필요시 추가)
-# /old-path  /new-path  301

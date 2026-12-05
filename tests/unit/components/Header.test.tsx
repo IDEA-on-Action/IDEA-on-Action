@@ -91,17 +91,21 @@ describe('Header Component', () => {
     render(<Header />);
 
     // Desktop navigation items should be visible
-    expect(screen.getByText('홈')).toBeInTheDocument();
-    expect(screen.getByText('서비스')).toBeInTheDocument();
-    expect(screen.getByText('프로젝트')).toBeInTheDocument();
-    expect(screen.getByText('이야기')).toBeInTheDocument();
-    expect(screen.getByText('함께하기')).toBeInTheDocument();
+    expect(screen.getByText('AI 운영 파트너')).toBeInTheDocument();
+    expect(screen.getByText('수행 사례')).toBeInTheDocument();
+    expect(screen.getByText('블로그')).toBeInTheDocument();
+    expect(screen.getByText('회사 소개')).toBeInTheDocument();
+    // 내린 메뉴는 보이지 않는다
+    expect(screen.queryByText('프로젝트')).not.toBeInTheDocument();
+    expect(screen.queryByText('이야기')).not.toBeInTheDocument();
+    expect(screen.queryByText('함께하기')).not.toBeInTheDocument();
   });
 
-  it('displays login button when user is not authenticated', () => {
+  it('displays inquiry button instead of login button', () => {
     render(<Header />);
-    
-    expect(screen.getByLabelText('로그인 페이지로 이동')).toBeInTheDocument();
+
+    expect(screen.getByLabelText('문의하기 페이지로 이동')).toBeInTheDocument();
+    expect(screen.queryByLabelText('로그인 페이지로 이동')).not.toBeInTheDocument();
   });
 
   it('displays mobile menu button on mobile', () => {
@@ -130,11 +134,10 @@ describe('Header Component', () => {
     fireEvent.click(mobileMenuButton);
 
     await waitFor(() => {
-      expect(screen.getAllByText('홈').length).toBeGreaterThan(0);
-      expect(screen.getAllByText('서비스').length).toBeGreaterThan(0);
-      expect(screen.getAllByText('프로젝트').length).toBeGreaterThan(0);
-      expect(screen.getAllByText('이야기').length).toBeGreaterThan(0);
-      expect(screen.getAllByText('함께하기').length).toBeGreaterThan(0);
+      expect(screen.getAllByText('AI 운영 파트너').length).toBeGreaterThan(1);
+      expect(screen.getAllByText('수행 사례').length).toBeGreaterThan(1);
+      expect(screen.getAllByText('블로그').length).toBeGreaterThan(1);
+      expect(screen.getAllByText('회사 소개').length).toBeGreaterThan(1);
     });
   });
 
@@ -149,7 +152,7 @@ describe('Header Component', () => {
     });
 
     // Simulate route change - use getAllByText and click the mobile menu link
-    const serviceLinks = screen.getAllByText('서비스');
+    const serviceLinks = screen.getAllByText('수행 사례');
     const mobileServiceLink = serviceLinks.find(link =>
       link.closest('[class*="block"]')
     ) || serviceLinks[serviceLinks.length - 1];
@@ -184,8 +187,8 @@ describe('Header Component', () => {
     render(<Header />);
 
     // Check for proper ARIA labels
-    expect(screen.getByLabelText('홈 페이지로 이동')).toBeInTheDocument();
-    expect(screen.getByLabelText('로그인 페이지로 이동')).toBeInTheDocument();
+    expect(screen.getByLabelText('수행 사례 페이지로 이동')).toBeInTheDocument();
+    expect(screen.getByLabelText('문의하기 페이지로 이동')).toBeInTheDocument();
     expect(screen.getByLabelText('메뉴 열기')).toBeInTheDocument();
   });
 
@@ -218,7 +221,7 @@ describe('Header Component', () => {
     render(<Header />);
 
     // Check for responsive navigation (데스크톱 네비게이션 컨테이너)
-    const desktopNavContainer = screen.getByText('홈').closest('div');
+    const desktopNavContainer = screen.getByText('수행 사례').closest('div');
     expect(desktopNavContainer).toHaveClass('hidden', 'md:flex');
 
     // Check for mobile menu button
@@ -247,14 +250,14 @@ describe('Header Component', () => {
     expect(logo).toHaveAttribute('height', '40');
   });
 
-  it('displays mobile login button when user is not authenticated', async () => {
+  it('displays mobile inquiry button', async () => {
     render(<Header />);
     
     const mobileMenuButton = screen.getByLabelText('메뉴 열기');
     fireEvent.click(mobileMenuButton);
     
     await waitFor(() => {
-      expect(screen.getAllByText('로그인').length).toBeGreaterThan(0);
+      expect(screen.getAllByText('문의하기').length).toBeGreaterThan(1);
     });
   });
 

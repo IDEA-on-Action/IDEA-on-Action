@@ -4,6 +4,7 @@ import { devError } from "@/lib/errors";
 import { Button } from "@/components/ui/button";
 import { PageLayout } from "@/components/layouts/PageLayout";
 import { Home } from "lucide-react";
+import { Helmet } from "react-helmet-async";
 
 const NotFound = () => {
   const location = useLocation();
@@ -17,6 +18,10 @@ const NotFound = () => {
 
   return (
     <PageLayout>
+      {/* 없는 주소 화면은 검색에서 제외한다 */}
+      <Helmet>
+        <meta name="robots" content="noindex" />
+      </Helmet>
       <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-background via-background to-primary/5 p-4">
         <div className="text-center space-y-6 max-w-md">
           <div className="space-y-2">
@@ -33,11 +38,11 @@ const NotFound = () => {
                 홈으로 돌아가기
               </Link>
             </Button>
-            <Button 
-              variant="outline" 
-              onClick={() => window.history.back()}
-            >
-              이전 페이지
+            <Button asChild variant="outline">
+              <Link to="/services">제품·서비스</Link>
+            </Button>
+            <Button asChild variant="outline">
+              <Link to="/connect/inquiry">문의하기</Link>
             </Button>
           </div>
         </div>

@@ -1,7 +1,6 @@
-import { Menu, User as UserIcon, X, Search as SearchIcon } from "lucide-react";
+import { Menu, User as UserIcon, X } from "lucide-react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useState, useEffect } from "react";
-import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/shared/ThemeToggle";
 import { LanguageSwitcher } from "@/components/shared/LanguageSwitcher";
@@ -14,10 +13,11 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { useAuth } from "@/hooks/auth/useAuth";
 import { useIsAdmin } from "@/hooks/auth/useIsAdmin";
-import { CartButton } from "@/components/cart";
-import { NotificationBell } from "@/components/notifications";
 import logoSymbol from "@/assets/logo-symbol.webp";
 import { useSiteText } from "@/lib/site-text";
+import { features } from "@/config/features";
+import { FDE_PLATFORM_PATH } from "@/data/products/fde-platform";
+import { AI_OPERATING_PARTNER_PATH } from "@/data/services/ai-operating-partner";
 
 // Types
 interface HeaderProps {
@@ -38,17 +38,22 @@ const BRAND_INFO = {
   logoAlt: "IDEA on Action Logo"
 } as const;
 
-const NAVIGATION_ITEMS: NavigationItem[] = [
-  { label: "홈", href: "/" },
-  { label: "서비스", href: "/services" },
-  { label: "프로젝트", href: "/projects" },
-  { label: "이야기", href: "/stories" },
-  { label: "함께하기", href: "/connect" }
+// 상단 메뉴: 두 축(FDE Platform, AI 운영 파트너)과 수행 사례, 블로그, 회사 소개
+// - FDE Platform 은 공개 설정이 켜져 있을 때만 보인다
+// - AI 운영 파트너는 소개 페이지가 한국어 화면만 있어서 한국어 화면에서만 보인다
+const getNavigationItems = (locale: string): NavigationItem[] => [
+  ...(features.fdePlatform ? [{ label: "FDE Platform", href: FDE_PLATFORM_PATH }] : []),
+  ...(locale === "ko" ? [{ label: "AI 운영 파트너", href: AI_OPERATING_PARTNER_PATH }] : []),
+  { label: "수행 사례", href: "/cases" },
+  { label: "블로그", href: "/blog" },
+  { label: "회사 소개", href: "/about" }
 ];
 
+const INQUIRY_PATH = "/connect/inquiry";
+
 const Header = ({ className = "" }: HeaderProps) => {
-  const { tx } = useSiteText();
-  const { t } = useTranslation(['common', 'search']);
+  const { tx, locale } = useSiteText();
+  const NAVIGATION_ITEMS = getNavigationItems(locale);
   const location = useLocation();
   const navigate = useNavigate();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -141,25 +146,20 @@ const Header = ({ className = "" }: HeaderProps) => {
         </div>
 
         <div className="flex items-center gap-3">
-          {/* 검색 버튼 */}
-          <Button
-            variant="ghost"
-            size="icon"
-            className="hidden md:inline-flex"
-            onClick={() => navigate('/search')}
-            aria-label={t('search:title')}
-          >
-            <SearchIcon className="h-5 w-5" />
-          </Button>
-
           <LanguageSwitcher />
           <ThemeToggle />
-          <CartButton />
-          {user && (
-            <NotificationBell />
-          )}
 
-          {user ? (
+          <Button
+            variant="default"
+            className="hidden md:inline-flex bg-gradient-primary hover:opacity-90"
+            onClick={() => navigate(INQUIRY_PATH)}
+            aria-label={tx("{page} 페이지로 이동", { page: tx("문의하기") })}
+          >
+            {tx("문의하기")}
+          </Button>
+
+          {/* 로그인한 관리자에게만 보이는 메뉴 (일반 방문자용 로그인 버튼은 두지 않는다) */}
+          {user && (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button
@@ -175,39 +175,13 @@ const Header = ({ className = "" }: HeaderProps) => {
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-56">
-                <DropdownMenuItem
-                  onClick={() => navigate('/profile')}
-                  aria-label={tx("프로필 페이지로 이동")}
-                >
-                  {tx("프로필")}
-                </DropdownMenuItem>
-                <DropdownMenuItem
-                  onClick={() => navigate('/orders')}
-                  aria-label={tx("내 주문 페이지로 이동")}
-                >
-                  {tx("내 주문")}
-                </DropdownMenuItem>
-                <DropdownMenuItem
-                  onClick={() => navigate('/profile/subscriptions')}
-                  aria-label={tx("구독 관리 페이지로 이동")}
-                >
-                  {tx("구독 관리")}
-                </DropdownMenuItem>
                 {isAdmin && (
-                  <>
-                    <DropdownMenuItem
-                      onClick={() => navigate('/admin/services/new')}
-                      aria-label={tx("서비스 등록 페이지로 이동")}
-                    >
-                      {tx("서비스 등록")}
-                    </DropdownMenuItem>
-                    <DropdownMenuItem
-                      onClick={() => navigate('/admin/services')}
-                      aria-label={tx("관리자 페이지로 이동")}
-                    >
-                      {tx("관리자 대시보드")}
-                    </DropdownMenuItem>
-                  </>
+                  <DropdownMenuItem
+                    onClick={() => navigate('/admin')}
+                    aria-label={tx("관리자 페이지로 이동")}
+                  >
+                    {tx("관리자 대시보드")}
+                  </DropdownMenuItem>
                 )}
                 <DropdownMenuItem
                   onClick={signOut}
@@ -217,15 +191,6 @@ const Header = ({ className = "" }: HeaderProps) => {
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
-          ) : (
-            <Button
-              variant="default"
-              className="hidden md:inline-flex bg-gradient-primary hover:opacity-90"
-              onClick={() => navigate('/login')}
-              aria-label={tx("로그인 페이지로 이동")}
-            >
-              {tx("로그인")}
-            </Button>
           )}
 
           {/* Mobile Menu Button */}
@@ -254,21 +219,6 @@ const Header = ({ className = "" }: HeaderProps) => {
           aria-label={tx("모바일 메뉴")}
         >
           <div className="container mx-auto px-4 py-4 space-y-4" role="none">
-            {/* 모바일 검색 */}
-            <Button
-              variant="ghost"
-              className="w-full justify-start"
-              onClick={() => {
-                navigate('/search');
-                setIsMobileMenuOpen(false);
-              }}
-              aria-label={t('search:title')}
-              role="menuitem"
-            >
-              <SearchIcon className="h-5 w-5 mr-2" aria-hidden="true" />
-              {t('search:title')}
-            </Button>
-
             {NAVIGATION_ITEMS.map((item, index) => {
               const isExternal = isHomePage && item.href.startsWith('#');
               const isActive = !isExternal && location.pathname === item.href;
@@ -303,19 +253,17 @@ const Header = ({ className = "" }: HeaderProps) => {
               );
             })}
 
-            {!user && (
-              <Button
-                variant="default"
-                className="w-full bg-gradient-primary hover:opacity-90 mt-4"
-                onClick={() => {
-                  navigate('/login');
-                  setIsMobileMenuOpen(false);
-                }}
-                role="menuitem"
-              >
-                {tx("로그인")}
-              </Button>
-            )}
+            <Button
+              variant="default"
+              className="w-full bg-gradient-primary hover:opacity-90 mt-4"
+              onClick={() => {
+                navigate(INQUIRY_PATH);
+                setIsMobileMenuOpen(false);
+              }}
+              role="menuitem"
+            >
+              {tx("문의하기")}
+            </Button>
           </div>
         </div>
       )}

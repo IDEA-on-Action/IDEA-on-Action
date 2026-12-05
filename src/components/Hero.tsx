@@ -12,13 +12,13 @@ const ANIMATION_DELAYS = {
 } as const;
 
 const HERO_CONTENT = {
-  BADGE_TEXT: "아이디어 실험실 & 프로덕트 스튜디오",
+  BADGE_TEXT: "FDE Platform · AI 운영 파트너",
   MAIN_TITLE: "생각을 멈추지 않고,",
   GRADIENT_TITLE: "행동으로 옮깁니다",
   SLOGAN: "KEEP AWAKE, LIVE PASSIONATE",
-  DESCRIPTION: "아이디어 실험실이자 커뮤니티형 프로덕트 스튜디오로,\n투명한 개발 과정과 함께 혁신적인 프로젝트를 만들어갑니다",
-  CTA_PRIMARY: "서비스 살펴보기",
-  CTA_SECONDARY: "프로젝트 보기"
+  DESCRIPTION: "생각과행동은 FDE Platform과 AI 운영 파트너,\n두 가지에 집중합니다.",
+  CTA_PRIMARY: "제품·서비스 보기",
+  CTA_SECONDARY: "수행 사례 보기"
 } as const;
 
 interface HeroProps {
@@ -34,7 +34,7 @@ const Hero = ({ className = "" }: HeroProps) => {
   };
 
   const handleViewProjects = () => {
-    navigate('/portfolio');
+    navigate('/cases');
   };
   return (
     <section className={`relative min-h-screen flex items-center justify-center overflow-hidden pt-16 ${className}`}>
@@ -93,7 +93,7 @@ const Hero = ({ className = "" }: HeroProps) => {
             {tx(HERO_CONTENT.DESCRIPTION).split('\n').map((line, index) => (
               <span key={index}>
                 {line}
-                {index === 0 && <br className="hidden md:block" />}
+                {index === 0 && <> <br className="hidden md:block" /></>}
               </span>
             ))}
           </p>
@@ -103,7 +103,7 @@ const Hero = ({ className = "" }: HeroProps) => {
             <Button
               size="lg"
               className="bg-gradient-primary hover:opacity-90 text-lg px-8 shadow-glow group"
-              aria-label={tx("서비스 살펴보기")}
+              aria-label={tx("제품·서비스 보기")}
               onClick={handleStartFree}
             >
               {tx(HERO_CONTENT.CTA_PRIMARY)}
@@ -113,7 +113,7 @@ const Hero = ({ className = "" }: HeroProps) => {
               size="lg"
               variant="outline"
               className="text-lg px-8 border-primary/30 hover:bg-primary/10"
-              aria-label={tx("프로젝트 보기")}
+              aria-label={tx("수행 사례 보기")}
               onClick={handleViewProjects}
             >
               {tx(HERO_CONTENT.CTA_SECONDARY)}

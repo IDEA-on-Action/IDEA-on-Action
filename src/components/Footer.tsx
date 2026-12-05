@@ -1,8 +1,10 @@
 import { Github, Linkedin, Mail, LucideIcon } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import logoSymbol from "@/assets/logo-symbol.webp";
-import { NewsletterForm } from "@/components/forms/NewsletterForm";
 import { useSiteText } from "@/lib/site-text";
+import { features } from "@/config/features";
+import { FDE_PLATFORM_PATH } from "@/data/products/fde-platform";
+import { AI_OPERATING_PARTNER_PATH } from "@/data/services/ai-operating-partner";
 
 // Types
 interface FooterProps {
@@ -56,44 +58,34 @@ const SOCIAL_LINKS: SocialLink[] = [
   }
 ];
 
-const FOOTER_SECTIONS: FooterSection[] = [
+// AI 운영 파트너는 소개 페이지가 한국어 화면만 있어서 한국어 화면에서만 보인다
+const getFooterSections = (locale: string): FooterSection[] => [
   {
-    title: "서비스",
+    title: "제품·서비스",
     links: [
-      { label: "모든 서비스", href: "/services" },
-      { label: "MVP 개발", href: "/services/mvp" },
-      { label: "풀스택 개발", href: "/services/fullstack" },
-      { label: "디자인 시스템", href: "/services/design" }
+      ...(features.fdePlatform ? [{ label: "FDE Platform", href: FDE_PLATFORM_PATH }] : []),
+      ...(locale === "ko" ? [{ label: "AI 운영 파트너", href: AI_OPERATING_PARTNER_PATH }] : []),
+      { label: "수행 사례", href: "/cases" }
     ]
   },
   {
     title: "회사",
     links: [
-      { label: "회사소개", href: "/about" },
-      { label: "로드맵", href: "/roadmap" },
-      { label: "포트폴리오", href: "/portfolio" },
-      { label: "실험실", href: "/lab" },
-      { label: "협업하기", href: "/work-with-us" }
-    ]
-  },
-  {
-    title: "리소스",
-    links: [
+      { label: "회사 소개", href: "/about" },
+      { label: "블로그", href: "/blog" },
+      { label: "문의하기", href: "/connect/inquiry" },
       {
         label: "GitHub",
         href: "https://github.com/IDEA-on-Action",
         isExternal: true
-      },
-      { label: "블로그", href: "/blog" }
+      }
     ]
   },
   {
     title: "법적 정보",
     links: [
       { label: "이용약관", href: "/terms" },
-      { label: "개인정보처리방침", href: "/privacy" },
-      { label: "환불정책", href: "/refund-policy" },
-      { label: "전자금융거래약관", href: "/electronic-finance-terms" }
+      { label: "개인정보처리방침", href: "/privacy" }
     ]
   }
 ];
@@ -106,7 +98,8 @@ const COPYRIGHT_INFO = {
 
 const Footer = ({ className = "" }: FooterProps) => {
   const location = useLocation();
-  const { tx } = useSiteText();
+  const { tx, locale } = useSiteText();
+  const FOOTER_SECTIONS = getFooterSections(locale);
 
   return (
     <footer
@@ -114,8 +107,8 @@ const Footer = ({ className = "" }: FooterProps) => {
       className={`border-t border-border bg-card/30 backdrop-blur-sm ${className}`}
     >
       <div className="container mx-auto px-4 py-12">
-        {/* Main Grid: Brand + 4 Sections */}
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-8 mb-8">
+        {/* Main Grid: Brand + 3 Sections */}
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-8 mb-8">
           {/* Brand Section */}
           <div className="col-span-2 md:col-span-1">
             <Link
@@ -201,17 +194,6 @@ const Footer = ({ className = "" }: FooterProps) => {
               </ul>
             </nav>
           ))}
-        </div>
-
-        {/* Newsletter Section */}
-        <div className="pt-8 pb-8 border-t border-border">
-          <div className="max-w-md mx-auto text-center">
-            <h3 className="font-semibold mb-2">{tx("뉴스레터 구독")}</h3>
-            <p className="text-sm text-muted-foreground mb-4">
-              {tx("최신 소식과 인사이트를 받아보세요")}
-            </p>
-            <NewsletterForm variant="inline" showIcon={false} location="footer" />
-          </div>
         </div>
 
         {/* Business Information & Copyright */}

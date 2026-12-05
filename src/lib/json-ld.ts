@@ -18,7 +18,7 @@ export function generateOrganizationSchema() {
     alternateName: '생각과행동',
     url: 'https://www.ideaonaction.ai',
     logo: 'https://www.ideaonaction.ai/logo.svg',
-    description: 'AI 기반 혁신 솔루션과 프로덕트 개발을 제공하는 커뮤니티형 프로덕트 스튜디오',
+    description: '생각과행동은 FDE Platform과 AI 운영 파트너, 두 가지에 집중합니다.',
     slogan: 'KEEP AWAKE, LIVE PASSIONATE',
     foundingDate: '2024',
     founder: {
