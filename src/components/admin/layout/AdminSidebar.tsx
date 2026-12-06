@@ -51,6 +51,7 @@ import {
 } from 'lucide-react';
 import logoSymbol from '@/assets/logo-symbol.webp';
 import { cn } from '@/lib/utils';
+import { getAdminPendingPage } from '@/config/admin-pending-pages';
 import type { LucideIcon } from 'lucide-react';
 
 interface AdminMenuItem {
@@ -222,6 +223,8 @@ export function AdminSidebar({ isMobileOpen = false, onMobileClose }: AdminSideb
                   {section.items.map((item) => {
                     const Icon = item.icon;
                     const isActive = isActiveRoute(item.path);
+                    // 서버 기능이 아직 없는 화면은 메뉴에 표시해 둔다
+                    const isPending = !!getAdminPendingPage(item.path);
 
                     return (
                       <Link
@@ -237,13 +240,18 @@ export function AdminSidebar({ isMobileOpen = false, onMobileClose }: AdminSideb
                             !isOpen && 'px-2'
                           )}
                           size={isOpen ? 'default' : 'icon'}
-                          aria-label={item.label}
+                          aria-label={isPending ? `${item.label} (준비 중)` : item.label}
                           aria-current={isActive ? 'page' : undefined}
                         >
                           <Icon className={cn('h-4 w-4', isOpen && 'mr-2')} />
                           {isOpen && (
                             <>
                               <span className="flex-1 text-left">{item.label}</span>
+                              {isPending && (
+                                <Badge variant="outline" className="ml-auto text-[10px] font-normal">
+                                  준비 중
+                                </Badge>
+                              )}
                               {item.badge && (
                                 <Badge variant="secondary" className="ml-auto">
                                   {item.badge}

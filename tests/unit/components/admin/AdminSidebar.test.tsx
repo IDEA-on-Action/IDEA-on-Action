@@ -548,4 +548,23 @@ describe('AdminSidebar', () => {
       expect(toggleButton).toBeInTheDocument();
     });
   });
+
+  describe('준비 중 표시', () => {
+    it('서버 기능이 없는 메뉴에만 준비 중 표시가 붙는다', async () => {
+      const useRBAC = await import('@/hooks/auth/useRBAC');
+      vi.mocked(useRBAC.useUserPermissions).mockReturnValue({
+        data: [
+          { permission_name: 'system:read' },
+          { permission_name: 'service:read' },
+        ],
+        isLoading: false,
+      } as any);
+
+      render(<AdminSidebar />, { wrapper: createWrapper() });
+
+      expect((await screen.findAllByRole('button', { name: 'Media Library (준비 중)' })).length).toBeGreaterThan(0);
+      expect(screen.getAllByRole('button', { name: '서비스 관리' }).length).toBeGreaterThan(0);
+      expect(screen.queryAllByRole('button', { name: '서비스 관리 (준비 중)' })).toHaveLength(0);
+    });
+  });
 });
