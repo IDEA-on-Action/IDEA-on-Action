@@ -11,10 +11,28 @@ import { lookupAdmin } from '../lib/admin-role';
 // Re-export AuthContext for other modules
 export type { AuthContext } from '../types';
 
+type Verified = { auth: AuthContext; session: boolean };
+
+/**
+ * 자사 로그인이 낸 세션 토큰인지 본다.
+ *
+ * OAuth 서버(/oauth/token)가 외부 클라이언트에 내주는 액세스 토큰과 ID 토큰도 같은 비밀값으로
+ * 서명하고 sub 에 사용자 ID 를 넣는다. 그 토큰에는 aud(클라이언트 ID)가 붙으므로 그것으로 가른다.
+ * 허용 목록 방식이다: 발급자가 맞고, aud·client_id 가 없고, type 이 없거나 access 일 때만 세션이다.
+ */
+function isSessionToken(payload: jose.JWTPayload): boolean {
+  return (
+    payload.iss === 'idea-on-action' &&
+    payload.aud === undefined &&
+    payload.client_id === undefined &&
+    (payload.type === undefined || payload.type === 'access')
+  );
+}
+
 /**
  * JWT 토큰 검증 및 사용자 정보 추출
  */
-async function verifyToken(token: string, secret: string): Promise<AuthContext | null> {
+async function verifyToken(token: string, secret: string): Promise<Verified | null> {
   try {
     const secretKey = new TextEncoder().encode(secret);
     const { payload } = await jose.jwtVerify(token, secretKey);
@@ -25,9 +43,12 @@ async function verifyToken(token: string, secret: string): Promise<AuthContext |
     }
 
     return {
-      userId: payload.sub || null,
-      isAdmin: (payload.role === 'admin') || (payload.is_admin === true),
-      permissions: (payload.permissions as string[]) || [],
+      auth: {
+        userId: payload.sub || null,
+        isAdmin: (payload.role === 'admin') || (payload.is_admin === true),
+        permissions: (payload.permissions as string[]) || [],
+      },
+      session: isSessionToken(payload),
     };
   } catch (error) {
     console.error('JWT 검증 실패:', error);
@@ -42,6 +63,7 @@ const resolved = new WeakMap<Request, { token: string; auth: AuthContext | null 
  * 토큰을 검증하고 관리자 여부를 채운다.
  *
  * 로그인 토큰에는 역할이 없으므로 관리자 여부는 D1 `admins` 표에서 읽는다.
+ * 자사 로그인이 낸 세션 토큰에만 적용한다.
  * 조회가 실패하면 관리자가 아닌 것으로 둔다(권한을 넓히는 쪽으로 실패하지 않는다).
  */
 async function resolveAuth(c: Context<AppType>, token: string): Promise<AuthContext | null> {
@@ -50,9 +72,11 @@ async function resolveAuth(c: Context<AppType>, token: string): Promise<AuthCont
     return cached.auth;
   }
 
-  const auth = await verifyToken(token, c.env.JWT_SECRET);
+  const verified = await verifyToken(token, c.env.JWT_SECRET);
+  const auth = verified?.auth ?? null;
 
-  if (auth?.userId && !auth.isAdmin && c.env.DB) {
+  // 관리자 판정은 세션 토큰에만 한다. 외부 클라이언트용 토큰은 관리자 권한을 얻지 못한다.
+  if (auth?.userId && verified?.session && !auth.isAdmin && c.env.DB) {
     try {
       auth.isAdmin = (await lookupAdmin(c.env.DB, auth.userId)).isAdmin;
     } catch (error) {
