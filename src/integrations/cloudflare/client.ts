@@ -188,10 +188,12 @@ export const sessionsApi = {
 
 /**
  * 결제 API
+ *
+ * 서버는 토스 결제 핸들러를 /api/v1/payments 에 바로 붙인다 (/toss 접두가 없다)
  */
 export const paymentsApi = {
   confirm: async (token: string, data: { paymentKey: string; orderId: string; amount: number }) => {
-    return callWorkersApi('/api/v1/payments/toss/confirm', {
+    return callWorkersApi('/api/v1/payments/confirm', {
       method: 'POST',
       token,
       body: data,
@@ -199,7 +201,7 @@ export const paymentsApi = {
   },
 
   issueBillingKey: async (token: string, data: { authKey: string; customerKey: string }) => {
-    return callWorkersApi('/api/v1/payments/toss/billing-key', {
+    return callWorkersApi('/api/v1/payments/billing-key', {
       method: 'POST',
       token,
       body: data,
@@ -213,7 +215,7 @@ export const paymentsApi = {
     orderId: string;
     orderName: string;
   }) => {
-    return callWorkersApi('/api/v1/payments/toss/subscription', {
+    return callWorkersApi('/api/v1/payments/subscription', {
       method: 'POST',
       token,
       body: data,
@@ -221,7 +223,7 @@ export const paymentsApi = {
   },
 
   cancel: async (token: string, data: { paymentKey: string; cancelReason: string; cancelAmount?: number }) => {
-    return callWorkersApi('/api/v1/payments/toss/cancel', {
+    return callWorkersApi('/api/v1/payments/cancel', {
       method: 'POST',
       token,
       body: data,
@@ -234,12 +236,14 @@ export const paymentsApi = {
     if (params?.offset) queryParams.set('offset', String(params.offset));
     if (params?.subscriptionId) queryParams.set('subscription_id', params.subscriptionId);
     const query = queryParams.toString();
-    return callWorkersApi(`/api/v1/payments/toss/history${query ? `?${query}` : ''}`, { token });
+    return callWorkersApi(`/api/v1/payments/history${query ? `?${query}` : ''}`, { token });
   },
 };
 
 /**
  * RAG 검색 API
+ *
+ * 서버는 핸들러 전체를 /api/v1/rag/search 에 붙인다. embed, similar 도 그 아래에 있다
  */
 export const ragApi = {
   search: async (token: string | null, data: {
@@ -258,7 +262,7 @@ export const ragApi = {
   },
 
   embed: async (token: string, documentId: string) => {
-    return callWorkersApi(`/api/v1/rag/embed/${documentId}`, {
+    return callWorkersApi(`/api/v1/rag/search/embed/${documentId}`, {
       method: 'POST',
       token,
     });
@@ -266,7 +270,7 @@ export const ragApi = {
 
   similar: async (token: string | null, documentId: string, limit?: number) => {
     const query = limit ? `?limit=${limit}` : '';
-    return callWorkersApi(`/api/v1/rag/similar/${documentId}${query}`, {
+    return callWorkersApi(`/api/v1/rag/search/similar/${documentId}${query}`, {
       token: token || undefined,
     });
   },
