@@ -53,7 +53,7 @@ const Index = () => {
         <meta property="og:description" content={tx("생각과행동은 FDE Platform과 AI 운영 파트너, 두 가지에 집중합니다.")} />
         <meta property="og:type" content="website" />
         <meta property="og:url" content={`https://www.ideaonaction.ai${locale === "ko" ? "/" : `/${locale}`}`} />
-        <meta property="og:image" content="https://www.ideaonaction.ai/og-image.png" />
+        <meta property="og:image" content="https://www.ideaonaction.ai/og-image.png?v=2" />
         <meta property="og:image:width" content="1200" />
         <meta property="og:image:height" content="630" />
 
@@ -61,7 +61,7 @@ const Index = () => {
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content={tx("IDEA on Action - FDE Platform과 AI 운영 파트너")} />
         <meta name="twitter:description" content={tx("생각과행동은 FDE Platform과 AI 운영 파트너, 두 가지에 집중합니다.")} />
-        <meta name="twitter:image" content="https://www.ideaonaction.ai/og-image.png" />
+        <meta name="twitter:image" content="https://www.ideaonaction.ai/og-image.png?v=2" />
 
         {/* JSON-LD Structured Data - Organization */}
         <script type="application/ld+json">

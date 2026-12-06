@@ -18,9 +18,9 @@ export default defineConfig(({ mode }) => ({
       registerType: "autoUpdate",
       includeAssets: ["favicon.ico", "robots.txt", "logo-full.png", "logo-symbol.png", "pwa-192x192.png", "pwa-512x512.png"],
       manifest: {
-        name: "IDEA on Action - 아이디어 실험실 & 프로덕트 스튜디오",
+        name: "IDEA on Action - FDE Platform과 AI 운영 파트너",
         short_name: "IDEA on Action",
-        description: "생각을 멈추지 않고, 행동으로 옮기는 회사. AI 기반 워킹 솔루션으로 비즈니스 혁신을 실현하세요.",
+        description: "생각과행동은 FDE Platform과 AI 운영 파트너, 두 가지에 집중합니다.",
         theme_color: "#3b82f6",
         background_color: "#ffffff",
         display: "standalone",
