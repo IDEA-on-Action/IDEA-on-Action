@@ -119,9 +119,8 @@ export default function Revenue() {
         {/* 날짜 범위 선택 */}
         <Suspense fallback={<Skeleton className="h-10 w-64" />}>
           <DateRangePicker
-            startDate={dateRange.start}
-            endDate={dateRange.end}
-            onDateChange={setDateRange}
+            value={dateRange}
+            onChange={setDateRange}
           />
         </Suspense>
       </div>
