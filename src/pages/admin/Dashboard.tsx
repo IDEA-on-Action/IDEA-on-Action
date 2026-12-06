@@ -36,14 +36,24 @@ const ChartSkeleton = () => (
   </div>
 )
 
+// 목록 API 의 응답 본문은 { data: [...], meta } 이다. 배열로 온 경우도 받는다
+function toRows<T>(body: unknown): T[] {
+  if (Array.isArray(body)) return body as T[]
+  const inner = (body as { data?: unknown } | null)?.data
+  return Array.isArray(inner) ? (inner as T[]) : []
+}
+
 export default function Dashboard() {
   const { workersTokens } = useAuth()
+  const accessToken = workersTokens?.accessToken
 
   // 통계 데이터
   const { data: stats } = useQuery({
-    queryKey: ['admin-stats'],
+    // 토큰이 준비되기 전에 요청하면 주문 조회가 401 로 끝난다
+    queryKey: ['admin-stats', !!accessToken],
+    enabled: !!accessToken,
     queryFn: async () => {
-      const token = workersTokens?.accessToken || ''
+      const token = accessToken || ''
       const [servicesRes, categoriesRes, ordersRes, paymentsRes] = await Promise.all([
         servicesApi.list(),
         servicesApi.getCategories(),
@@ -51,10 +61,10 @@ export default function Dashboard() {
         paymentsApi.history(token),
       ])
 
-      const services = (servicesRes.data as Array<{ id: string; status: string }>) || []
-      const categories = (categoriesRes.data as Array<{ id: string }>) || []
-      const orders = (ordersRes.data as Array<{ id: string; status: string; total_amount: number; created_at: string }>) || []
-      const payments = (paymentsRes.data as Array<{ id: string; amount: number; provider: string; status: string }>) || []
+      const services = toRows<{ id: string; status: string }>(servicesRes.data)
+      const categories = toRows<{ id: string }>(categoriesRes.data)
+      const orders = toRows<{ id: string; status: string; total_amount: number; created_at: string }>(ordersRes.data)
+      const payments = toRows<{ id: string; amount: number; provider: string; status: string }>(paymentsRes.data)
 
       const totalServices = services.length
       const activeServices = services.filter((s) => s.status === 'active').length
@@ -130,7 +140,7 @@ export default function Dashboard() {
     queryKey: ['recent-services'],
     queryFn: async () => {
       const { data } = await servicesApi.list({ limit: 5, sort_by: 'created_at:desc' })
-      return data as Array<{ id: string; title: string; status: string; created_at: string }> | null
+      return toRows<{ id: string; title: string; status: string; created_at: string }>(data)
     },
   })
 

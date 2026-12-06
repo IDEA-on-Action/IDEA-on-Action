@@ -284,9 +284,10 @@ export function IntegrationForm({
             render={({ field }) => (
               <FormItem>
                 <FormLabel>연결할 서비스 (선택)</FormLabel>
+                {/* Radix Select 는 빈 문자열 값을 가진 항목을 허용하지 않아 "없음"에 별도 값을 쓴다 */}
                 <Select
-                  onValueChange={field.onChange}
-                  defaultValue={field.value}
+                  onValueChange={(value) => field.onChange(value === 'none' ? '' : value)}
+                  defaultValue={field.value || undefined}
                 >
                   <FormControl>
                     <SelectTrigger>
@@ -294,7 +295,7 @@ export function IntegrationForm({
                     </SelectTrigger>
                   </FormControl>
                   <SelectContent>
-                    <SelectItem value="">없음</SelectItem>
+                    <SelectItem value="none">없음</SelectItem>
                     {services?.map((service) => (
                       <SelectItem key={service.id} value={service.id}>
                         {service.title}
