@@ -20,7 +20,6 @@ export const ADMIN_PENDING_PAGES: Record<string, AdminPendingPage> = {
   '/admin/lab': { notice: LIST_ONLY },
   '/admin/team': { notice: LIST_ONLY },
   '/admin/roadmap': { notice: LIST_ONLY },
-  '/admin/blog/categories': { notice: LIST_ONLY },
   '/admin/tags': { notice: LIST_ONLY },
   '/admin/analytics': { notice: STATS_ONLY },
   '/admin/revenue': { notice: STATS_ONLY },
