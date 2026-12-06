@@ -33,19 +33,6 @@ vi.mock('react-i18next', () => ({
   }),
 }));
 
-// Mock cart hook
-vi.mock('@/hooks/payments/useCart', () => ({
-  useCart: () => ({
-    items: [],
-    itemCount: 0,
-    totalPrice: 0,
-    addItem: vi.fn(),
-    removeItem: vi.fn(),
-    updateQuantity: vi.fn(),
-    clearCart: vi.fn(),
-  }),
-}));
-
 // Custom render with Router and QueryClient wrapper
 const render = (ui: React.ReactElement, options = {}) => {
   const queryClient = new QueryClient({

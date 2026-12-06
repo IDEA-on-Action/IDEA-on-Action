@@ -5,14 +5,6 @@ import { axe, toHaveNoViolations } from 'jest-axe';
 import Footer from '@/components/Footer';
 import { vi } from 'vitest';
 
-// Mock useNewsletter hook
-vi.mock('@/hooks/newsletter/useNewsletter', () => ({
-  useSubscribeNewsletter: () => ({
-    mutate: vi.fn(),
-    isPending: false,
-  }),
-}));
-
 // Extend Jest matchers
 expect.extend(toHaveNoViolations);
 
