@@ -1,0 +1,21 @@
+{
+  "issue": 70,
+  "files": {
+    "src/handlers/api/blog.ts": 1,
+    "src/handlers/api/cart.ts": 6,
+    "src/handlers/api/notices.ts": 1,
+    "src/handlers/api/permissions.ts": 1,
+    "src/handlers/api/services.ts": 1,
+    "src/handlers/api/teams.ts": 14,
+    "src/handlers/api/users.ts": 1,
+    "src/handlers/cron/subscription-processor.ts": 16,
+    "src/handlers/mcp/router.ts": 2,
+    "src/handlers/mcp/sync.ts": 1,
+    "src/handlers/minu/webhook.ts": 2,
+    "src/handlers/oauth/authorize.ts": 2,
+    "src/handlers/oauth/revoke.ts": 4,
+    "src/handlers/oauth/token.ts": 6,
+    "src/handlers/payments/subscription.ts": 13,
+    "src/handlers/payments/toss.ts": 5
+  }
+}
