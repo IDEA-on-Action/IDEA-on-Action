@@ -72,6 +72,7 @@
 import { useEffect, useState, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { setUser as setSentryUser, clearUser as clearSentryUser } from '@/lib/sentry'
+import { repairMisdecodedUtf8 } from '@/lib/jwt-payload'
 import { devError, devLog } from '@/lib/errors'
 import { authApi } from '@/integrations/cloudflare/client'
 
@@ -162,7 +163,12 @@ function loadWorkersTokens(): WorkersTokens | null {
   try {
     const stored = localStorage.getItem(WORKERS_TOKEN_KEY)
     if (!stored) return null
-    return JSON.parse(stored) as WorkersTokens
+    const tokens = JSON.parse(stored) as WorkersTokens
+    // 예전 로그인 콜백이 한글 이름을 깨뜨려 저장한 경우를 되살린다
+    if (tokens?.user?.name) {
+      tokens.user = { ...tokens.user, name: repairMisdecodedUtf8(tokens.user.name) }
+    }
+    return tokens
   } catch (e) {
     devError(e, { service: 'Auth', operation: 'Workers 토큰 로드' })
     return null
