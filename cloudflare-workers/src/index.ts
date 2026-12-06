@@ -31,6 +31,7 @@ import notices from './handlers/api/notices';
 import portfolio from './handlers/api/portfolio';
 import roadmap from './handlers/api/roadmap';
 import admin from './handlers/api/admin';
+import admins from './handlers/api/admins';
 import productInquiries from './handlers/api/product-inquiries';
 
 // OAuth Handlers (Wave 3)
@@ -147,6 +148,8 @@ app.route('/api/v1/product-inquiries', productInquiries);
 
 // Admin API (Service Key 인증)
 app.route('/api/v1/admin', admin);
+// 홈페이지 관리자 화면의 접근 판정 (로그인 토큰 인증)
+app.route('/api/v1/admins', admins);
 
 // OAuth 2.0 (Wave 3)
 app.route('/oauth/authorize', authorize);
