@@ -16,7 +16,7 @@ export type ApiState<T> =
   | { kind: "auth"; status: number; code: string } // 403·503
   | { kind: "error"; message: string };
 
-async function call<T>(path: string, init?: RequestInit): Promise<ApiState<T>> {
+export async function call<T>(path: string, init?: RequestInit): Promise<ApiState<T>> {
   let res: Response;
   try {
     res = await fetch(path, { credentials: "same-origin", cache: "no-store", ...init });

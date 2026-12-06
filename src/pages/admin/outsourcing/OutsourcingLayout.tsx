@@ -19,6 +19,7 @@ const TABS = [
   { to: OUTSOURCING_BASE, label: '조치 필요', end: true },
   { to: `${OUTSOURCING_BASE}/board`, label: '단계 보드', end: false },
   { to: `${OUTSOURCING_BASE}/results`, label: '결과와 건수', end: false },
+  { to: `${OUTSOURCING_BASE}/engagements`, label: '수주 건 대장', end: false },
 ];
 
 const NO_CAPS: Caps = { unavailable: true, methods: new Set() };
@@ -51,7 +52,7 @@ export default function OutsourcingLayout() {
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <h1 className="text-3xl font-bold">외주 지원</h1>
-            <p className="text-muted-foreground">위시켓과 크몽 지원 건의 진행 상태를 확인하고 초안 수정, 승인, 확정, 결과 기록을 합니다.</p>
+            <p className="text-muted-foreground">위시켓과 크몽 지원 건의 진행 상태를 확인하고 초안 수정, 승인, 확정, 결과 기록, 수주 건 관리를 합니다.</p>
           </div>
           <Button variant="outline" onClick={() => setReloadKey((k) => k + 1)}>
             <RefreshCw className="mr-2 h-4 w-4" aria-hidden="true" />

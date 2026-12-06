@@ -136,6 +136,7 @@ const OutsourcingActionLane = lazy(() => import("./pages/admin/outsourcing/Actio
 const OutsourcingBoard = lazy(() => import("./pages/admin/outsourcing/Board"));
 const OutsourcingItemDetail = lazy(() => import("./pages/admin/outsourcing/ItemDetail"));
 const OutsourcingResults = lazy(() => import("./pages/admin/outsourcing/Results"));
+const OutsourcingEngagements = lazy(() => import("./pages/admin/outsourcing/Engagements"));
 
 // Sentry 초기화 - Phase 3: 프로덕션 환경에서만 동적 로딩
 if (import.meta.env.PROD) {
@@ -299,6 +300,7 @@ const App = () => (
                     <Route path="board" element={<OutsourcingBoard />} />
                     <Route path="items/:gid" element={<OutsourcingItemDetail />} />
                     <Route path="results" element={<OutsourcingResults />} />
+                    <Route path="engagements" element={<OutsourcingEngagements />} />
                   </Route>
                 </Route>
 
