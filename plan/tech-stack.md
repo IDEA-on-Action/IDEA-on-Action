@@ -24,7 +24,7 @@ Backend (Supabase)
 └── Supabase Edge Functions (서버리스)
 
 Deployment & Hosting
-├── Vercel (호스팅 & CD)
+├── Cloudflare Pages (호스팅)
 ├── GitHub Actions (CI)
 └── Sentry (에러 추적)
 
@@ -261,24 +261,7 @@ External Services
 
 ---
 
-### Vercel Analytics
-**선택 이유**:
-- **Core Web Vitals**: FCP, TTI, CLS 자동 측정
-- **Real User Monitoring (RUM)**: 실제 사용자 데이터
-- **무료**: Vercel 호스팅 시 기본 제공
-
----
-
 ## 🚀 Deployment & CI/CD
-
-### Vercel
-**선택 이유**:
-- **Zero-Config**: Vite 자동 감지, 빌드 설정 불필요
-- **Edge Network**: 전 세계 CDN, 빠른 로딩
-- **Preview Deployment**: PR마다 자동 배포 URL
-- **환경 변수**: Secrets 관리, 브랜치별 설정
-
----
 
 ### GitHub Actions
 **선택 이유**:

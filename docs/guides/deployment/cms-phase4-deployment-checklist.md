@@ -250,7 +250,7 @@ Supabase Dashboard → Database → Policies → service_categories
 
 ---
 
-### Phase 4: Vercel 배포
+### Phase 4: 프론트엔드 배포
 
 #### 4.1 자동 배포 확인
 
@@ -259,9 +259,6 @@ Supabase Dashboard → Database → Policies → service_categories
 git push origin main
 ```
 
-Vercel Dashboard → Deployments → 최신 배포 확인
-- URL: https://vercel.com/idea-on-action/idea-on-action
-
 **체크리스트**:
 - [ ] 배포 상태: Success (✓)
 - [ ] 빌드 로그: 0 errors
@@ -269,8 +266,6 @@ Vercel Dashboard → Deployments → 최신 배포 확인
 - [ ] 배포 URL 접속 확인
 
 #### 4.2 환경 변수 확인
-
-Vercel Dashboard → Settings → Environment Variables
 
 **필수 변수**:
 - [ ] `VITE_SUPABASE_URL` = `https://zykjdneewbzyazfukzyg.supabase.co`
@@ -497,25 +492,6 @@ node scripts/check-production-services.cjs
 - [ ] RLS 정책 복원
 - [ ] /services 페이지 정상 동작
 
-#### Vercel 배포 롤백
-
-**증상**:
-- 프론트엔드 빌드 에러
-- JavaScript 런타임 에러
-
-**롤백 방법**:
-
-1. Vercel Dashboard → Deployments
-2. 이전 성공 배포 선택 (예: 2025-11-15 배포)
-3. "Promote to Production" 클릭
-4. 1-2분 대기
-5. https://www.ideaonaction.ai 접속 확인
-
-**확인**:
-- [ ] 배포 상태: Success
-- [ ] 프론트엔드 정상 동작
-- [ ] JavaScript 에러 없음
-
 ---
 
 ## 📊 배포 후 모니터링 (24시간)
@@ -539,7 +515,7 @@ node scripts/check-production-services.cjs
   - LCP: < 2.5s
   - FID/INP: < 200ms
   - CLS: < 0.1
-- [ ] **서버 응답 시간 확인** (Vercel Analytics)
+- [ ] **서버 응답 시간 확인**
   - p50: < 100ms
   - p95: < 500ms
   - p99: < 1s
@@ -614,7 +590,6 @@ Lighthouse: P ___, A ___, BP ___, SEO ___
 
 ### 외부 문서
 - **Supabase RLS**: https://supabase.com/docs/guides/auth/row-level-security
-- **Vercel Deployment**: https://vercel.com/docs/deployments/overview
 - **Vite Build**: https://vitejs.dev/guide/build.html
 
 ---
@@ -629,10 +604,6 @@ Lighthouse: P ___, A ___, BP ___, SEO ___
 **Supabase Support**:
 - Dashboard: https://supabase.com/dashboard/support
 - Discord: https://discord.supabase.com/
-
-**Vercel Support**:
-- Support: https://vercel.com/help
-- Status: https://www.vercel-status.com/
 
 ---
 

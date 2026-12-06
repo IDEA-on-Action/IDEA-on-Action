@@ -1,6 +1,5 @@
 # Cloudflare Pages 설정
-# IDEA on Action - Supabase + Vercel → Cloudflare 마이그레이션
-# Phase 1: 호스팅 마이그레이션
+# IDEA on Action
 
 name = "idea-on-action"
 compatibility_date = "2024-12-01"

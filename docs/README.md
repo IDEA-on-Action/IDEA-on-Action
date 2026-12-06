@@ -124,7 +124,7 @@ docs/
 
 ### 운영 관련
 - **[DOCUMENT_MANAGEMENT.md](DOCUMENT_MANAGEMENT.md)** - 문서 및 SQL 관리 규칙 ⭐
-- **[guides/deployment/](guides/deployment/)** - Vercel 배포 (DevOps 통합)
+- **[guides/deployment/](guides/deployment/)** - 배포 (DevOps 통합)
 - **[guides/cms/](guides/cms/)** - CMS 관리자 가이드
 - **[guides/services-platform/](guides/services-platform/)** - 서비스 플랫폼 (토스 페이먼츠) ⭐ 신규
 - **[reports/](reports/)** - 성능/리팩토링 보고서
@@ -144,7 +144,7 @@ docs/
 - **cms/** - CMS 관리자 모드 사용법
 - **components/** - Header, Footer, Hero 등 컴포넌트
 - **database/** - Supabase 스키마 및 마이그레이션
-- **deployment/** - Vercel 배포 및 CI/CD (DevOps 통합)
+- **deployment/** - 배포 및 CI/CD (DevOps 통합)
 - **design-system/** - 디자인 시스템 가이드
 - **external-services/** - 결제, 이메일, 스토리지 연동
 - **services-platform/** - 서비스 플랫폼 (토스 페이먼츠) ⭐ 신규

@@ -163,7 +163,7 @@ Day 7: SEO 최적화 & 최종 배포
 ├── sitemap.xml 동적 생성
 ├── robots.txt 업데이트
 ├── 구조화 데이터 (JSON-LD)
-├── 최종 배포 (Vercel)
+├── 최종 배포
 └── 검증: Lighthouse 90+, 프로덕션 정상 동작
 ```
 
@@ -478,18 +478,17 @@ feature/new-feature → develop → staging → main
 - [ ] 단위 테스트 통과 (80% 커버리지)
 - [ ] E2E 테스트 통과 (20개)
 - [ ] Lighthouse CI 통과 (Performance 90+)
-- [ ] 환경 변수 설정 (Vercel Secrets)
+- [ ] 환경 변수 설정
 - [ ] RLS 정책 적용 확인
 - [ ] 수동 테스트 (주요 여정 3개)
 ```
 
 ### 3. 롤백 계획
 ```
-1. Vercel 대시보드에서 이전 배포로 롤백 (즉시)
-2. GitHub Revert Commit (코드 복원)
-3. Supabase Migration Revert (데이터베이스 복원)
-4. Slack 알림 (팀 공유)
-5. Incident Report 작성 (원인 분석, 재발 방지)
+1. GitHub Revert Commit (코드 복원)
+2. Supabase Migration Revert (데이터베이스 복원)
+3. Slack 알림 (팀 공유)
+4. Incident Report 작성 (원인 분석, 재발 방지)
 ```
 
 ---
@@ -529,7 +528,7 @@ feature/new-feature → develop → staging → main
 ### 2. 지속적 개선
 ```
 - 매 Sprint 회고 (Keep, Problem, Try)
-- 성능 모니터링 (Lighthouse, Vercel Analytics)
+- 성능 모니터링 (Lighthouse)
 - 에러 추적 (Sentry)
 - 사용자 피드백 (Giscus, Newsletter)
 ```

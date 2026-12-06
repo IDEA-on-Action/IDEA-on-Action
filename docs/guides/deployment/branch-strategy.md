@@ -47,12 +47,12 @@ hotfix/* (긴급 수정)
 **특징**:
 - 항상 안정적인 상태 유지
 - 직접 커밋 금지 (PR만 허용)
-- Vercel Production 자동 배포
+- Cloudflare Pages 자동 배포
 - 브랜치 보호 규칙 적용
 
 **배포**:
 - **도메인**: https://www.ideaonaction.ai/
-- **자동 배포**: Vercel Production
+- **자동 배포**: GitHub Actions → Cloudflare Pages
 - **환경 변수**: Production 키 사용
 
 **보호 규칙**:
@@ -78,12 +78,9 @@ hotfix/* (긴급 수정)
 **특징**:
 - 프로덕션 배포 전 최종 검증
 - develop 브랜치의 변경사항 통합
-- Vercel Preview 배포 (Custom)
 - PR 리뷰 권장
 
 **배포**:
-- **도메인**: https://staging-ideaonaction.vercel.app
-- **자동 배포**: Vercel Preview (Staging)
 - **환경 변수**: Staging 키 사용
 
 **보호 규칙**:
@@ -108,12 +105,9 @@ hotfix/* (긴급 수정)
 **특징**:
 - 기본 개발 브랜치
 - Feature 브랜치들이 여기로 Merge
-- Vercel Preview 배포 (Custom)
 - 불안정할 수 있음
 
 **배포**:
-- **도메인**: https://dev-ideaonaction.vercel.app
-- **자동 배포**: Vercel Preview (Development)
 - **환경 변수**: Development 키 사용
 
 **보호 규칙**:
@@ -149,17 +143,11 @@ git pull origin develop
 git checkout -b feature/new-feature
 ```
 
-**배포**:
-- **도메인**: Vercel 자동 생성 (feature-*-*.vercel.app)
-- **자동 배포**: Vercel Preview (Auto)
-- **PR 생성 시 자동 생성**
-
 **워크플로우**:
 1. develop에서 feature 브랜치 생성
 2. 기능 개발 및 커밋
-3. Vercel Preview URL에서 확인
-4. develop으로 PR 생성
-5. 코드 리뷰 후 Merge
+3. develop으로 PR 생성
+4. 코드 리뷰 후 Merge
 
 **Merge 조건**:
 - CI 통과 (Lint, Type Check, Build)
@@ -213,28 +201,24 @@ git checkout -b hotfix/fix-critical-bug
    git commit -m "feat: add new feature"
    git push origin feature/new-feature
 
-3️⃣ Vercel Preview 자동 생성
-   - PR 생성 시 자동으로 Preview URL 생성
-   - 팀원들이 Preview URL에서 확인
-
-4️⃣ PR to develop
+3️⃣ PR to develop
    - GitHub에서 PR 생성
    - CI 자동 실행 (Lint, Type Check, Build)
    - 코드 리뷰 (선택)
    - develop에 Merge
 
-5️⃣ develop → staging PR
+4️⃣ develop → staging PR
    - 정기적으로 develop을 staging에 Merge
    - Staging 환경 자동 배포
    - QA 테스트 시작
 
-6️⃣ staging → main PR
+5️⃣ staging → main PR
    - QA 완료 후 main으로 PR
    - 최종 승인 (1명 이상)
    - Production 배포
 
-7️⃣ 배포 완료
-   - Vercel Production 자동 배포
+6️⃣ 배포 완료
+   - Cloudflare Pages 자동 배포
    - 프로덕션 URL에서 확인
    - Smoke Test 실행
 ```
@@ -258,7 +242,7 @@ git checkout -b hotfix/fix-critical-bug
    - main에 Merge
 
 4️⃣ Production 배포
-   - Vercel 자동 배포
+   - Cloudflare Pages 자동 배포
    - 즉시 프로덕션 반영
 
 5️⃣ develop 동기화
@@ -296,12 +280,12 @@ git checkout -b hotfix/fix-critical-bug
 
 ## 📊 배포 환경별 설정
 
-| 환경 | 브랜치 | Vercel | 도메인 | 환경 변수 | 용도 |
-|------|--------|--------|--------|-----------|------|
-| **Production** | main | Production | ideaonaction.ai | `VITE_ENV=production` | 실제 서비스 |
-| **Staging** | staging | Preview | staging-*.vercel.app | `VITE_ENV=staging` | QA 테스트 |
-| **Development** | develop | Preview | dev-*.vercel.app | `VITE_ENV=development` | 개발 통합 |
-| **Feature** | feature/* | Preview | feature-*-*.vercel.app | `VITE_ENV=development` | 기능 개발 |
+| 환경 | 브랜치 | 도메인 | 환경 변수 | 용도 |
+|------|--------|--------|-----------|------|
+| **Production** | main | ideaonaction.ai | `VITE_ENV=production` | 실제 서비스 |
+| **Staging** | staging | - | `VITE_ENV=staging` | QA 테스트 |
+| **Development** | develop | - | `VITE_ENV=development` | 개발 통합 |
+| **Feature** | feature/* | - | `VITE_ENV=development` | 기능 개발 |
 
 ---
 
@@ -429,11 +413,10 @@ git commit -m "merge: resolve conflicts with develop"
 git push origin feature/my-feature
 ```
 
-### 문제: Vercel 배포 실패
+### 문제: 배포 실패
 1. GitHub Actions CI 로그 확인
-2. Vercel Dashboard 로그 확인
-3. 로컬에서 빌드 테스트: `npm run build`
-4. 환경 변수 확인
+2. 로컬에서 빌드 테스트: `npm run build`
+3. 환경 변수 확인
 
 ### 문제: PR이 Merge되지 않음
 1. CI 통과 확인

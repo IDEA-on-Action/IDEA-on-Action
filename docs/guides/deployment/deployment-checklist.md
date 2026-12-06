@@ -69,7 +69,6 @@
 - [ ] API 키 유효성 확인
 - [ ] 외부 서비스 연동 확인
   - [ ] Supabase
-  - [ ] Vercel
   - [ ] OAuth Providers (Google, GitHub, Kakao)
 
 #### 7. 보안
@@ -101,15 +100,15 @@
 - [ ] 코드 리뷰 완료 (최소 1명)
 - [ ] PR Merge
 
-#### 2. Vercel
-- [ ] Vercel 빌드 시작 확인
+#### 2. 빌드
+- [ ] 빌드 시작 확인
 - [ ] 빌드 로그 모니터링
 - [ ] 빌드 성공 확인
 - [ ] Deployment URL 확인
 
 #### 3. 배포 시간
 - [ ] 예상 시간: 5-10분
-- [ ] 다운타임: 없음 (Vercel zero-downtime)
+- [ ] 다운타임: 없음
 
 ---
 
@@ -151,15 +150,9 @@
   - [ ] 주문 내역 조회
 
 #### 4. 성능 모니터링
-- [ ] Vercel Analytics 확인
-  - [ ] Page Views
-  - [ ] Response Time
-  - [ ] Error Rate
-- [ ] Vercel Functions 로그 확인 (있는 경우)
 - [ ] Supabase 로그 확인
 
 #### 5. 에러 모니터링
-- [ ] Vercel Dashboard 에러 로그 확인
 - [ ] Supabase Dashboard 에러 로그 확인
 - [ ] 브라우저 콘솔 에러 확인
 
@@ -172,7 +165,6 @@
 - [ ] sitemap.xml 확인 (있는 경우)
 
 #### 7. 모니터링 설정
-- [ ] Vercel Analytics 활성화
 - [ ] 알림 설정 (에러 발생 시)
 - [ ] 성능 임계값 설정
 
@@ -186,16 +178,10 @@
 - [ ] 성능 심각한 저하
 - [ ] 보안 취약점 발견
 
-#### 롤백 방법 1: Vercel Dashboard (빠름)
-1. [ ] Vercel Dashboard → Deployments
-2. [ ] 이전 배포 선택 (Ready 상태)
-3. [ ] "..." → "Promote to Production"
-4. [ ] 확인
-
-#### 롤백 방법 2: Git Revert (권장)
+#### 롤백 방법: Git Revert
 1. [ ] main 브랜치에서 `git revert <commit-hash>`
 2. [ ] Push to main
-3. [ ] Vercel 자동 배포
+3. [ ] Cloudflare Pages 자동 배포
 
 #### 롤백 후
 - [ ] 프로덕션 URL 확인
@@ -215,7 +201,7 @@
 ### 배포 중
 - [ ] develop → staging PR
 - [ ] Merge
-- [ ] Vercel 배포 확인
+- [ ] 배포 확인
 
 ### 배포 후
 - [ ] Staging URL 접속
@@ -265,7 +251,6 @@
 - **프론트엔드 담당**: TBD
 
 ### 외부 서비스
-- **Vercel Support**: https://vercel.com/support
 - **Supabase Support**: https://supabase.com/dashboard/support
 
 ---

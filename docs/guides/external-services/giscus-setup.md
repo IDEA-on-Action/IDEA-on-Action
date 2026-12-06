@@ -170,13 +170,6 @@ VITE_GISCUS_CATEGORY_BLOG="Blog Comments"
 VITE_GISCUS_CATEGORY_BLOG_ID="YOUR_BLOG_CATEGORY_ID"
 ```
 
-**4.2. Vercel 환경변수 추가**
-
-Vercel 대시보드:
-1. Project → **Settings** → **Environment Variables**
-2. 위 환경변수들을 모두 추가
-3. **Production**, **Preview**, **Development** 모두 체크
-
 ---
 
 ### Step 5: React 컴포넌트 생성
@@ -379,7 +372,6 @@ Sprint 2 구현 전에 다음 항목을 **모두** 완료해야 합니다:
 
 ### 환경변수
 - [ ] `.env.local`에 Giscus 환경변수 추가
-- [ ] Vercel 환경변수에 Giscus 설정 추가
 
 ### 코드 준비
 - [ ] `@giscus/react` 패키지 설치

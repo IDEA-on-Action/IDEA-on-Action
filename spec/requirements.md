@@ -487,7 +487,7 @@ interface Post {
 ### 기술 제약사항
 - **프레임워크**: Vite + React 18 (변경 불가)
 - **백엔드**: Supabase (변경 불가)
-- **배포**: Vercel (변경 불가)
+- **배포**: Cloudflare Pages
 - **브라우저**: Chrome 100+, Firefox 100+, Safari 15+ 지원
 
 ### 일정

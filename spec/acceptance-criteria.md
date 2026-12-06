@@ -367,7 +367,7 @@
 
 ### 배포 전 체크리스트
 
-- [ ] 환경 변수 설정 (Vercel Secrets)
+- [ ] 환경 변수 설정
 - [ ] GitHub Actions 워크플로우 통과
 - [ ] Lighthouse CI 통과 (Performance 90+)
 - [ ] E2E 테스트 통과
