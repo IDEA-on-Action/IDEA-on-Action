@@ -10,7 +10,7 @@
  */
 
 import { useState, useEffect } from 'react';
-import { Outlet, useNavigate } from 'react-router-dom';
+import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/hooks/auth/useAuth';
 import { useIsAdmin } from '@/hooks/auth/useIsAdmin';
 import { useSidebarStore } from '@/stores/sidebarStore';
@@ -18,6 +18,7 @@ import { AdminSidebar } from './AdminSidebar';
 import { AdminHeader } from './AdminHeader';
 import { AdminBreadcrumb } from './AdminBreadcrumb';
 import { cn } from '@/lib/utils';
+import { getAdminPendingPage } from '@/config/admin-pending-pages';
 
 // Loading Spinner
 function AdminLoadingFallback() {
@@ -36,6 +37,8 @@ export default function AdminLayout() {
   const { user, loading: authLoading } = useAuth();
   const { data: isAdmin, isLoading: isAdminLoading } = useIsAdmin();
   const { isOpen } = useSidebarStore();
+  const location = useLocation();
+  const pendingPage = getAdminPendingPage(location.pathname);
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
 
   // Auth & Admin Check
@@ -97,6 +100,14 @@ export default function AdminLayout() {
             className="flex-1 overflow-auto p-6"
             aria-label="관리자 콘텐츠"
           >
+            {pendingPage && (
+              <p
+                role="status"
+                className="mb-4 rounded-md border bg-muted px-4 py-3 text-sm text-muted-foreground"
+              >
+                이 화면은 준비 중이에요. {pendingPage.notice}
+              </p>
+            )}
             <Outlet />
           </main>
         </div>
