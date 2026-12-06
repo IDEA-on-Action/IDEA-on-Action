@@ -21,6 +21,8 @@ describe('관리자 판정은 admins 표에서 읽는다', () => {
     { user_id: 'u-admin', role: 'admin', is_super_admin: 0 },
     { user_id: 'u-super', role: null, is_super_admin: 1 },
     { user_id: 'u-editor', role: 'editor', is_super_admin: 0 },
+    { user_id: 'u-off', role: 'admin', is_super_admin: 1, is_active: 0 },
+    { user_id: 'u-null', role: 'admin', is_super_admin: 0, is_active: null },
   ];
 
   it('역할이 없는 로그인 토큰이어도 admins 표에 행이 있으면 관리자 경로를 통과한다', async () => {
@@ -36,6 +38,11 @@ describe('관리자 판정은 admins 표에서 읽는다', () => {
   it('admins 표에 행이 없는 사용자는 403 이다', async () => {
     const res = await call('/admin-only', createState({ admins }), await bearer('u-none'));
     expect(res.status).toBe(403);
+  });
+
+  it('비활성으로 바꾼 관리자는 403 이다', async () => {
+    expect((await call('/admin-only', createState({ admins }), await bearer('u-off'))).status).toBe(403);
+    expect((await call('/admin-only', createState({ admins }), await bearer('u-null'))).status).toBe(403);
   });
 
   it('admin 이 아닌 역할은 403 이다', async () => {
