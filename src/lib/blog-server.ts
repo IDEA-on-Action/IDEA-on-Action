@@ -36,19 +36,49 @@ export function safeUrl(value: string): string | null {
   return null
 }
 
-/** 한 줄 안의 강조, 코드, 링크, 이미지를 바꾼다. 입력은 이미 escapeHtml 을 거친 문자열 */
-function inlineMarkdown(escaped: string): string {
-  return escaped
-    .replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, (_m, alt: string, href: string) => {
-      const url = safeUrl(href.replace(/&amp;/g, '&'))
-      return url ? `<img src="${escapeHtml(url)}" alt="${alt}" loading="lazy" />` : alt
-    })
-    .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_m, label: string, href: string) => {
-      const url = safeUrl(href.replace(/&amp;/g, '&'))
-      return url ? `<a href="${escapeHtml(url)}">${label}</a>` : label
-    })
-    .replace(/`([^`]+)`/g, '<code>$1</code>')
-    .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+/**
+ * 한 줄 안의 링크 이미지, 이미지, 링크, 코드, 강조를 찾는다.
+ * 같은 위치에서는 앞의 것이 먼저 맞는다(링크 이미지가 링크보다, 이미지가 링크보다 먼저).
+ */
+const INLINE_TOKEN =
+  /\[!\[([^\]]*)\]\(([^)\s]+)\)\]\(([^)\s]+)\)|!\[([^\]]*)\]\(([^)\s]+)\)|\[([^\]]+)\]\(([^)\s]+)\)|`([^`]+)`|\*\*([^*]+)\*\*/g
+
+function renderImage(alt: string, href: string): string {
+  const url = safeUrl(href)
+  return url ? `<img src="${escapeHtml(url)}" alt="${escapeHtml(alt)}" loading="lazy" />` : escapeHtml(alt)
+}
+
+/**
+ * 한 줄 안의 강조, 코드, 링크, 이미지를 바꾼다. 입력은 이스케이프하지 않은 원문이다.
+ *
+ * 원문을 왼쪽부터 한 번만 읽는다. 문법이 아닌 글자는 그 자리에서 escapeHtml 을 거치고,
+ * 링크 글자와 강조 안쪽만 이 함수로 다시 처리한다. 만든 HTML 을 다시 정규식으로 훑지 않으므로,
+ * 속성 값 안에 태그나 따옴표가 끼어들어 새 속성(onerror 등)이 생기는 일이 없다.
+ * 코드(`...`) 안은 글자 그대로 둔다.
+ */
+function inlineMarkdown(raw: string): string {
+  let out = ''
+  let last = 0
+  for (const m of raw.matchAll(INLINE_TOKEN)) {
+    out += escapeHtml(raw.slice(last, m.index))
+    last = m.index + m[0].length
+    if (m[3] !== undefined) {
+      const url = safeUrl(m[3])
+      const image = renderImage(m[1], m[2])
+      out += url ? `<a href="${escapeHtml(url)}">${image}</a>` : image
+    } else if (m[5] !== undefined) {
+      out += renderImage(m[4], m[5])
+    } else if (m[7] !== undefined) {
+      const url = safeUrl(m[7])
+      const label = inlineMarkdown(m[6])
+      out += url ? `<a href="${escapeHtml(url)}">${label}</a>` : label
+    } else if (m[8] !== undefined) {
+      out += `<code>${escapeHtml(m[8])}</code>`
+    } else {
+      out += `<strong>${inlineMarkdown(m[9])}</strong>`
+    }
+  }
+  return out + escapeHtml(raw.slice(last))
 }
 
 /**
@@ -65,7 +95,7 @@ export function markdownToHtml(markdown: string): string {
   let code: string[] | null = null
 
   const flushParagraph = () => {
-    if (paragraph.length) out.push(`<p>${inlineMarkdown(escapeHtml(paragraph.join(' ')))}</p>`)
+    if (paragraph.length) out.push(`<p>${inlineMarkdown(paragraph.join(' '))}</p>`)
     paragraph = []
   }
   const flushList = () => {
@@ -101,7 +131,7 @@ export function markdownToHtml(markdown: string): string {
       flushList()
       // 글 제목이 h1 이므로 본문 제목은 h2 부터 쓴다
       const level = Math.min(6, heading[1].length + 1)
-      out.push(`<h${level}>${inlineMarkdown(escapeHtml(heading[2]))}</h${level}>`)
+      out.push(`<h${level}>${inlineMarkdown(heading[2])}</h${level}>`)
       continue
     }
     const bullet = /^[-*+]\s+(.*)$/.exec(trimmed)
@@ -111,13 +141,13 @@ export function markdownToHtml(markdown: string): string {
       const tag = bullet ? 'ul' : 'ol'
       if (list && list.tag !== tag) flushList()
       if (!list) list = { tag, items: [] }
-      list.items.push(inlineMarkdown(escapeHtml((bullet ?? numbered)![1])))
+      list.items.push(inlineMarkdown((bullet ?? numbered)![1]))
       continue
     }
     flushList()
     if (trimmed.startsWith('>')) {
       flushParagraph()
-      out.push(`<blockquote>${inlineMarkdown(escapeHtml(trimmed.replace(/^>\s?/, '')))}</blockquote>`)
+      out.push(`<blockquote>${inlineMarkdown(trimmed.replace(/^>\s?/, ''))}</blockquote>`)
       continue
     }
     paragraph.push(trimmed)

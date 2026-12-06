@@ -45,6 +45,56 @@ describe('markdownToHtml', () => {
     expect(safeUrl('/blog')).toBe('/blog')
   })
 
+  // 만든 HTML 을 브라우저처럼 읽어, 허용한 태그와 속성만 남았는지 본다
+  const ALLOWED: Record<string, string[]> = {
+    p: [], h2: [], h3: [], h4: [], h5: [], h6: [], ul: [], ol: [], li: [], blockquote: [],
+    pre: [], code: [], strong: [], a: ['href'], img: ['src', 'alt', 'loading'],
+  }
+  const unexpected = (html: string): string[] => {
+    const root = document.createElement('div')
+    root.innerHTML = html
+    const found: string[] = []
+    root.querySelectorAll('*').forEach((el) => {
+      const tag = el.tagName.toLowerCase()
+      const attrs = ALLOWED[tag]
+      if (!attrs) found.push(`<${tag}>`)
+      for (const a of Array.from(el.attributes)) {
+        if (!attrs?.includes(a.name)) found.push(`${tag}[${a.name}]`)
+      }
+      for (const name of ['href', 'src']) {
+        const v = el.getAttribute(name)
+        if (v !== null && safeUrl(v) !== v) found.push(`${tag}[${name}=${v}]`)
+      }
+    })
+    return found
+  }
+
+  it('링크·이미지·코드·강조 문법을 겹쳐 써도 태그나 속성이 새로 생기지 않는다', () => {
+    const inputs = [
+      // 이미지 주소의 [ 와 뒤쪽 ](...) 이 링크로 묶여 <img> 에 onerror 가 생기던 경우
+      '![a](https://x/[) b](https://y/onerror=alert//)',
+      '[a](https://x/[) b](https://y/onclick=alert//)',
+      '![a](https://x/`) b `c`',
+      '[a](https://x/**) **b**',
+      '![a**](https://x/) **b](https://y/onerror=alert//)',
+      '`[a](https://x/`) b](https://y/onerror=alert//)',
+      '**[a](https://x/**) b](https://y/onerror=alert//)',
+    ]
+    for (const md of inputs) {
+      expect(unexpected(markdownToHtml(md)), md).toEqual([])
+    }
+  })
+
+  it('이미지·링크 문법은 그대로 바꾼다', () => {
+    expect(markdownToHtml('![설명](https://x/a.png)')).toBe('<p><img src="https://x/a.png" alt="설명" loading="lazy" /></p>')
+    expect(markdownToHtml('[![설명](https://x/a.png)](https://y)')).toBe(
+      '<p><a href="https://y"><img src="https://x/a.png" alt="설명" loading="lazy" /></a></p>',
+    )
+    expect(markdownToHtml('[**굵게** `코드`](/blog)')).toBe('<p><a href="/blog"><strong>굵게</strong> <code>코드</code></a></p>')
+    expect(markdownToHtml('**[링크](/a)**')).toBe('<p><strong><a href="/a">링크</a></strong></p>')
+    expect(markdownToHtml('`[글자](/a) **그대로**`')).toBe('<p><code>[글자](/a) **그대로**</code></p>')
+  })
+
   it('코드 구역 안은 바꾸지 않고 글자로만 넣는다', () => {
     const html = markdownToHtml('```\n# 제목 아님 <b>\n```')
     expect(html).toBe('<pre><code># 제목 아님 &lt;b&gt;</code></pre>')
