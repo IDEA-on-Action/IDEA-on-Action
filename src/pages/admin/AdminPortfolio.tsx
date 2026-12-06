@@ -13,22 +13,9 @@
  * CMS Phase 2 - Agent 1
  */
 
-import { useState, useMemo } from 'react';
-import {
-  Plus,
-  RefreshCw,
-  Search,
-  Filter,
-  GripVertical,
-  Star,
-} from 'lucide-react';
-import { DataTable } from '@/components/admin/ui/DataTable';
-import { useCRUD } from '@/hooks/useCRUD';
-import { useDebounce } from '@/hooks/useDebounce';
-import type { CMSPortfolioItem, PortfolioStatus } from '@/types/cms/cms.types';
-import { formatRelativeTime, truncateText } from '@/lib/cms-utils';
-import { ColumnDef } from '@tanstack/react-table';
-import { toast } from 'sonner';
+import { useState } from 'react';
+import { Helmet } from 'react-helmet-async';
+import { usePortfolioItems } from '@/hooks/cms/usePortfolioItems';
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
@@ -117,12 +104,22 @@ interface PortfolioItemWithStatus extends PortfolioItem {
   status?: string
 }
 
+// 서버에 포트폴리오 저장 경로가 생기기 전까지 쓰기 동작을 막는다
+const CAN_WRITE = false
+const WRITE_UNAVAILABLE = {
+  isPending: false,
+  mutateAsync: async (_input?: unknown): Promise<never> => {
+    throw new Error('서버에 포트폴리오 저장 기능이 아직 없습니다.')
+  },
+}
+
 export default function AdminPortfolio() {
   const { toast } = useToast()
-  const { data: portfolioItems, isLoading } = usePortfolioItems()
-  const createMutation = useCreatePortfolioItem()
-  const updateMutation = useUpdatePortfolioItem()
-  const deleteMutation = useDeletePortfolioItem()
+  const { data: portfolioItems, isLoading, isError } = usePortfolioItems()
+  // 서버에 생성·수정·삭제 경로가 없어 조회만 한다. 경로가 생기면 이 자리에 훅을 연결한다
+  const createMutation = WRITE_UNAVAILABLE
+  const updateMutation = WRITE_UNAVAILABLE
+  const deleteMutation = WRITE_UNAVAILABLE
 
   const [search, setSearch] = useState('')
   const [typeFilter, setTypeFilter] = useState<string>('all')
@@ -405,11 +402,17 @@ export default function AdminPortfolio() {
             <h1 className="text-3xl font-bold">포트폴리오 관리</h1>
             <p className="text-muted-foreground">프로젝트 포트폴리오를 관리합니다</p>
           </div>
-          <Button onClick={handleCreate}>
+          <Button onClick={handleCreate} disabled={!CAN_WRITE}>
             <Plus className="mr-2 h-4 w-4" />
             새 포트폴리오 항목
           </Button>
         </div>
+
+        {!CAN_WRITE && (
+          <p className="rounded-md border bg-muted px-4 py-3 text-sm text-muted-foreground">
+            지금은 조회만 할 수 있어요. 서버에 저장 기능이 추가되면 등록, 수정, 삭제를 쓸 수 있어요.
+          </p>
+        )}
 
         {/* Filters & Search */}
         <div className="flex gap-4">
@@ -509,12 +512,14 @@ export default function AdminPortfolio() {
                       <Switch
                         checked={item.featured || false}
                         onCheckedChange={() => handleToggleFeatured(item)}
+                        disabled={!CAN_WRITE}
                       />
                     </TableCell>
                     <TableCell>
                       <Switch
                         checked={item.published || false}
                         onCheckedChange={() => handleTogglePublished(item)}
+                        disabled={!CAN_WRITE}
                       />
                     </TableCell>
                     <TableCell className="text-right">
@@ -523,6 +528,8 @@ export default function AdminPortfolio() {
                           variant="ghost"
                           size="icon"
                           onClick={() => handleEdit(item)}
+                          disabled={!CAN_WRITE}
+                          aria-label="수정"
                         >
                           <Pencil className="h-4 w-4" />
                         </Button>
@@ -530,6 +537,8 @@ export default function AdminPortfolio() {
                           variant="ghost"
                           size="icon"
                           onClick={() => setDeleteId(item.id)}
+                          disabled={!CAN_WRITE}
+                          aria-label="삭제"
                         >
                           <Trash2 className="h-4 w-4 text-destructive" />
                         </Button>
@@ -541,8 +550,10 @@ export default function AdminPortfolio() {
             </Table>
           ) : (
             <div className="flex flex-col items-center justify-center h-64 text-center">
-              <p className="text-muted-foreground">등록된 포트폴리오가 없습니다</p>
-              <Button onClick={handleCreate} className="mt-4">
+              <p className="text-muted-foreground">
+                {isError ? '포트폴리오를 불러오지 못했습니다' : '등록된 포트폴리오가 없습니다'}
+              </p>
+              <Button onClick={handleCreate} className="mt-4" disabled={!CAN_WRITE}>
                 <Plus className="mr-2 h-4 w-4" />
                 첫 포트폴리오 항목 만들기
               </Button>
@@ -620,7 +631,7 @@ export default function AdminPortfolio() {
                   control={form.control}
                   label="상세 설명"
                   placeholder="프로젝트 상세 설명을 입력하세요..."
-                  description="WYSIWYG 또는 마크다운 모드로 작성할 수 있습니다"
+                  description="WYSIWYG 또는 마크다운 모드로 작성합니다"
                   minHeight={150}
                   maxHeight={400}
                 />
