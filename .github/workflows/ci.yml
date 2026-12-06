@@ -113,6 +113,14 @@ jobs:
       - name: Unit tests (순서 무작위)
         run: npm run test:unit -- --sequence.shuffle
 
+      # Workers(API 서버) 테스트. cloudflare-workers/ 는 의존성과 테스트 설정이 루트와 따로다.
+      # 위 단위 테스트는 홈페이지(src/)만 돌리므로 이 단계가 없으면 Workers 변경은 테스트 없이 초록이 된다.
+      - name: Workers 의존성 설치
+        run: npm ci --prefix cloudflare-workers
+
+      - name: Workers tests
+        run: npm test --prefix cloudflare-workers -- --run
+
       # CI 는 Workers(API 서버)를 배포하지 않는다. cloudflare-workers/ 변경이 있으면 수동 배포가
       # 필요하다는 경고를 남긴다(막지 않음). 2026-01-04 이후 11개월간 Workers 가 미배포였던 재발 방지.
       - name: Workers 변경 경고 (수동 배포 필요 여부)
