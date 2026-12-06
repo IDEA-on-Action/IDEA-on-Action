@@ -1,23 +1,11 @@
 /**
- * 핸들러가 쓰는 쿼리만 흉내 내는 D1 대역.
- * 모르는 쿼리는 예외를 던져서, 쿼리가 바뀌면 테스트가 바로 실패하게 한다.
+ * 관리자 조회만 흉내 내는 D1 대역. 조회 실패나 쿼리 횟수처럼 실제 DB 로 만들기 어려운 경우에 쓴다.
+ * 모르는 쿼리는 예외를 던진다. 열 이름이 맞는지는 이 대역으로 알 수 없으니 real-d1 로 확인한다.
  */
 
-export type AdminRow = { user_id: string; role: string | null; is_super_admin: number | null };
-export type NotificationRow = {
-  id: string;
-  user_id: string;
-  type: string;
-  title: string;
-  message: string | null;
-  data: string | null;
-  read_at: string | null;
-  created_at: string;
-};
-
+export type AdminRow = { user_id: string; role: string | null; is_super_admin: number | null; is_active?: number | null };
 export type FakeState = {
   admins: AdminRow[];
-  notifications: NotificationRow[];
   /** true 이면 모든 쿼리가 실패한다 */
   fail?: boolean;
   /** 실행된 쿼리 기록 */
@@ -25,7 +13,7 @@ export type FakeState = {
 };
 
 export function createState(init: Partial<FakeState> = {}): FakeState {
-  return { admins: [], notifications: [], queries: [], ...init };
+  return { admins: [], queries: [], ...init };
 }
 
 type Result = { first?: unknown; results?: unknown[]; changes?: number };
@@ -34,42 +22,11 @@ export function createFakeDb(state: FakeState) {
   const run = (sql: string, p: unknown[]): Result => {
     state.queries.push(sql);
     if (state.fail) throw new Error('D1 오류');
-    const n = state.notifications;
 
-    if (sql === 'SELECT role, is_super_admin FROM admins WHERE user_id = ?') {
-      return { first: state.admins.find((r) => r.user_id === p[0]) ?? null };
-    }
-    if (sql === 'SELECT * FROM notifications WHERE user_id = ? ORDER BY created_at DESC LIMIT ?') {
-      const rows = n
-        .filter((r) => r.user_id === p[0])
-        .sort((a, b) => b.created_at.localeCompare(a.created_at))
-        .slice(0, p[1] as number);
-      return { results: rows };
-    }
-    if (sql === "UPDATE notifications SET read_at = datetime('now') WHERE user_id = ? AND read_at IS NULL") {
-      const hit = n.filter((r) => r.user_id === p[0] && r.read_at === null);
-      hit.forEach((r) => { r.read_at = 'now'; });
-      return { changes: hit.length };
-    }
-    if (sql === "UPDATE notifications SET read_at = datetime('now') WHERE id = ? AND user_id = ?") {
-      const hit = n.filter((r) => r.id === p[0] && r.user_id === p[1]);
-      hit.forEach((r) => { r.read_at = 'now'; });
-      return { changes: hit.length };
-    }
-    if (sql === 'UPDATE notifications SET read_at = NULL WHERE id = ? AND user_id = ?') {
-      const hit = n.filter((r) => r.id === p[0] && r.user_id === p[1]);
-      hit.forEach((r) => { r.read_at = null; });
-      return { changes: hit.length };
-    }
-    if (sql === 'DELETE FROM notifications WHERE id = ? AND user_id = ?') {
-      const before = n.length;
-      state.notifications = n.filter((r) => !(r.id === p[0] && r.user_id === p[1]));
-      return { changes: before - state.notifications.length };
-    }
-    if (sql.startsWith('INSERT INTO notifications (id, user_id, type, title, message, data, created_at)')) {
-      const [id, user_id, type, title, message, data, created_at] = p as string[];
-      n.push({ id, user_id, type, title, message, data: data ?? null, read_at: null, created_at });
-      return { changes: 1 };
+    if (sql === 'SELECT role, is_super_admin, is_active FROM admins WHERE user_id = ?') {
+      const row = state.admins.find((r) => r.user_id === p[0]);
+      // is_active 를 적지 않은 행은 표의 기본값(1)으로 본다
+      return { first: row ? { is_active: 1, ...row } : null };
     }
     throw new Error(`예상하지 못한 쿼리: ${sql}`);
   };
