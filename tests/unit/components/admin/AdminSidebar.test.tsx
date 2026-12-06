@@ -27,9 +27,7 @@ vi.mock('@/hooks/auth/useAuth', () => ({
     user: {
       id: 'user-123',
       email: 'admin@example.com',
-      user_metadata: {
-        full_name: 'Admin User',
-      },
+      name: 'Admin User',
     },
     signOut: vi.fn(),
   })),
@@ -103,9 +101,7 @@ describe('AdminSidebar', () => {
       user: {
         id: 'user-123',
         email: 'admin@example.com',
-        user_metadata: {
-          full_name: 'Admin User',
-        },
+        name: 'Admin User',
       },
       signOut: vi.fn(),
     } as any);
@@ -494,7 +490,7 @@ describe('AdminSidebar', () => {
       expect(screen.getByText('A')).toBeInTheDocument(); // "Admin" 첫 글자
     });
 
-    it('full_name이 없으면 이메일의 로컬 부분을 표시해야 함', async () => {
+    it('name이 없으면 이메일의 로컬 부분을 표시해야 함', async () => {
       // Setup
       const authModule = await import('@/hooks/auth/useAuth');
 
@@ -502,7 +498,7 @@ describe('AdminSidebar', () => {
         user: {
           id: 'user-123',
           email: 'test@example.com',
-          user_metadata: {},
+          name: null,
         },
         signOut: vi.fn(),
       } as any);

@@ -339,7 +339,7 @@ export async function prefetchBlogPost(
   await queryClient.prefetchQuery({
     queryKey: ['blogPosts', 'slug', slug],
     queryFn: async () => {
-      const { data, error } = await blogApi.getBySlug(slug)
+      const { data, error } = await blogApi.getPost(slug)
       if (error) throw new Error(error)
       return data
     },
