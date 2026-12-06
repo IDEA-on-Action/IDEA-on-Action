@@ -6,6 +6,14 @@ on:
   push:
     branches: [main, staging, develop]
 
+# 같은 브랜치의 실행은 한 번에 하나씩, 시작된 순서대로 돈다.
+# 연속으로 머지하면 이전 커밋의 배포가 늦게 끝나 최신 배포를 덮어쓰던 문제를 막는다(2026-12-07 실측).
+# main, staging 은 진행 중인 실행을 끝까지 두고(배포 중단 방지), PR 은 새 커밋이 오면 이전 실행을 취소한다.
+# 대기 중인 실행은 가장 최신 것 하나만 남는다. 최신 커밋이 앞선 커밋을 포함하므로 배포 결과는 같다.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 # PR 코멘트 작성을 위한 권한 설정
 permissions:
   contents: read
