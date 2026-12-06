@@ -62,7 +62,7 @@ export default function Dashboard() {
       ])
 
       // 서비스·주문 조회가 실패했는데 0 으로 보여 주면 "데이터 없음"과 구분되지 않는다.
-      // 오류로 올려 다시 시도하게 한다 (결제 이력은 서버 경로가 없어 실패해도 넘어간다)
+      // 오류로 올려 다시 시도하게 한다 (결제 이력은 보조 정보라 실패해도 넘어간다)
       if (servicesRes.error || ordersRes.error) {
         throw new Error('대시보드 통계를 불러오지 못했습니다')
       }
@@ -70,7 +70,10 @@ export default function Dashboard() {
       const services = toRows<{ id: string; status: string }>(servicesRes.data)
       const categories = toRows<{ id: string }>(categoriesRes.data)
       const orders = toRows<{ id: string; status: string; total_amount: number; created_at: string }>(ordersRes.data)
-      const payments = toRows<{ id: string; amount: number; provider: string; status: string }>(paymentsRes.data)
+      // 결제 이력 응답은 { payments: [...], total } 이다
+      const payments = toRows<{ id: string; amount: number; provider: string; status: string }>(
+        (paymentsRes.data as { payments?: unknown } | null)?.payments ?? paymentsRes.data
+      )
 
       const totalServices = services.length
       const activeServices = services.filter((s) => s.status === 'active').length
