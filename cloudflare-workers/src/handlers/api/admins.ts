@@ -8,6 +8,7 @@
 import { Hono } from 'hono';
 import { AppType } from '../../types';
 import { requireAuth } from '../../middleware/auth';
+import { lookupAdmin } from '../../lib/admin-role';
 
 const admins = new Hono<AppType>();
 
@@ -17,18 +18,10 @@ admins.get('/me', requireAuth, async (c) => {
   const db = c.env.DB;
 
   try {
-    const row = await db
-      .prepare('SELECT role, is_super_admin FROM admins WHERE user_id = ?')
-      .bind(auth.userId)
-      .first<{ role: string | null; is_super_admin: number | null }>();
+    const result = await lookupAdmin(db, auth.userId!);
 
     c.header('Cache-Control', 'no-store');
-    if (!row) {
-      return c.json({ isAdmin: false, role: null });
-    }
-
-    const role = row.is_super_admin === 1 ? 'super_admin' : (row.role || 'admin');
-    return c.json({ isAdmin: role === 'admin' || role === 'super_admin', role });
+    return c.json(result);
   } catch (error) {
     console.error('관리자 확인 오류:', error);
     return c.json({ error: '관리자 확인 중 오류가 발생했습니다' }, 500);
