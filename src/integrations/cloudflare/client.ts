@@ -421,10 +421,15 @@ export const mediaApi = {
  * 실시간 API (WebSocket)
  */
 export const realtimeApi = {
-  connect: (roomId: string, userId?: string) => {
+  /**
+   * 실시간 방에 연결한다. 서버가 로그인 토큰으로 사용자를 확인하므로 token 이 있어야 연결된다.
+   * 브라우저의 WebSocket 은 Authorization 헤더를 실을 수 없어서 토큰을 서브프로토콜로 보낸다.
+   * (주소에 넣으면 접속 기록에 남는다.)
+   */
+  connect: (roomId: string, token?: string | null) => {
     const wsUrl = WORKERS_API_URL.replace('https://', 'wss://').replace('http://', 'ws://');
-    const params = userId ? `?userId=${userId}` : '';
-    return new WebSocket(`${wsUrl}/realtime/${roomId}${params}`);
+    const url = `${wsUrl}/realtime/${roomId}`;
+    return token ? new WebSocket(url, ['ioa-auth', token]) : new WebSocket(url);
   },
 
   getPresence: async (roomId: string) => {

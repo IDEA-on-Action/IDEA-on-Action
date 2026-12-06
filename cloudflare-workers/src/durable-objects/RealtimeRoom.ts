@@ -60,9 +60,14 @@ export class RealtimeRoom {
     // 연결 알림
     this.broadcastPresence();
 
+    // 클라이언트가 서브프로토콜을 요청했으면 같은 값을 돌려줘야 브라우저가 연결을 받아들인다.
+    // 핸들러가 토큰을 떼고 프로토콜 이름만 넘긴다.
+    const protocol = request.headers.get('Sec-WebSocket-Protocol');
+
     return new Response(null, {
       status: 101,
       webSocket: client,
+      headers: protocol ? { 'Sec-WebSocket-Protocol': protocol } : undefined,
     });
   }
 

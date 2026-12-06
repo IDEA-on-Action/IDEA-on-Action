@@ -107,7 +107,7 @@ describe('useRealtimeDashboard Hooks', () => {
 
       renderHook(() => useRealtimeDashboard(), { wrapper })
 
-      expect(realtimeApi.connect).toHaveBeenCalledWith('dashboard', 'user-123')
+      expect(realtimeApi.connect).toHaveBeenCalledWith('dashboard', 'test-token')
 
       // onopen 핸들러 트리거
       if (mockWebSocket.onopen) {
@@ -128,7 +128,7 @@ describe('useRealtimeDashboard Hooks', () => {
       const { unmount } = renderHook(() => useRealtimeDashboard(), { wrapper })
 
       // Verify WebSocket connection
-      expect(realtimeApi.connect).toHaveBeenCalledWith('dashboard', 'user-123')
+      expect(realtimeApi.connect).toHaveBeenCalledWith('dashboard', 'test-token')
 
       unmount()
 
@@ -216,7 +216,7 @@ describe('useRealtimeDashboard Hooks', () => {
 
       renderHook(() => useRealtimeMetrics(), { wrapper })
 
-      expect(realtimeApi.connect).toHaveBeenCalledWith('presence-online-users', 'user-123')
+      expect(realtimeApi.connect).toHaveBeenCalledWith('presence-online-users', 'test-token')
 
       // onopen 핸들러 트리거
       if (mockWebSocket.onopen) {

@@ -148,7 +148,8 @@ export function useRealtimeEventStream(
   } = options;
 
   const queryClient = useQueryClient();
-  const { user } = useAuth();
+  const { workersTokens } = useAuth();
+  const accessToken = workersTokens?.accessToken;
   const wsRef = useRef<WebSocket | null>(null);
   const reconnectTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -317,7 +318,7 @@ export function useRealtimeEventStream(
     setChannelStates({ events: 'connecting', issues: 'connecting' });
 
     // Workers WebSocket 연결
-    const ws = realtimeApi.connect('event-stream', user?.id);
+    const ws = realtimeApi.connect('event-stream', accessToken);
     wsRef.current = ws;
 
     ws.onopen = () => {
@@ -415,7 +416,7 @@ export function useRealtimeEventStream(
       setChannelStates({ events: 'disconnected', issues: 'disconnected' });
     };
   }, [
-    user?.id,
+    accessToken,
     filters.enableEvents,
     filters.enableIssues,
     filters.serviceFilter,

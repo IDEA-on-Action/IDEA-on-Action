@@ -65,7 +65,7 @@ export function useRealtimeDashboard() {
     loadRecentOrders()
 
     // Workers WebSocket 연결
-    const ws = realtimeApi.connect('dashboard', user?.id)
+    const ws = realtimeApi.connect('dashboard', workersTokens?.accessToken)
     wsRef.current = ws
 
     ws.onopen = () => {
@@ -172,13 +172,13 @@ export function useAutoRefresh(interval = 30000) {
  * 현재 온라인 사용자, 활성 세션 등
  */
 export function useRealtimeMetrics() {
-  const { user, workersTokens } = useAuth()
+  const { workersTokens } = useAuth()
   const [onlineUsers, setOnlineUsers] = useState(0)
   const [activeSessions, setActiveSessions] = useState(0)
 
   useEffect(() => {
     // Workers WebSocket Presence 사용 (온라인 사용자 추적)
-    const ws = realtimeApi.connect('presence-online-users', user?.id)
+    const ws = realtimeApi.connect('presence-online-users', workersTokens?.accessToken)
 
     ws.onopen = () => {
       devLog('Presence WebSocket 연결됨')
@@ -208,7 +208,7 @@ export function useRealtimeMetrics() {
     return () => {
       ws.close()
     }
-  }, [user?.id])
+  }, [workersTokens?.accessToken])
 
   // 활성 세션 조회 (최근 30분 내 이벤트가 있는 세션)
   useEffect(() => {

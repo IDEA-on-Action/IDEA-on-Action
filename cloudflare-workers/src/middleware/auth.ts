@@ -57,7 +57,7 @@ async function verifyToken(token: string, secret: string): Promise<Verified | nu
 }
 
 // 한 요청 안에서 전역 미들웨어와 requireAuth 가 같은 토큰을 두 번 풀지 않게 한다
-const resolved = new WeakMap<Request, { token: string; auth: AuthContext | null }>();
+const resolved = new WeakMap<Request, { token: string; verified: Verified | null }>();
 
 /**
  * 토큰을 검증하고 관리자 여부를 채운다.
@@ -66,10 +66,10 @@ const resolved = new WeakMap<Request, { token: string; auth: AuthContext | null 
  * 자사 로그인이 낸 세션 토큰에만 적용한다.
  * 조회가 실패하면 관리자가 아닌 것으로 둔다(권한을 넓히는 쪽으로 실패하지 않는다).
  */
-async function resolveAuth(c: Context<AppType>, token: string): Promise<AuthContext | null> {
+async function resolveToken(c: Context<AppType>, token: string): Promise<Verified | null> {
   const cached = resolved.get(c.req.raw);
   if (cached && cached.token === token) {
-    return cached.auth;
+    return cached.verified;
   }
 
   const verified = await verifyToken(token, c.env.JWT_SECRET);
@@ -84,8 +84,21 @@ async function resolveAuth(c: Context<AppType>, token: string): Promise<AuthCont
     }
   }
 
-  resolved.set(c.req.raw, { token, auth });
-  return auth;
+  resolved.set(c.req.raw, { token, verified });
+  return verified;
+}
+
+async function resolveAuth(c: Context<AppType>, token: string): Promise<AuthContext | null> {
+  return (await resolveToken(c, token))?.auth ?? null;
+}
+
+/**
+ * 세션 토큰만 받는 인증. 자사 로그인이 낸 토큰이 아니면 null 이다.
+ * Authorization 헤더를 쓸 수 없는 곳(WebSocket 연결)에서 토큰을 직접 넘겨 쓴다.
+ */
+export async function authenticateSession(c: Context<AppType>, token: string): Promise<AuthContext | null> {
+  const verified = await resolveToken(c, token);
+  return verified?.session && verified.auth.userId ? verified.auth : null;
 }
 
 /**
