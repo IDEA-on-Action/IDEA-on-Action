@@ -5,6 +5,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import {
   CHUNK_RELOAD_COOLDOWN_MS,
+  chunkKeyFromError,
   reloadOnceForChunkError,
   registerChunkReload,
 } from '@/lib/chunk-reload';
@@ -51,6 +52,29 @@ describe('reloadOnceForChunkError', () => {
     expect(reload).toHaveBeenCalledTimes(2);
   });
 
+  it('다른 파일의 실패에는 따로 한 번 새로고침한다', () => {
+    const storage = createStorage();
+    const reload = vi.fn();
+
+    reloadOnceForChunkError({ key: 'Dashboard-a.js', storage, reload, now: () => 1_000 });
+    const other = reloadOnceForChunkError({ key: 'Services-b.js', storage, reload, now: () => 2_000 });
+    const sameAgain = reloadOnceForChunkError({ key: 'Services-b.js', storage, reload, now: () => 3_000 });
+    const firstAgain = reloadOnceForChunkError({ key: 'Dashboard-a.js', storage, reload, now: () => 4_000 });
+
+    expect(other).toBe(true);
+    expect(sameAgain).toBe(false);
+    expect(firstAgain).toBe(false);
+    expect(reload).toHaveBeenCalledTimes(2);
+  });
+
+  it('저장된 값이 깨져 있어도 동작한다', () => {
+    const storage = createStorage();
+    storage.setItem('chunk-reload-at', 'not json');
+    const reload = vi.fn();
+
+    expect(reloadOnceForChunkError({ key: 'A.js', storage, reload, now: () => 1_000 })).toBe(true);
+  });
+
   it('저장소를 쓸 수 없으면 새로고침하지 않는다', () => {
     const reload = vi.fn();
     const storage = {
@@ -72,5 +96,21 @@ describe('registerChunkReload', () => {
     registerChunkReload({ addEventListener });
 
     expect(addEventListener).toHaveBeenCalledWith('vite:preloadError', expect.any(Function));
+  });
+});
+
+describe('chunkKeyFromError', () => {
+  it('오류 문구에서 실패한 파일 이름을 꺼낸다', () => {
+    const error = new Error(
+      'Failed to fetch dynamically imported module: https://example.com/assets/About-BKGHWOVA.js'
+    );
+
+    expect(chunkKeyFromError(error)).toBe('About-BKGHWOVA.js');
+    expect(chunkKeyFromError(new Error('Unable to preload CSS for /assets/index-abc.css'))).toBe('index-abc.css');
+  });
+
+  it('파일 이름이 없으면 undefined 를 돌려준다', () => {
+    expect(chunkKeyFromError(new Error('boom'))).toBeUndefined();
+    expect(chunkKeyFromError(undefined)).toBeUndefined();
   });
 });
