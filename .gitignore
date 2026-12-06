@@ -90,8 +90,6 @@ Thumbs.db
 .migration-checkpoint.json
 .migration-url-mapping.json
 .migration-url-mapping.csv
-# Vercel
-.vercel
 
 # Cloudflare Pages 로컬 실행 상태
 .wrangler/

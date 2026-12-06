@@ -36,7 +36,7 @@ CMS 관리자 모드 가이드
 
 ### deployment/
 배포 가이드
-- Vercel 배포
+- Cloudflare Pages 배포
 - 환경 변수 설정
 - CI/CD 설정
 - 브랜치 전략
@@ -124,7 +124,7 @@ CMS 관리자 모드 가이드
 - `branch-protection-guide.md` - 브랜치 보호 규칙
 - `branch-strategy.md` - 브랜치 전략 (3-Tier)
 - `deployment-checklist.md` - 배포 체크리스트
-- `deployment-guide.md` - Vercel 배포 가이드
+- `deployment-guide.md` - 배포 가이드
 - `github-setup.md` - GitHub 저장소 설정
 
 ### Versioning (신규)

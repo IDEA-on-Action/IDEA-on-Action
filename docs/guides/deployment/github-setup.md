@@ -13,7 +13,6 @@
 - 브랜치 보호 규칙 적용
 - CI/CD 자동화
 - 팀 협업 환경 구성
-- Vercel 연동
 
 ---
 
@@ -113,54 +112,6 @@ git push origin staging
    ✅ Specify who can force push
       - Repository administrators
 ```
-
----
-
-## 🔐 GitHub Secrets 설정
-
-### Vercel 연동용 Secrets
-
-**경로**: Repository → Settings → Secrets and variables → Actions
-
-**필요한 Secrets**:
-
-#### 1. VERCEL_TOKEN
-```
-값: Vercel Personal Access Token
-획득 방법:
-  1. Vercel Dashboard → Settings → Tokens
-  2. "Create Token" 클릭
-  3. Token name: "GitHub Actions"
-  4. Scope: "Full Access" (또는 해당 프로젝트만)
-  5. "Create" 클릭
-  6. Token 복사 (한 번만 표시됨!)
-```
-
-#### 2. VERCEL_ORG_ID
-```
-값: Vercel Organization ID
-획득 방법:
-  1. 로컬에서 `vercel link` 실행
-  2. .vercel/project.json 파일 열기
-  3. "orgId" 값 복사
-```
-
-#### 3. VERCEL_PROJECT_ID
-```
-값: Vercel Project ID
-획득 방법:
-  1. 로컬에서 `vercel link` 실행
-  2. .vercel/project.json 파일 열기
-  3. "projectId" 값 복사
-```
-
-**추가 방법**:
-1. Repository → Settings
-2. Secrets and variables → Actions
-3. "New repository secret" 클릭
-4. Name 입력 (예: `VERCEL_TOKEN`)
-5. Value 입력
-6. "Add secret" 클릭
 
 ---
 
@@ -272,7 +223,6 @@ Closes #
 - [ ] 로컬에서 빌드 성공 (`npm run build`)
 - [ ] Lint 통과 (`npm run lint`)
 - [ ] Type Check 통과 (`npx tsc --noEmit`)
-- [ ] Vercel Preview URL 확인
 - [ ] 다크 모드 테스트 (해당 시)
 - [ ] 모바일 반응형 확인 (해당 시)
 
@@ -351,7 +301,6 @@ git push origin test/branch-protection
 - [ ] main 브랜치 보호 규칙 설정
 - [ ] staging 브랜치 보호 규칙 설정
 - [ ] develop 브랜치 보호 규칙 설정
-- [ ] GitHub Secrets 추가 (VERCEL_TOKEN, VERCEL_ORG_ID, VERCEL_PROJECT_ID)
 - [ ] GitHub Actions Workflows 추가 (ci.yml, deploy-*.yml)
 - [ ] Status Checks 활성화
 
@@ -375,17 +324,7 @@ git push origin test/branch-protection
 2. PR 생성하여 Workflow 실행
 3. 실행 후 Settings → Branches에서 Status Check 검색
 
-### 문제 2: Vercel 배포 실패
-
-**원인**: GitHub Secrets 미설정 또는 잘못됨
-
-**해결**:
-1. Settings → Secrets 확인
-2. VERCEL_TOKEN, VERCEL_ORG_ID, VERCEL_PROJECT_ID 재확인
-3. Vercel Dashboard에서 Token 재생성
-4. GitHub Actions 재실행
-
-### 문제 3: Branch Protection 우회 가능
+### 문제 2: Branch Protection 우회 가능
 
 **원인**: 관리자는 기본적으로 규칙 무시 가능
 
@@ -399,13 +338,12 @@ git push origin test/branch-protection
 ## 📖 관련 문서
 
 - [브랜치 전략](branch-strategy.md) - Git 브랜치 관리
-- [배포 가이드](deployment-guide.md) - Vercel 배포
+- [배포 가이드](deployment-guide.md) - 배포 절차
 - [배포 체크리스트](deployment-checklist.md) - 배포 전후 확인
 
 ### 외부 문서
 - [GitHub Branch Protection 문서](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches)
 - [GitHub Actions 문서](https://docs.github.com/en/actions)
-- [Vercel GitHub Integration](https://vercel.com/docs/deployments/git/vercel-for-github)
 
 ---
 

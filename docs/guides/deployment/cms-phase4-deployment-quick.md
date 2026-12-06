@@ -31,7 +31,7 @@ npm run preview
 # Supabase 마이그레이션
 supabase db push
 
-# Vercel 배포 (자동)
+# 프론트엔드 배포 (자동)
 git push origin main
 ```
 
@@ -64,7 +64,7 @@ node scripts/check-production-services.cjs
 ### 배포
 - [ ] Supabase 마이그레이션: `supabase db push`
 - [ ] Git 푸시: `git push origin main`
-- [ ] Vercel 배포 성공 확인
+- [ ] 배포 성공 확인
 
 ### 배포 후
 - [ ] 서비스 데이터 확인: `node scripts/check-production-services.cjs`
@@ -91,11 +91,6 @@ CREATE POLICY "Authenticated users can view all categories"
   ON public.service_categories FOR SELECT
   TO authenticated
   USING (true);
-```
-
-### Vercel 배포 롤백
-```
-Vercel Dashboard → Deployments → 이전 배포 선택 → "Promote to Production"
 ```
 
 ---

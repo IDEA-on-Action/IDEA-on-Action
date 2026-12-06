@@ -288,7 +288,7 @@ VITE_SUPABASE_URL=...
 VITE_SUPABASE_ANON_KEY=...
 VITE_OPENAI_API_KEY=...
 
-# .env.production (프로덕션 전용, Vercel/GitHub Secrets)
+# .env.production (프로덕션 전용, GitHub Secrets)
 SUPABASE_SERVICE_ROLE_KEY=...
 VITE_SENTRY_DSN=...
 ```
@@ -310,7 +310,7 @@ VITE_SENTRY_DSN=...
 # 1. 새 키 생성
 # 2. .env.local 업데이트
 # 3. 비밀번호 관리자 업데이트
-# 4. Vercel/GitHub Secrets 업데이트
+# 4. GitHub Secrets 업데이트
 # 5. 이전 키 비활성화
 ```
 
@@ -368,12 +368,6 @@ gpg --decrypt .env.local.gpg > .env.local
 env:
   VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
   VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
-
-# Vercel (vercel.com/dashboard)
-# Project Settings → Environment Variables
-# - Development
-# - Preview
-# - Production
 ```
 
 ---
@@ -405,7 +399,7 @@ env:
 ✅ 필수:
 1. 비밀번호 관리자 팀 Vault (1Password Teams)
 2. git-crypt로 .env.local 암호화
-3. CI/CD 환경 변수 설정 (GitHub Secrets, Vercel)
+3. CI/CD 환경 변수 설정 (GitHub Secrets)
 
 ✅ 권장:
 1. Doppler/Infisical로 중앙 관리
@@ -446,7 +440,6 @@ env:
 - [OWASP Secrets Management Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html)
 - [The Twelve-Factor App: Config](https://12factor.net/config)
 - [GitHub: Encrypted secrets](https://docs.github.com/en/actions/security-guides/encrypted-secrets)
-- [Vercel: Environment Variables](https://vercel.com/docs/projects/environment-variables)
 
 ---
 

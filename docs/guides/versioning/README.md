@@ -246,7 +246,7 @@ npm install --save-dev @commitlint/cli @commitlint/config-conventional
 - [ ] GitHub Release 노트 확인
 - [ ] CHANGELOG.md 생성 확인
 - [ ] CLAUDE.md 버전 업데이트 확인
-- [ ] 프로덕션 배포 확인 (Vercel)
+- [ ] 프로덕션 배포 확인
 
 ---
 

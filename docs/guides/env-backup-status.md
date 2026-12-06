@@ -14,7 +14,7 @@
 - **형식**: Secure Note
 - **제목**: "IDEA on Action - Environment Variables"
 - **태그**: env, development, backup, idea-on-action
-- **변수 수**: 26개
+- **변수 수**: 24개
 - **접근**: https://my.1password.com
 
 **복원 방법**:
@@ -193,7 +193,7 @@ npm run dev
 
 ---
 
-## 📋 환경 변수 목록 (26개)
+## 📋 환경 변수 목록 (24개)
 
 ### Supabase (3개)
 - `VITE_SUPABASE_URL`
@@ -231,10 +231,6 @@ npm run dev
 - `VITE_GISCUS_CATEGORY_BLOG`
 - `VITE_GISCUS_CATEGORY_BLOG_ID`
 
-### Vercel (2개)
-- `VERCEL_PROJECT_ID`
-- `VERCEL_ORG_ID`
-
 ### Sentry (1개)
 - `VITE_SENTRY_DSN`
 
@@ -257,7 +253,7 @@ npm run dev
 2. .env.local 업데이트
 3. 1Password 업데이트
 4. npm run env:backup (새 GPG 백업 생성)
-5. Vercel/GitHub Secrets 업데이트
+5. GitHub Secrets 업데이트
 6. 이전 키 비활성화
 ```
 
@@ -273,7 +269,7 @@ npm run dev
 ```
 .env.local          # 로컬 개발 (Git 제외)
 .env.test           # 테스트 환경
-.env.production     # 프로덕션 (Vercel/GitHub Secrets)
+.env.production     # 프로덕션 (GitHub Secrets)
 ```
 
 ---

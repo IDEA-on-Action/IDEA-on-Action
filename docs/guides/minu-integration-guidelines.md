@@ -357,7 +357,6 @@ https://ideaonaction.ai/billing
 - https://frame.minu.best
 - https://build.minu.best
 - https://keep.minu.best
-- https://*.vercel.app (개발 환경)
 - http://localhost:3000 (로컬 개발)
 ```
 

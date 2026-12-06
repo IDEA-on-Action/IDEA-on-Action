@@ -26,9 +26,9 @@
   - Supabase Edge Functions (서버리스)
 
 #### 배포
-- **호스팅**: Vercel (변경 불가)
+- **호스팅**: Cloudflare Pages
 - **도메인**: www.ideaonaction.ai
-- **CD/CI**: GitHub Actions + Vercel
+- **CD/CI**: GitHub Actions + Cloudflare Pages
 
 #### 스타일링
 - **CSS 프레임워크**: Tailwind CSS 3.4.x (변경 불가)
@@ -101,9 +101,8 @@
 
 ### 데이터 보호
 - **환경 변수**: `.env.local` (gitignore 필수)
-- **API 키**: Vercel Secrets로 관리
+- **API 키**: GitHub Secrets로 관리
 - **HTTPS**: 모든 요청 HTTPS 필수
-- **CORS**: Vercel 도메인만 허용
 
 ### 입력 검증
 - **XSS 방지**: React 기본 이스케이핑 + react-markdown
@@ -212,7 +211,6 @@
   - [ ] 린트 에러 0개
 
 ### 롤백 정책
-- **Vercel**: 이전 배포로 즉시 롤백 가능
 - **데이터베이스**: Migration Revert 스크립트 필수
 - **긴급 수정**: hotfix 브랜치 → main PR (1시간 내 배포)
 
@@ -227,7 +225,6 @@
 
 ### 분석 도구
 - **Google Analytics 4**: 페이지뷰, 이벤트 추적
-- **Vercel Analytics**: Core Web Vitals
 - **Custom Metrics**: `/api/metrics` 엔드포인트
 
 ---

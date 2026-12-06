@@ -206,7 +206,7 @@ npm run preview
 
 # 3. 프로덕션 배포
 git push origin main
-# Vercel 자동 배포 (1-2분)
+# Cloudflare Pages 자동 배포
 ```
 
 ### 배포 확인
