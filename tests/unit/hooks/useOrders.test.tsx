@@ -291,14 +291,14 @@ describe('useOrders', () => {
       await act(async () => {
         await result.current.mutateAsync({
           orderId: 'order-1',
-          status: 'shipped',
+          status: 'completed',
         });
       });
 
       expect(ordersApi.update).toHaveBeenCalledWith(
         mockAccessToken,
         'order-1',
-        { status: 'shipped' }
+        { status: 'completed' }
       );
     });
   });

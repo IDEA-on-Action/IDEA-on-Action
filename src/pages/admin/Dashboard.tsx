@@ -62,7 +62,7 @@ export default function Dashboard() {
 
       // 주문 통계
       const totalOrders = orders.length
-      const completedOrders = orders.filter((o) => o.status === 'delivered').length
+      const completedOrders = orders.filter((o) => o.status === 'completed').length
       const totalRevenue = orders
         .filter((o) => o.status !== 'cancelled' && o.status !== 'refunded')
         .reduce((sum, o) => sum + o.total_amount, 0)

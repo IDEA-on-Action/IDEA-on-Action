@@ -6,7 +6,8 @@
 
 import { Badge } from '@/components/ui/badge'
 
-type OrderStatus = 'pending' | 'confirmed' | 'processing' | 'shipped' | 'delivered' | 'cancelled' | 'refunded'
+// 운영 orders 표의 status 열이 받는 값과 같다
+type OrderStatus = 'pending' | 'confirmed' | 'processing' | 'completed' | 'cancelled' | 'refunded'
 
 interface OrderStatusBadgeProps {
   status: OrderStatus
@@ -16,8 +17,7 @@ const statusConfig: Record<OrderStatus, { label: string; variant: 'default' | 's
   pending: { label: '결제 대기', variant: 'outline' },
   confirmed: { label: '주문 확인', variant: 'default' },
   processing: { label: '처리 중', variant: 'secondary' },
-  shipped: { label: '배송 중', variant: 'default' },
-  delivered: { label: '배송 완료', variant: 'secondary' },
+  completed: { label: '완료', variant: 'secondary' },
   cancelled: { label: '취소됨', variant: 'destructive' },
   refunded: { label: '환불됨', variant: 'destructive' },
 }
