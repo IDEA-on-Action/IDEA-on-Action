@@ -694,7 +694,7 @@ describe('useServiceIssueStats', () => {
 describe('useUpdateIssueStatus', () => {
   let queryClient: QueryClient;
 
-  beforeEach(() => {
+  beforeEach(async () => {
     queryClient = new QueryClient({
       defaultOptions: {
         queries: { retry: false },
@@ -703,6 +703,15 @@ describe('useUpdateIssueStatus', () => {
     });
 
     vi.clearAllMocks();
+
+    // 토큰 없는 경우를 검사하는 테스트가 useAuth mock 을 바꿔 두므로 매번 되돌린다.
+    // 되돌리지 않으면 그 테스트 뒤에 도는 테스트가 '인증이 필요합니다' 로 실패한다.
+    const { useAuth } = await import('@/hooks/auth/useAuth');
+    vi.mocked(useAuth).mockReturnValue({
+      user: { id: 'user-123', email: 'test@example.com' },
+      workersTokens: { accessToken: 'mock-token' },
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    } as any);
   });
 
   afterEach(() => {

@@ -108,6 +108,11 @@ jobs:
         env:
           BASE_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
 
+      # 단위 테스트. 실행마다 테스트 순서를 섞어 테스트 사이에 상태가 남는 문제(순서 의존)를 잡는다.
+      # 로그 첫머리의 'Running tests with seed N' 을 보고 `npm run test:unit -- --sequence.shuffle --sequence.seed=N` 으로 재현한다.
+      - name: Unit tests (순서 무작위)
+        run: npm run test:unit -- --sequence.shuffle
+
       # CI 는 Workers(API 서버)를 배포하지 않는다. cloudflare-workers/ 변경이 있으면 수동 배포가
       # 필요하다는 경고를 남긴다(막지 않음). 2026-01-04 이후 11개월간 Workers 가 미배포였던 재발 방지.
       - name: Workers 변경 경고 (수동 배포 필요 여부)
@@ -129,11 +134,6 @@ jobs:
         run: node scripts/guards/check-public-copy.mjs
         env:
           BLOCKED_TOKENS_JSON: ${{ secrets.KFDE_BLOCKED_TOKENS_JSON }}
-
-  # ============================================
-  # Unit 테스트는 로컬 pre-commit hook에서 실행
-  # CI에서는 빌드/린트/타입체크만 확인
-  # ============================================
 
   # ============================================
   # Cloudflare Pages 배포 (Phase 1: 호스팅 마이그레이션)
