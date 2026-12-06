@@ -60,8 +60,13 @@ export default defineConfig({
     pool: 'forks',
     poolOptions: {
       forks: {
-        /* 메모리 최적화: 단일 워커 사용으로 heap 문제 방지 */
-        singleFork: true,
+        /* 메모리 최적화: 프로세스는 한 번에 1개만 띄운다.
+         * singleFork 는 쓰지 않는다 - 모든 파일이 같은 window·document 를 공유해서,
+         * 앞 파일이 바꾼 전역(localStorage·innerWidth 등)과 남은 DOM 이 뒤 파일로 넘어가
+         * 실행 순서에 따라 실패가 났다. 파일마다 새 프로세스를 띄워 격리한다. */
+        singleFork: false,
+        maxForks: 1,
+        minForks: 1,
       },
     },
     /* 테스트 격리로 메모리 누수 방지 */
