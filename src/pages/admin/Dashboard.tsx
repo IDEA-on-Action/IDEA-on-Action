@@ -48,7 +48,7 @@ export default function Dashboard() {
   const accessToken = workersTokens?.accessToken
 
   // 통계 데이터
-  const { data: stats } = useQuery({
+  const { data: stats, isError: statsError, refetch: refetchStats, isFetching: statsFetching } = useQuery({
     // 토큰이 준비되기 전에 요청하면 주문 조회가 401 로 끝난다
     queryKey: ['admin-stats', !!accessToken],
     enabled: !!accessToken,
@@ -60,6 +60,12 @@ export default function Dashboard() {
         ordersApi.list(token),
         paymentsApi.history(token),
       ])
+
+      // 서비스·주문 조회가 실패했는데 0 으로 보여 주면 "데이터 없음"과 구분되지 않는다.
+      // 오류로 올려 다시 시도하게 한다 (결제 이력은 서버 경로가 없어 실패해도 넘어간다)
+      if (servicesRes.error || ordersRes.error) {
+        throw new Error('대시보드 통계를 불러오지 못했습니다')
+      }
 
       const services = toRows<{ id: string; status: string }>(servicesRes.data)
       const categories = toRows<{ id: string }>(categoriesRes.data)
@@ -144,7 +150,7 @@ export default function Dashboard() {
     },
   })
 
-  const isLoading = !stats
+  const isLoading = !stats && !statsError
 
   // 차트 색상
   const COLORS = ['#3b82f6', '#f59e0b', '#8b5cf6', '#10b981']
@@ -169,6 +175,15 @@ export default function Dashboard() {
             </Button>
           </Link>
         </div>
+
+        {statsError && !stats && (
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border bg-muted px-4 py-3 text-sm">
+            <span>통계를 불러오지 못했어요. 네트워크 상태를 확인한 뒤 다시 시도해 주세요.</span>
+            <Button variant="outline" size="sm" onClick={() => refetchStats()} disabled={statsFetching}>
+              다시 시도
+            </Button>
+          </div>
+        )}
 
         {/* 통계 카드 */}
         <StatsCardGrid columns={4}>
