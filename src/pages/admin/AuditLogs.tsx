@@ -16,7 +16,9 @@ import { formatDistanceToNow } from 'date-fns'
 export default function AuditLogs() {
   const [filters, setFilters] = useState<AuditLogFilters>({})
 
-  const { data: logs, isLoading } = useAuditLogs(filters, 100)
+  // useAuditLogs 는 { logs, total, ... } 를 돌려주고, 둘째 인자는 { page, pageSize } 이다
+  const { data, isLoading } = useAuditLogs(filters, { page: 0, pageSize: 100 })
+  const logs = data?.logs
 
   const getActionBadge = (action: string) => {
     const colors: Record<string, string> = {

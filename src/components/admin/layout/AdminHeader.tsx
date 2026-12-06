@@ -137,7 +137,7 @@ export function AdminHeader({ onMobileMenuToggle }: AdminHeaderProps) {
                 {/* User Info */}
                 <div className="px-2 py-1.5">
                   <p className="text-sm font-medium truncate">
-                    {user.user_metadata?.full_name || user.email?.split('@')[0]}
+                    {user.name || user.email?.split('@')[0]}
                   </p>
                   <p className="text-xs text-muted-foreground truncate">
                     {user.email}

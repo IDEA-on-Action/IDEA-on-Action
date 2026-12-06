@@ -13,7 +13,7 @@ import { Helmet } from 'react-helmet-async'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { servicesApi } from '@/integrations/cloudflare/client'
 import { useAuth } from '@/hooks/auth/useAuth'
-import type { Service } from '@/types/shared/database'
+import type { ServiceWithCategory } from '@/types/shared/database'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import {
@@ -70,7 +70,7 @@ export default function AdminServices() {
       if (error) throw new Error(error)
 
       // 클라이언트 사이드 검색 필터링 (Workers API에서 검색 미지원 시)
-      let filteredData = (data as Service[]) || []
+      let filteredData = (data as ServiceWithCategory[]) || []
       if (search) {
         const searchLower = search.toLowerCase()
         filteredData = filteredData.filter(

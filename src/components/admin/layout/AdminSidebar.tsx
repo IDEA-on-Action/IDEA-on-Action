@@ -278,7 +278,7 @@ export function AdminSidebar({ isMobileOpen = false, onMobileClose }: AdminSideb
             {isOpen && (
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-medium truncate">
-                  {user.user_metadata?.full_name || user.email?.split('@')[0]}
+                  {user.name || user.email?.split('@')[0]}
                 </p>
                 <Badge variant="outline" className="text-xs mt-1">
                   Admin
