@@ -21,7 +21,7 @@ import { DEFAULT_LOCALE, LOCALE_META, isIndexableInLocale, isLocale, localizePat
 const SITE_CONFIG = {
   name: 'IDEA on Action',
   url: 'https://www.ideaonaction.ai',
-  logo: 'https://www.ideaonaction.ai/og-image.png',
+  logo: 'https://www.ideaonaction.ai/og-image.png?v=2',
   description: 'AI 기반 프로덕트 스튜디오 - 아이디어를 실현하는 기술 파트너',
   locale: 'ko_KR',
   twitterHandle: '@ideaonaction',

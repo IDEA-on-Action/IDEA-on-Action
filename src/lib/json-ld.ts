@@ -183,7 +183,7 @@ export function generateWebSiteSchema() {
     name: 'IDEA on Action',
     alternateName: '생각과행동',
     url: 'https://www.ideaonaction.ai',
-    description: 'AI 기반 혁신 솔루션과 프로덕트 개발을 제공하는 커뮤니티형 프로덕트 스튜디오',
+    description: '생각과행동은 FDE Platform과 AI 운영 파트너, 두 가지에 집중합니다.',
     potentialAction: {
       '@type': 'SearchAction',
       target: {

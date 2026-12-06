@@ -15,7 +15,7 @@ import { formatBlogDate, toPublicBlogPost, toPublicBlogPosts, type PublicBlogPos
 export const SITE_URL = 'https://www.ideaonaction.ai'
 export const SITE_NAME = 'IDEA on Action'
 export const BLOG_TITLE = '생각과행동 블로그'
-export const DEFAULT_OG_IMAGE = `${SITE_URL}/og-image.png`
+export const DEFAULT_OG_IMAGE = `${SITE_URL}/og-image.png?v=2`
 export const RSS_ITEM_LIMIT = 20
 
 /** HTML 과 XML 에 넣을 글자를 바꾼다 */
@@ -174,7 +174,7 @@ function describe(post: PublicBlogPost): string {
 export function buildPostHead(post: PublicBlogPost, siteUrl: string = SITE_URL): PostHead {
   const url = postUrl(post.slug, siteUrl)
   const featured = post.featuredImage ? safeUrl(post.featuredImage) : null
-  const image = featured ? (featured.startsWith('/') ? `${siteUrl}${featured}` : featured) : `${siteUrl}/og-image.png`
+  const image = featured ? (featured.startsWith('/') ? `${siteUrl}${featured}` : featured) : `${siteUrl}/og-image.png?v=2`
   const description = describe(post)
   const jsonLd = JSON.stringify({
     '@context': 'https://schema.org',

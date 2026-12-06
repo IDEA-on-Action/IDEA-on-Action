@@ -75,7 +75,7 @@ describe('buildPostHead', () => {
     expect(head.title).toBe('첫 글 <제목> | IDEA on Action')
     expect(head.description).toBe('요약 & 설명')
     expect(head.url).toBe('https://www.ideaonaction.ai/blog/first-post')
-    expect(head.image).toBe('https://www.ideaonaction.ai/og-image.png')
+    expect(head.image).toBe('https://www.ideaonaction.ai/og-image.png?v=2')
     expect(head.jsonLd).not.toContain('<')
     expect(JSON.parse(head.jsonLd)['@type']).toBe('BlogPosting')
   })
@@ -85,7 +85,7 @@ describe('buildPostHead', () => {
     expect(head.description.startsWith('소제목 본문 강조 문장입니다.')).toBe(true)
     expect(head.image).toBe('https://www.ideaonaction.ai/img/a.png')
     const unsafe = buildPostHead(parsePostResponse(raw({ featured_image: 'javascript:alert(1)' }))!)
-    expect(unsafe.image).toBe('https://www.ideaonaction.ai/og-image.png')
+    expect(unsafe.image).toBe('https://www.ideaonaction.ai/og-image.png?v=2')
   })
 })
 
