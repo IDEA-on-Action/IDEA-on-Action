@@ -511,7 +511,11 @@ export function useRealtimeEventStream(
   // 필터 변경 시 재연결
   useEffect(() => {
     // enableEvents 또는 enableIssues 변경 시 재연결
-    if (wsRef.current && (filters.enableEvents || filters.enableIssues)) {
+    if (
+      wsRef.current &&
+      wsRef.current.readyState === WebSocket.OPEN &&
+      (filters.enableEvents || filters.enableIssues)
+    ) {
       // 구독 업데이트 요청
       const channels: string[] = [];
       if (filters.enableEvents) channels.push('service_events');

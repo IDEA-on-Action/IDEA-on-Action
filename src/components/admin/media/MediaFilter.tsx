@@ -61,8 +61,11 @@ export interface MediaFilterProps {
 // Constants
 // =====================================================
 
+// Radix Select 는 빈 문자열 값을 가진 항목을 허용하지 않아 전체 선택에 별도 값을 쓴다
+const ALL_MIME_TYPES = 'all';
+
 const MIME_TYPE_OPTIONS = [
-  { value: '', label: 'All types' },
+  { value: ALL_MIME_TYPES, label: 'All types' },
   { value: 'image/jpeg', label: 'JPEG' },
   { value: 'image/png', label: 'PNG' },
   { value: 'image/gif', label: 'GIF' },
@@ -110,7 +113,7 @@ export function MediaFilter({
     (value: string) => {
       onFiltersChange({
         ...filters,
-        mime_type: value || undefined,
+        mime_type: value === ALL_MIME_TYPES ? undefined : value || undefined,
         page: 1, // Reset to first page on filter change
       });
     },
@@ -196,7 +199,7 @@ export function MediaFilter({
         <div className="flex flex-wrap gap-2">
           {/* MIME Type Filter */}
           <Select
-            value={filters.mime_type || ''}
+            value={filters.mime_type || ALL_MIME_TYPES}
             onValueChange={handleMimeTypeChange}
           >
             <SelectTrigger className="w-[140px]" aria-label="Filter by file type">

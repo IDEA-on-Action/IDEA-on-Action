@@ -493,9 +493,10 @@ export function BlogPostForm({ post, mode }: BlogPostFormProps) {
             render={({ field }) => (
               <FormItem>
                 <FormLabel>Category</FormLabel>
+                {/* Radix Select 는 빈 문자열 값을 가진 항목을 허용하지 않아 "없음"에 별도 값을 쓴다 */}
                 <Select
-                  onValueChange={field.onChange}
-                  defaultValue={field.value}
+                  onValueChange={(value) => field.onChange(value === 'none' ? '' : value)}
+                  defaultValue={field.value || undefined}
                   disabled={categoriesLoading}
                 >
                   <FormControl>
@@ -504,7 +505,7 @@ export function BlogPostForm({ post, mode }: BlogPostFormProps) {
                     </SelectTrigger>
                   </FormControl>
                   <SelectContent>
-                    <SelectItem value="">None</SelectItem>
+                    <SelectItem value="none">None</SelectItem>
                     {categories?.map(category => (
                       <SelectItem key={category.id} value={category.id}>
                         {category.name}
