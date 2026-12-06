@@ -5,8 +5,33 @@
 
 import { Hono } from 'hono';
 import { AppType } from '../../types';
+import { requireAuth } from '../../middleware/auth';
 
 const orders = new Hono<AppType>();
+
+// orders 표의 status 열이 받는 값(CHECK 제약)
+const ORDER_STATUSES = ['pending', 'confirmed', 'processing', 'completed', 'cancelled', 'refunded'];
+
+type OrderAuth = { userId: string; isAdmin: boolean };
+
+/** 로그인한 사용자 정보. 사용자 ID 가 없으면 null 이다. */
+function orderAuth(auth: { userId: string | null; isAdmin: boolean } | null | undefined): OrderAuth | null {
+  return auth?.userId ? { userId: auth.userId, isAdmin: auth.isAdmin } : null;
+}
+
+/** 주문 하나를 찾는다. 관리자는 모든 주문을, 그 밖의 사용자는 본인 주문만 찾을 수 있다. */
+async function findOrder(db: D1Database, id: string, auth: OrderAuth): Promise<Order | null> {
+  if (auth.isAdmin) {
+    return db.prepare('SELECT * FROM orders WHERE id = ?').bind(id).first<Order>();
+  }
+  return db.prepare('SELECT * FROM orders WHERE id = ? AND user_id = ?').bind(id, auth.userId).first<Order>();
+}
+
+/** 주문번호. 기존 주문과 같은 모양(ORD-날짜-시각-끝자리)으로 만든다. */
+function orderNumber(nowIso: string, orderId: string): string {
+  const stamp = nowIso.replace(/[-:T]/g, '').slice(0, 14);
+  return `ORD-${stamp.slice(0, 8)}-${stamp.slice(8)}-${orderId.slice(0, 4).toUpperCase()}`;
+}
 
 // 주문 타입 정의
 interface Order {
@@ -16,7 +41,6 @@ interface Order {
   total_amount: number;
   currency: string;
   payment_method: string | null;
-  payment_key: string | null;
   notes: string | null;
   created_at: string;
   updated_at: string;
@@ -34,23 +58,32 @@ interface OrderItem {
 }
 
 // GET /api/v1/orders - 주문 목록 조회
-orders.get('/', async (c) => {
+orders.get('/', requireAuth, async (c) => {
   const db = c.env.DB;
-  const user = c.get('user');
-
-  if (!user) {
+  const auth = orderAuth(c.get('auth'));
+  if (!auth) {
     return c.json({ error: '인증이 필요합니다' }, 401);
   }
 
   const { status, limit, offset } = c.req.query();
 
   try {
-    let sql = 'SELECT * FROM orders WHERE user_id = ?';
-    const params: (string | number)[] = [user.id];
+    // 관리자는 모든 주문을, 그 밖의 사용자는 본인 주문만 본다
+    const conditions: string[] = [];
+    const params: (string | number)[] = [];
 
+    if (!auth.isAdmin) {
+      conditions.push('user_id = ?');
+      params.push(auth.userId);
+    }
     if (status) {
-      sql += ' AND status = ?';
+      conditions.push('status = ?');
       params.push(status);
+    }
+
+    let sql = 'SELECT * FROM orders';
+    if (conditions.length > 0) {
+      sql += ` WHERE ${conditions.join(' AND ')}`;
     }
 
     sql += ' ORDER BY created_at DESC';
@@ -93,20 +126,16 @@ orders.get('/', async (c) => {
 });
 
 // GET /api/v1/orders/:id - 주문 상세 조회
-orders.get('/:id', async (c) => {
+orders.get('/:id', requireAuth, async (c) => {
   const db = c.env.DB;
-  const user = c.get('user');
-  const { id } = c.req.param();
-
-  if (!user) {
+  const auth = orderAuth(c.get('auth'));
+  if (!auth) {
     return c.json({ error: '인증이 필요합니다' }, 401);
   }
+  const { id } = c.req.param();
 
   try {
-    const order = await db
-      .prepare('SELECT * FROM orders WHERE id = ? AND user_id = ?')
-      .bind(id, user.id)
-      .first<Order>();
+    const order = await findOrder(db, id, auth);
 
     if (!order) {
       return c.json({ error: '주문을 찾을 수 없습니다' }, 404);
@@ -143,11 +172,10 @@ orders.get('/:id', async (c) => {
 });
 
 // POST /api/v1/orders - 주문 생성
-orders.post('/', async (c) => {
+orders.post('/', requireAuth, async (c) => {
   const db = c.env.DB;
-  const user = c.get('user');
-
-  if (!user) {
+  const auth = orderAuth(c.get('auth'));
+  if (!auth) {
     return c.json({ error: '인증이 필요합니다' }, 401);
   }
 
@@ -170,7 +198,7 @@ orders.post('/', async (c) => {
       const service = await db
         .prepare('SELECT * FROM services WHERE id = ? AND status = ?')
         .bind(item.service_id, 'active')
-        .first<{ id: string; price: number; name: string }>();
+        .first<{ id: string; price: number; title: string }>();
 
       if (!service) {
         return c.json({ error: `서비스를 찾을 수 없습니다: ${item.service_id}` }, 400);
@@ -186,6 +214,7 @@ orders.post('/', async (c) => {
         order_id: orderId,
         service_id: service.id,
         package_id: item.package_id || null,
+        name: service.title,
         quantity,
         unit_price: unitPrice,
         total_price: itemTotal,
@@ -196,24 +225,26 @@ orders.post('/', async (c) => {
     // 주문 생성
     await db
       .prepare(`
-        INSERT INTO orders (id, user_id, status, total_amount, currency, notes, created_at, updated_at)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+        INSERT INTO orders (id, order_number, user_id, status, total_amount, final_amount, currency, notes, created_at, updated_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       `)
-      .bind(orderId, user.id, 'pending', totalAmount, 'KRW', notes || null, now, now)
+      .bind(orderId, orderNumber(now, orderId), auth.userId, 'pending', totalAmount, totalAmount, 'KRW', notes || null, now, now)
       .run();
 
     // 주문 항목 생성
     for (const item of validatedItems) {
       await db
         .prepare(`
-          INSERT INTO order_items (id, order_id, service_id, package_id, quantity, unit_price, total_price, created_at)
-          VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+          INSERT INTO order_items (id, order_id, service_id, package_id, name, service_title, quantity, unit_price, total_price, created_at)
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         `)
         .bind(
           item.id,
           item.order_id,
           item.service_id,
           item.package_id,
+          item.name,
+          item.name,
           item.quantity,
           item.unit_price,
           item.total_price,
@@ -240,24 +271,28 @@ orders.post('/', async (c) => {
 });
 
 // PATCH /api/v1/orders/:id - 주문 상태 업데이트
-orders.patch('/:id', async (c) => {
+orders.patch('/:id', requireAuth, async (c) => {
   const db = c.env.DB;
-  const user = c.get('user');
-  const { id } = c.req.param();
-
-  if (!user) {
+  const auth = orderAuth(c.get('auth'));
+  if (!auth) {
     return c.json({ error: '인증이 필요합니다' }, 401);
   }
+  const { id } = c.req.param();
 
   try {
     const body = await c.req.json();
-    const { status, payment_method, payment_key, notes } = body;
+    const { status, payment_method, notes } = body;
+
+    // 상태와 결제 수단은 관리자만 바꾼다. 주문한 사람이 직접 '확정'으로 바꿀 수 있으면 안 된다.
+    if ((status !== undefined || payment_method !== undefined) && !auth.isAdmin) {
+      return c.json({ error: '관리자 권한이 필요합니다' }, 403);
+    }
+    if (status !== undefined && !ORDER_STATUSES.includes(status)) {
+      return c.json({ error: '주문 상태가 올바르지 않습니다' }, 400);
+    }
 
     // 주문 확인
-    const order = await db
-      .prepare('SELECT * FROM orders WHERE id = ? AND user_id = ?')
-      .bind(id, user.id)
-      .first<Order>();
+    const order = await findOrder(db, id, auth);
 
     if (!order) {
       return c.json({ error: '주문을 찾을 수 없습니다' }, 404);
@@ -267,17 +302,21 @@ orders.patch('/:id', async (c) => {
     const updates: string[] = ['updated_at = ?'];
     const values: (string | number | null)[] = [now];
 
-    if (status) {
+    if (status !== undefined) {
       updates.push('status = ?');
       values.push(status);
+      if (status === 'completed') {
+        updates.push('completed_at = ?');
+        values.push(now);
+      }
+      if (status === 'cancelled') {
+        updates.push('cancelled_at = ?');
+        values.push(now);
+      }
     }
     if (payment_method !== undefined) {
       updates.push('payment_method = ?');
       values.push(payment_method);
-    }
-    if (payment_key !== undefined) {
-      updates.push('payment_key = ?');
-      values.push(payment_key);
     }
     if (notes !== undefined) {
       updates.push('notes = ?');
@@ -304,20 +343,16 @@ orders.patch('/:id', async (c) => {
 });
 
 // DELETE /api/v1/orders/:id - 주문 취소
-orders.delete('/:id', async (c) => {
+orders.delete('/:id', requireAuth, async (c) => {
   const db = c.env.DB;
-  const user = c.get('user');
-  const { id } = c.req.param();
-
-  if (!user) {
+  const auth = orderAuth(c.get('auth'));
+  if (!auth) {
     return c.json({ error: '인증이 필요합니다' }, 401);
   }
+  const { id } = c.req.param();
 
   try {
-    const order = await db
-      .prepare('SELECT * FROM orders WHERE id = ? AND user_id = ?')
-      .bind(id, user.id)
-      .first<Order>();
+    const order = await findOrder(db, id, auth);
 
     if (!order) {
       return c.json({ error: '주문을 찾을 수 없습니다' }, 404);
@@ -327,9 +362,10 @@ orders.delete('/:id', async (c) => {
       return c.json({ error: '대기 중인 주문만 취소할 수 있습니다' }, 400);
     }
 
+    const now = new Date().toISOString();
     await db
-      .prepare('UPDATE orders SET status = ?, updated_at = ? WHERE id = ?')
-      .bind('cancelled', new Date().toISOString(), id)
+      .prepare('UPDATE orders SET status = ?, cancelled_at = ?, updated_at = ? WHERE id = ?')
+      .bind('cancelled', now, now, id)
       .run();
 
     return c.json({ success: true });

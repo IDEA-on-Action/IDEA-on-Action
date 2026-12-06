@@ -20,6 +20,7 @@
     "lint": "eslint .",
     "typecheck:baseline": "node scripts/guards/check-type-baseline.mjs",
     "deploy:worker": "node scripts/deploy/deploy-worker.mjs",
+    "schema:snapshot": "node scripts/guards/snapshot-prod-schema.mjs",
     "preview": "vite preview",
     "test": "cross-env NODE_OPTIONS=--max-old-space-size=8192 vitest",
     "test:unit": "cross-env NODE_OPTIONS=--max-old-space-size=8192 vitest run",

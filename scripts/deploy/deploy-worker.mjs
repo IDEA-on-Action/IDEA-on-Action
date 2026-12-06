@@ -71,6 +71,12 @@ if (!/No migrations to apply/.test(mig.out)) {
 }
 console.log('원격 마이그레이션: 적용할 것 없음');
 
+// 3-1. 쿼리 대조 테스트가 보는 운영 표 구조 복사본이 낡았는지 본다(경고만 하고 배포는 계속한다)
+const snap = run('node', [path.join(ROOT, 'scripts', 'guards', 'snapshot-prod-schema.mjs'), '--check']);
+if (snap.status === 0) console.log('운영 표 구조 복사본: 최신');
+else if (snap.status === 1) console.log(`경고: 운영 표 구조가 테스트의 복사본과 다릅니다. 배포 뒤 \`npm run schema:snapshot\` 으로 갱신하세요.\n${snap.out}`);
+else console.log(`경고: 운영 표 구조 복사본을 확인하지 못했습니다(미측정).\n${snap.err || snap.out}`);
+
 if (checkOnly) {
   console.log('확인 완료(--check): 배포하지 않았습니다.');
   process.exit(0);
