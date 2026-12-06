@@ -3,7 +3,7 @@
   "typescript": "5.8.3",
   "projects": {
     "tsconfig.app.json": {
-      "total": 208,
+      "total": 207,
       "files": {
         "src/components/a11y/Announcer.tsx": 1,
         "src/components/admin/charts/PaymentMethodChart.tsx": 2,
@@ -57,7 +57,7 @@
         "src/hooks/media/useMediaUpload.ts": 3,
         "src/hooks/payments/useOrders.ts": 1,
         "src/hooks/realtime/useRealtimeDashboard.ts": 1,
-        "src/hooks/useCRUD.ts": 3,
+        "src/hooks/useCRUD.ts": 2,
         "src/lib/analytics.ts": 1,
         "src/lib/editor/extensions.ts": 4,
         "src/lib/errors.ts": 3,

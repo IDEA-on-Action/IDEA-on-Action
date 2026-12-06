@@ -48,6 +48,25 @@ import type { BlogCategory } from '@/types/cms/cms.types'
 // COMPONENT
 // =====================================================
 
+// 서버에 카테고리 저장 경로가 생기기 전까지 쓰기 동작을 막는다
+const CAN_WRITE = false
+
+/** 서버 항목(post_count, created_at)을 화면 타입으로 옮겨 담는다. 서버에 없는 칸은 기본값 */
+function toBlogCategory(row: Record<string, unknown>): BlogCategory {
+  const text = (value: unknown) => (typeof value === 'string' ? value : '')
+  return {
+    id: text(row.id),
+    name: text(row.name),
+    slug: text(row.slug),
+    description: typeof row.description === 'string' ? row.description : null,
+    color: text(row.color) || '#3b82f6',
+    icon: text(row.icon) || 'folder',
+    postCount: Number(row.post_count ?? row.postCount ?? 0) || 0,
+    createdAt: text(row.created_at ?? row.createdAt),
+    updatedAt: text(row.updated_at ?? row.updatedAt),
+  }
+}
+
 export default function AdminBlogCategories() {
   // ========================================
   // State Management
@@ -66,6 +85,9 @@ export default function AdminBlogCategories() {
 
   const crud = useCRUD<BlogCategory>({
     table: 'blog_categories',
+    // 서버의 카테고리 경로는 /api/v1/blog/categories 이고 조회만 있다
+    endpoint: 'blog/categories',
+    mapRow: toBlogCategory,
     queryKey: 'cms-blog-categories',
     orderBy: { column: 'created_at', ascending: false },
   })
@@ -74,10 +96,7 @@ export default function AdminBlogCategories() {
     data: rawData,
     isLoading,
     error,
-  } = crud.useList({
-    search: debouncedSearch,
-    searchColumns: ['name', 'description'],
-  })
+  } = crud.useList()
 
   // ========================================
   // Data Filtering
@@ -86,7 +105,14 @@ export default function AdminBlogCategories() {
   const filteredData = useMemo(() => {
     if (!rawData?.data) return []
 
+    // 서버가 검색 인자를 처리하지 않으므로 화면에서 거른다
+    const keyword = debouncedSearch.trim().toLowerCase()
+
     return rawData.data.filter((item) => {
+      if (keyword && !`${item.name} ${item.description ?? ''}`.toLowerCase().includes(keyword)) {
+        return false
+      }
+
       // Post count filter
       const postCount = item.postCount ?? 0
       if (postCountFilter === 'zero' && postCount !== 0) return false
@@ -96,7 +122,7 @@ export default function AdminBlogCategories() {
 
       return true
     })
-  }, [rawData?.data, postCountFilter])
+  }, [rawData?.data, postCountFilter, debouncedSearch])
 
   // ========================================
   // Statistics
@@ -276,11 +302,17 @@ export default function AdminBlogCategories() {
               블로그 카테고리를 생성하고 관리합니다
             </p>
           </div>
-          <Button onClick={handleCreate}>
+          <Button onClick={handleCreate} disabled={!CAN_WRITE}>
             <Plus className="h-4 w-4 mr-2" />
             새 카테고리
           </Button>
         </div>
+
+        {!CAN_WRITE && (
+          <p className="rounded-md border bg-muted px-4 py-3 text-sm text-muted-foreground">
+            지금은 조회만 할 수 있어요. 서버에 저장 기능이 추가되면 등록, 수정, 삭제를 쓸 수 있어요.
+          </p>
+        )}
 
         {/* Statistics Cards */}
         <div className="grid gap-4 md:grid-cols-4">
@@ -378,7 +410,7 @@ export default function AdminBlogCategories() {
                     : '등록된 카테고리가 없습니다'}
                 </p>
                 {!searchTerm && postCountFilter === 'all' && (
-                  <Button onClick={handleCreate} className="mt-4">
+                  <Button onClick={handleCreate} className="mt-4" disabled={!CAN_WRITE}>
                     <Plus className="h-4 w-4 mr-2" />
                     첫 카테고리 만들기
                   </Button>
@@ -388,8 +420,8 @@ export default function AdminBlogCategories() {
               <DataTable
                 columns={columns}
                 data={filteredData}
-                onEdit={handleEdit}
-                onDelete={handleDelete}
+                onEdit={CAN_WRITE ? handleEdit : undefined}
+                onDelete={CAN_WRITE ? handleDelete : undefined}
               />
             )}
           </CardContent>

@@ -75,6 +75,16 @@ export interface UseCRUDOptions<T extends BaseEntity> {
 
   /** Enable/disable queries globally */
   enabled?: boolean;
+
+  /**
+   * 서버 경로가 표 이름과 다를 때 직접 지정한다 (예: 'blog/categories' -> /api/v1/blog/categories)
+   */
+  endpoint?: string;
+
+  /**
+   * 목록 응답의 각 항목을 화면 타입으로 옮겨 담는다 (서버 칸 이름이 화면과 다를 때)
+   */
+  mapRow?: (row: Record<string, unknown>) => T;
 }
 
 /**
@@ -178,7 +188,7 @@ function tableToEndpoint(table: string): string {
 export function useCRUD<T extends BaseEntity>(options: UseCRUDOptions<T>) {
   const queryClient = useQueryClient();
   const { workersTokens } = useAuth();
-  const endpoint = tableToEndpoint(options.table);
+  const endpoint = options.endpoint ?? tableToEndpoint(options.table);
 
   // ===================================================================
   // 1. useList - Paginated list with filters
@@ -244,9 +254,10 @@ export function useCRUD<T extends BaseEntity>(options: UseCRUDOptions<T>) {
             return null;
           }
 
-          const count = data?.count || 0;
+          const rows = (data?.data || []) as unknown as Record<string, unknown>[];
+          const count = data?.count || rows.length;
           return {
-            data: (data?.data || []) as T[],
+            data: options.mapRow ? rows.map(options.mapRow) : (rows as unknown as T[]),
             count,
             page: params?.page || 1,
             perPage: params?.perPage || 20,

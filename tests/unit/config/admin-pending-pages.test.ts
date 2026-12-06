@@ -14,10 +14,10 @@ describe('getAdminPendingPage', () => {
     }
   });
 
-  it('하위 경로만 준비 중인 경우 상위 경로는 포함하지 않는다', () => {
-    expect(getAdminPendingPage('/admin/blog/categories')).toBeDefined();
+  it('더 긴 경로가 먼저 맞는다', () => {
     expect(getAdminPendingPage('/admin/blog')).toBeUndefined();
-    expect(getAdminPendingPage('/admin/blog/new')).toBeUndefined();
+    expect(getAdminPendingPage('/admin/blog/categories')).toBeUndefined();
+    expect(getAdminPendingPage('/admin/prompt-templates/1')).toBeDefined();
   });
 
   it('이름의 앞부분만 같은 경로는 포함하지 않는다', () => {
