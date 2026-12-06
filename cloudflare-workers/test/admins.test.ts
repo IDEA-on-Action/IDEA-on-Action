@@ -1,38 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { Hono } from 'hono';
-import * as jose from 'jose';
 import admins from '../src/handlers/api/admins';
 import type { AppType } from '../src/types';
-
-const JWT_SECRET = 'test-secret';
-
-type AdminRow = { user_id: string; role: string | null; is_super_admin: number | null };
-
-/** 핸들러가 쓰는 쿼리만 흉내 내는 D1 대역 */
-function createFakeDb(rows: AdminRow[], fail = false) {
-  const statement = (sql: string, params: unknown[] = []) => ({
-    bind: (...bound: unknown[]) => statement(sql, bound),
-    async first() {
-      if (fail) throw new Error('D1 오류');
-      if (!sql.includes('FROM admins WHERE user_id = ?')) throw new Error(`예상하지 못한 쿼리: ${sql}`);
-      return rows.find((r) => r.user_id === params[0]) ?? null;
-    },
-  });
-  return { prepare: (sql: string) => statement(sql) };
-}
-
-async function token(sub: string, secret = JWT_SECRET) {
-  return new jose.SignJWT({ sub, email: `${sub}@example.com` })
-    .setProtectedHeader({ alg: 'HS256' })
-    .setIssuedAt()
-    .setExpirationTime('1h')
-    .sign(new TextEncoder().encode(secret));
-}
+import { createFakeDb, createState, type AdminRow } from './helpers/fake-d1';
+import { JWT_SECRET, token } from './helpers/token';
 
 function call(rows: AdminRow[], headers: Record<string, string> = {}, fail = false) {
   const app = new Hono<AppType>();
   app.route('/api/v1/admins', admins);
-  return app.request('/api/v1/admins/me', { headers }, { DB: createFakeDb(rows, fail), JWT_SECRET } as never);
+  return app.request('/api/v1/admins/me', { headers }, { DB: createFakeDb(createState({ admins: rows, fail })), JWT_SECRET } as never);
 }
 
 describe('GET /api/v1/admins/me', () => {
@@ -48,7 +24,7 @@ describe('GET /api/v1/admins/me', () => {
   });
 
   it('다른 비밀값으로 서명한 토큰은 401 이다', async () => {
-    const res = await call(rows, { Authorization: `Bearer ${await token('u-admin', 'other')}` });
+    const res = await call(rows, { Authorization: `Bearer ${await token('u-admin', {}, 'other')}` });
     expect(res.status).toBe(401);
   });
 
