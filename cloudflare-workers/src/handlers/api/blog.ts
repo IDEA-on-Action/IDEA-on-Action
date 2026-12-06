@@ -5,8 +5,15 @@
 
 import { Hono } from 'hono';
 import { AppType } from '../../types';
+import { requireAdmin, requireAuth } from '../../middleware/auth';
 
 const blog = new Hono<AppType>();
+
+/** 읽는 시간(분). 화면은 read_time 으로 보내고 표의 열은 reading_time 이다. */
+function readingTime(body: Record<string, unknown>): number | null {
+  const value = body.reading_time ?? body.read_time;
+  return typeof value === 'number' && Number.isFinite(value) ? Math.round(value) : null;
+}
 
 // 블로그 포스트 타입
 interface BlogPost {
@@ -242,13 +249,8 @@ blog.get('/tags', async (c) => {
 });
 
 // POST /api/v1/blog/posts - 포스트 생성 (관리자)
-blog.post('/posts', async (c) => {
+blog.post('/posts', requireAuth, requireAdmin, async (c) => {
   const db = c.env.DB;
-  const user = c.get('user');
-
-  if (!user) {
-    return c.json({ error: '인증이 필요합니다' }, 401);
-  }
 
   try {
     const body = await c.req.json();
@@ -257,22 +259,20 @@ blog.post('/posts', async (c) => {
 
     await db
       .prepare(`
-        INSERT INTO blog_posts (id, slug, title, title_ko, content, content_ko, excerpt, excerpt_ko, featured_image, status, category_id, author_id, published_at, view_count, created_at, updated_at)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?)
+        INSERT INTO blog_posts (id, slug, title, content, excerpt, featured_image, status, category_id, author_id, reading_time, published_at, view_count, created_at, updated_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?)
       `)
       .bind(
         id,
         body.slug,
         body.title,
-        body.title_ko || body.title,
         body.content || '',
-        body.content_ko || body.content || '',
         body.excerpt || null,
-        body.excerpt_ko || body.excerpt || null,
         body.featured_image || null,
         body.status || 'draft',
         body.category_id || null,
-        user.id,
+        c.get('auth')!.userId,
+        readingTime(body),
         body.status === 'published' ? now : null,
         now,
         now
@@ -302,14 +302,9 @@ blog.post('/posts', async (c) => {
 });
 
 // PATCH /api/v1/blog/posts/:id - 포스트 수정 (관리자)
-blog.patch('/posts/:id', async (c) => {
+blog.patch('/posts/:id', requireAuth, requireAdmin, async (c) => {
   const db = c.env.DB;
-  const user = c.get('user');
   const { id } = c.req.param();
-
-  if (!user) {
-    return c.json({ error: '인증이 필요합니다' }, 401);
-  }
 
   try {
     const body = await c.req.json();
@@ -318,9 +313,9 @@ blog.patch('/posts/:id', async (c) => {
     const updates: string[] = ['updated_at = ?'];
     const values: (string | number | null)[] = [now];
 
+    // blog_posts 표에 있는 열만 받는다 (title_ko 같은 한국어 전용 열은 표에 없다)
     const allowedFields = [
-      'slug', 'title', 'title_ko', 'content', 'content_ko',
-      'excerpt', 'excerpt_ko', 'featured_image', 'status', 'category_id'
+      'slug', 'title', 'content', 'excerpt', 'featured_image', 'status', 'category_id'
     ];
 
     for (const field of allowedFields) {
@@ -328,6 +323,12 @@ blog.patch('/posts/:id', async (c) => {
         updates.push(`${field} = ?`);
         values.push(body[field]);
       }
+    }
+
+    const minutes = readingTime(body);
+    if (minutes !== null) {
+      updates.push('reading_time = ?');
+      values.push(minutes);
     }
 
     // 상태가 published로 변경되면 published_at 설정
@@ -376,14 +377,9 @@ blog.patch('/posts/:id', async (c) => {
 });
 
 // DELETE /api/v1/blog/posts/:id - 포스트 삭제
-blog.delete('/posts/:id', async (c) => {
+blog.delete('/posts/:id', requireAuth, requireAdmin, async (c) => {
   const db = c.env.DB;
-  const user = c.get('user');
   const { id } = c.req.param();
-
-  if (!user) {
-    return c.json({ error: '인증이 필요합니다' }, 401);
-  }
 
   try {
     // Soft delete

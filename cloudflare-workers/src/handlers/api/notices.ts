@@ -5,8 +5,27 @@
 
 import { Hono } from 'hono';
 import { AppType } from '../../types';
+import { requireAdmin, requireAuth } from '../../middleware/auth';
 
 const notices = new Hono<AppType>();
+
+/**
+ * notices 표의 type 열이 받는 값(CHECK 제약)으로 맞춘다.
+ * 화면은 info, warning, urgent, maintenance 를 보내므로 표의 값으로 옮긴다. 모르는 값이면 null 이다.
+ */
+const NOTICE_TYPES: Record<string, string> = {
+  general: 'general',
+  important: 'important',
+  maintenance: 'maintenance',
+  update: 'update',
+  info: 'general',
+  warning: 'important',
+  urgent: 'important',
+};
+
+function noticeType(value: unknown): string | null {
+  return typeof value === 'string' ? NOTICE_TYPES[value] ?? null : null;
+}
 
 // 공지사항 타입 (D1 스키마 매칭)
 interface Notice {
@@ -127,13 +146,8 @@ notices.get('/:id', async (c) => {
 });
 
 // POST /api/v1/notices - 공지사항 생성 (관리자)
-notices.post('/', async (c) => {
+notices.post('/', requireAuth, requireAdmin, async (c) => {
   const db = c.env.DB;
-  const user = c.get('user');
-
-  if (!user) {
-    return c.json({ error: '인증이 필요합니다' }, 401);
-  }
 
   try {
     const body = await c.req.json();
@@ -147,9 +161,14 @@ notices.post('/', async (c) => {
     const status = body.status || (body.is_published ? 'published' : 'draft');
     const publishedAt = status === 'published' ? now : null;
 
+    const type = noticeType(body.type ?? 'general');
+    if (!type) {
+      return c.json({ error: '공지 종류가 올바르지 않습니다' }, 400);
+    }
+
     await db
       .prepare(`
-        INSERT INTO notices (id, title, slug, content, type, priority, status, is_pinned, view_count, published_at, expires_at, created_at, updated_at)
+        INSERT INTO notices (id, title, slug, content, author_id, type, status, is_pinned, view_count, published_at, expires_at, created_at, updated_at)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, ?, ?)
       `)
       .bind(
@@ -157,8 +176,8 @@ notices.post('/', async (c) => {
         body.title,
         slug,
         body.content || '',
-        body.type || 'general',
-        body.priority || 'normal',
+        c.get('auth')!.userId,
+        type,
         status,
         body.is_pinned ? 1 : 0,
         publishedAt,
@@ -181,14 +200,9 @@ notices.post('/', async (c) => {
 });
 
 // PATCH /api/v1/notices/:id - 공지사항 수정 (관리자)
-notices.patch('/:id', async (c) => {
+notices.patch('/:id', requireAuth, requireAdmin, async (c) => {
   const db = c.env.DB;
-  const user = c.get('user');
   const { id } = c.req.param();
-
-  if (!user) {
-    return c.json({ error: '인증이 필요합니다' }, 401);
-  }
 
   try {
     const body = await c.req.json();
@@ -197,8 +211,9 @@ notices.patch('/:id', async (c) => {
     const updates: string[] = ['updated_at = ?'];
     const values: (string | number | null)[] = [now];
 
+    // notices 표에 있는 열만 받는다 (priority 는 표에 없다)
     const allowedFields = [
-      'title', 'slug', 'content', 'type', 'priority', 'status', 'is_pinned', 'expires_at'
+      'title', 'slug', 'content', 'type', 'status', 'is_pinned', 'expires_at'
     ];
 
     for (const field of allowedFields) {
@@ -206,6 +221,12 @@ notices.patch('/:id', async (c) => {
         updates.push(`${field} = ?`);
         if (field === 'is_pinned') {
           values.push(body[field] ? 1 : 0);
+        } else if (field === 'type') {
+          const type = noticeType(body.type);
+          if (!type) {
+            return c.json({ error: '공지 종류가 올바르지 않습니다' }, 400);
+          }
+          values.push(type);
         } else {
           values.push(body[field]);
         }
@@ -245,14 +266,9 @@ notices.patch('/:id', async (c) => {
 });
 
 // DELETE /api/v1/notices/:id - 공지사항 삭제
-notices.delete('/:id', async (c) => {
+notices.delete('/:id', requireAuth, requireAdmin, async (c) => {
   const db = c.env.DB;
-  const user = c.get('user');
   const { id } = c.req.param();
-
-  if (!user) {
-    return c.json({ error: '인증이 필요합니다' }, 401);
-  }
 
   try {
     await db.prepare('DELETE FROM notices WHERE id = ?').bind(id).run();

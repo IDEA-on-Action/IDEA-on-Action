@@ -111,10 +111,6 @@ users.patch('/me/profile', requireAuth, async (c) => {
         updates.push('bio = ?');
         values.push(body.bio);
       }
-      if (body.phone !== undefined) {
-        updates.push('phone = ?');
-        values.push(body.phone);
-      }
       if (body.company !== undefined) {
         updates.push('company = ?');
         values.push(body.company);
@@ -150,20 +146,27 @@ users.patch('/me/profile', requireAuth, async (c) => {
       const id = crypto.randomUUID();
       await db
         .prepare(`
-          INSERT INTO user_profiles (id, user_id, bio, phone, company, job_title, website, social_links, preferences)
-          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+          INSERT INTO user_profiles (id, user_id, bio, company, job_title, website, social_links, preferences)
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?)
         `)
         .bind(
           id,
           auth.userId,
           body.bio || null,
-          body.phone || null,
           body.company || null,
           body.job_title || null,
           body.website || null,
           body.social_links ? JSON.stringify(body.social_links) : null,
           body.preferences ? JSON.stringify(body.preferences) : null
         )
+        .run();
+    }
+
+    // 전화번호는 user_profiles 가 아니라 users 표에 있다
+    if (body.phone !== undefined) {
+      await db
+        .prepare("UPDATE users SET phone = ?, updated_at = datetime('now') WHERE id = ?")
+        .bind(body.phone || null, auth.userId)
         .run();
     }
 

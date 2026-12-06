@@ -5,8 +5,29 @@
 
 import { Hono } from 'hono';
 import { AppType } from '../../types';
+import { requireAdmin, requireAuth } from '../../middleware/auth';
 
 const services = new Hono<AppType>();
+
+function textOf(value: unknown): string {
+  return typeof value === 'string' ? value.trim() : '';
+}
+
+/** 주소에 쓸 slug. 화면은 slug 를 보내지 않으므로 이름에서 만들고, 겹치지 않게 id 앞부분을 붙인다. */
+function slugOf(title: string, id: string): string {
+  const base = title.toLowerCase().replace(/[^a-z0-9가-힣]+/g, '-').replace(/^-|-$/g, '');
+  return `${base || 'service'}-${id.slice(0, 8)}`;
+}
+
+function jsonObject(value: string | null | undefined): Record<string, unknown> {
+  if (!value) return {};
+  try {
+    const parsed: unknown = JSON.parse(value);
+    return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? (parsed as Record<string, unknown>) : {};
+  } catch {
+    return {};
+  }
+}
 
 // 서비스 타입 정의
 interface Service {
@@ -238,13 +259,8 @@ services.get('/categories/:id/count', async (c) => {
 });
 
 // POST /api/v1/services - 서비스 생성 (관리자 전용)
-services.post('/', async (c) => {
+services.post('/', requireAuth, requireAdmin, async (c) => {
   const db = c.env.DB;
-  const user = c.get('user');
-
-  if (!user) {
-    return c.json({ error: '인증이 필요합니다' }, 401);
-  }
 
   // TODO: 관리자 권한 확인
 
@@ -253,23 +269,27 @@ services.post('/', async (c) => {
     const now = new Date().toISOString();
     const id = crypto.randomUUID();
 
+    const title = textOf(body.title) || textOf(body.name);
+    if (!title) {
+      return c.json({ error: '서비스 이름이 필요합니다' }, 400);
+    }
+
     await db
       .prepare(`
-        INSERT INTO services (id, slug, name, name_ko, description, description_ko, price, currency, status, features, metrics, category_id, image_url, created_at, updated_at)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        INSERT INTO services (id, slug, title, description, price, currency, status, features, images, metadata, category_id, image_url, created_at, updated_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       `)
       .bind(
         id,
-        body.slug,
-        body.name,
-        body.name_ko || body.name,
+        textOf(body.slug) || slugOf(title, id),
+        title,
         body.description || '',
-        body.description_ko || body.description || '',
         body.price || 0,
         body.currency || 'KRW',
         body.status || 'draft',
         JSON.stringify(body.features || []),
-        JSON.stringify(body.metrics || {}),
+        JSON.stringify(body.images || []),
+        body.metrics ? JSON.stringify({ metrics: body.metrics }) : null,
         body.category_id || null,
         body.image_url || null,
         now,
@@ -290,14 +310,9 @@ services.post('/', async (c) => {
 });
 
 // PATCH /api/v1/services/:id - 서비스 수정 (관리자 전용)
-services.patch('/:id', async (c) => {
+services.patch('/:id', requireAuth, requireAdmin, async (c) => {
   const db = c.env.DB;
-  const user = c.get('user');
   const { id } = c.req.param();
-
-  if (!user) {
-    return c.json({ error: '인증이 필요합니다' }, 401);
-  }
 
   try {
     const body = await c.req.json();
@@ -307,21 +322,34 @@ services.patch('/:id', async (c) => {
     const updates: string[] = [];
     const values: (string | number | null)[] = [];
 
+    // services 표에 있는 열만 받는다. 이름 열은 title 이고, 예전 이름인 name 도 받아 준다.
+    if (body.title === undefined && body.name !== undefined) {
+      body.title = body.name;
+    }
     const allowedFields = [
-      'slug', 'name', 'name_ko', 'description', 'description_ko',
-      'price', 'currency', 'status', 'features', 'metrics',
-      'category_id', 'image_url'
+      'slug', 'title', 'description', 'price', 'currency', 'status',
+      'features', 'images', 'category_id', 'image_url'
     ];
 
     for (const field of allowedFields) {
       if (body[field] !== undefined) {
         updates.push(`${field} = ?`);
-        if (field === 'features' || field === 'metrics') {
+        if (field === 'features' || field === 'images') {
           values.push(JSON.stringify(body[field]));
         } else {
           values.push(body[field]);
         }
       }
+    }
+
+    // metrics 는 metadata(JSON) 안에 담는다. 이미 있는 다른 값은 지우지 않는다.
+    if (body.metrics !== undefined) {
+      const current = await db
+        .prepare('SELECT metadata FROM services WHERE id = ?')
+        .bind(id)
+        .first<{ metadata: string | null }>();
+      updates.push('metadata = ?');
+      values.push(JSON.stringify({ ...jsonObject(current?.metadata), metrics: body.metrics }));
     }
 
     if (updates.length === 0) {
@@ -350,14 +378,9 @@ services.patch('/:id', async (c) => {
 });
 
 // DELETE /api/v1/services/:id - 서비스 삭제 (관리자 전용)
-services.delete('/:id', async (c) => {
+services.delete('/:id', requireAuth, requireAdmin, async (c) => {
   const db = c.env.DB;
-  const user = c.get('user');
   const { id } = c.req.param();
-
-  if (!user) {
-    return c.json({ error: '인증이 필요합니다' }, 401);
-  }
 
   try {
     // Soft delete (status를 archived로 변경)
