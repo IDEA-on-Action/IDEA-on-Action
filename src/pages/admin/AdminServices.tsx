@@ -70,7 +70,9 @@ export default function AdminServices() {
       if (error) throw new Error(error)
 
       // 클라이언트 사이드 검색 필터링 (Workers API에서 검색 미지원 시)
-      let filteredData = (data as ServiceWithCategory[]) || []
+      // 서버 응답은 { data: [...], meta } 이다
+      const body = data as { data?: ServiceWithCategory[] } | ServiceWithCategory[] | null
+      let filteredData = (Array.isArray(body) ? body : body?.data) || []
       if (search) {
         const searchLower = search.toLowerCase()
         filteredData = filteredData.filter(

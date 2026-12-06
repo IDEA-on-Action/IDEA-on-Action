@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { setUser as setSentryUser } from '@/lib/sentry';
+import { decodeJwtPayload } from '@/lib/jwt-payload';
 
 // Workers 인증 토큰 저장 키
 const WORKERS_TOKEN_KEY = 'workers_auth_tokens';
@@ -40,14 +41,7 @@ interface JwtPayload {
  * JWT 페이로드에서 사용자 정보 추출
  */
 function parseJwtPayload(token: string): JwtPayload | null {
-  try {
-    const parts = token.split('.');
-    if (parts.length !== 3) return null;
-    const payload = JSON.parse(atob(parts[1]));
-    return payload;
-  } catch {
-    return null;
-  }
+  return decodeJwtPayload<JwtPayload>(token);
 }
 
 /**
