@@ -126,7 +126,8 @@ export function useRealtimeServiceStatus(
   } = options;
 
   const queryClient = useQueryClient();
-  const { user } = useAuth();
+  const { workersTokens } = useAuth();
+  const accessToken = workersTokens?.accessToken;
   const wsRef = useRef<WebSocket | null>(null);
   const reconnectTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const previousStatusRef = useRef<Map<ServiceId, HealthStatus>>(new Map());
@@ -198,7 +199,7 @@ export function useRealtimeServiceStatus(
       : 'service-status-all';
 
     // Workers WebSocket 연결
-    const ws = realtimeApi.connect(roomId, user?.id);
+    const ws = realtimeApi.connect(roomId, accessToken);
     wsRef.current = ws;
 
     ws.onopen = () => {
@@ -298,7 +299,7 @@ export function useRealtimeServiceStatus(
     };
   }, [
     serviceId,
-    user?.id,
+    accessToken,
     autoReconnect,
     maxReconnectAttempts,
     reconnectInterval,

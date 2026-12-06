@@ -181,7 +181,7 @@ describe('useNotifications', () => {
       renderHook(() => useNotifications(), { wrapper });
 
       await waitFor(() => {
-        expect(realtimeApi.connect).toHaveBeenCalledWith('notifications-user-123', 'user-123');
+        expect(realtimeApi.connect).toHaveBeenCalledWith('notifications-user-123', 'test-token');
       });
     });
 

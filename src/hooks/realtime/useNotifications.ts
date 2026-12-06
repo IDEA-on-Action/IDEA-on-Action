@@ -41,6 +41,7 @@ export interface UseNotificationsReturn {
 export function useNotifications(): UseNotificationsReturn {
   const { user, workersTokens } = useAuth()
   const queryClient = useQueryClient()
+  const accessToken = workersTokens?.accessToken
 
   // 알림 목록 조회
   const {
@@ -75,9 +76,10 @@ export function useNotifications(): UseNotificationsReturn {
 
   // 실시간 구독 (Workers WebSocket)
   useEffect(() => {
-    if (!user) return
+    // 서버가 로그인 토큰으로 본인 확인을 하므로 토큰이 없으면 연결하지 않는다
+    if (!user || !accessToken) return
 
-    const ws = realtimeApi.connect(`notifications-${user.id}`, user.id)
+    const ws = realtimeApi.connect(`notifications-${user.id}`, accessToken)
 
     ws.onmessage = (event) => {
       try {
@@ -97,7 +99,7 @@ export function useNotifications(): UseNotificationsReturn {
     return () => {
       ws.close()
     }
-  }, [user, queryClient])
+  }, [user, accessToken, queryClient])
 
   // 알림 읽음 처리
   const markAsReadMutation = useMutation({

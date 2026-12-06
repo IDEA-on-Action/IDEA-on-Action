@@ -71,6 +71,12 @@ export async function corsMiddleware(c: Context<AppType>, next: Next) {
   // 응답에 CORS 헤더 추가
   await next();
 
+  // WebSocket 업그레이드 응답(101)은 헤더를 고칠 수 없다. 고치려 하면 예외가 나서 연결이 500 으로 끝난다.
+  // 브라우저는 WebSocket 연결에 CORS 헤더를 쓰지 않으므로 건너뛴다.
+  if (c.res.status === 101 || (c.res as Response & { webSocket?: unknown }).webSocket) {
+    return;
+  }
+
   // 모든 응답에 CORS 헤더 적용
   Object.entries(corsHeaders).forEach(([key, value]) => {
     c.res.headers.set(key, value);

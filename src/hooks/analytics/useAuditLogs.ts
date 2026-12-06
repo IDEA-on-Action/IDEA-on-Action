@@ -280,7 +280,7 @@ export function useRealtimeAuditLogs(
 
       // WebSocket 연결로 실시간 감사 로그 수신
       if (user) {
-        const ws = realtimeApi.connect(`audit-logs-${user.id}`, user.id);
+        const ws = realtimeApi.connect(`audit-logs-${user.id}`, workersTokens?.accessToken);
 
         ws.onmessage = (event) => {
           try {

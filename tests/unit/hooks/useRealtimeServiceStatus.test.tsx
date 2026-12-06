@@ -79,7 +79,7 @@ describe('useRealtimeServiceStatus', () => {
       );
 
       expect(result.current).toBeDefined();
-      expect(realtimeApi.connect).toHaveBeenCalledWith('service-status-minu-build', 'user-123');
+      expect(realtimeApi.connect).toHaveBeenCalledWith('service-status-minu-build', 'test-token');
     });
   });
 
