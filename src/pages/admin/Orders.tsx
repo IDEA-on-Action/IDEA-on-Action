@@ -40,7 +40,8 @@ import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Package, Loader2, AlertCircle } from 'lucide-react'
 import type { OrderWithItems } from '@/types/shared/database'
 
-type OrderStatus = 'pending' | 'confirmed' | 'processing' | 'shipped' | 'delivered' | 'cancelled' | 'refunded'
+// 운영 orders 표의 status 열이 받는 값과 같다
+type OrderStatus = 'pending' | 'confirmed' | 'processing' | 'completed' | 'cancelled' | 'refunded'
 
 export default function AdminOrders() {
   const { data: orders, isLoading, error } = useAdminOrders()
@@ -231,8 +232,7 @@ export default function AdminOrders() {
                               <SelectItem value="pending">결제 대기</SelectItem>
                               <SelectItem value="confirmed">주문 확인</SelectItem>
                               <SelectItem value="processing">처리 중</SelectItem>
-                              <SelectItem value="shipped">배송 중</SelectItem>
-                              <SelectItem value="delivered">배송 완료</SelectItem>
+                              <SelectItem value="completed">완료</SelectItem>
                               <SelectItem value="cancelled">취소됨</SelectItem>
                               <SelectItem value="refunded">환불됨</SelectItem>
                             </SelectContent>

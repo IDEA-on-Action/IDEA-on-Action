@@ -193,7 +193,8 @@ export function useAdminOrders() {
 // 6. 관리자: 주문 상태 변경 (PATCH - Admin)
 // ===================================================================
 
-type OrderStatus = 'pending' | 'confirmed' | 'processing' | 'shipped' | 'delivered' | 'cancelled' | 'refunded'
+// 운영 orders 표의 status 열이 받는 값과 같다
+type OrderStatus = 'pending' | 'confirmed' | 'processing' | 'completed' | 'cancelled' | 'refunded'
 
 interface UpdateOrderStatusParams {
   orderId: string

@@ -48,8 +48,7 @@ export function OrderFilter({
           <SelectItem value="pending">결제 대기</SelectItem>
           <SelectItem value="confirmed">주문 확인</SelectItem>
           <SelectItem value="processing">처리 중</SelectItem>
-          <SelectItem value="shipped">배송 중</SelectItem>
-          <SelectItem value="delivered">배송 완료</SelectItem>
+          <SelectItem value="completed">완료</SelectItem>
           <SelectItem value="cancelled">취소됨</SelectItem>
           <SelectItem value="refunded">환불됨</SelectItem>
         </SelectContent>
