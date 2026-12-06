@@ -110,7 +110,8 @@ describe('useOrders', () => {
     vi.clearAllMocks();
     vi.mocked(useAuth).mockReturnValue({
       user: mockUser,
-      accessToken: mockAccessToken,
+      // 실제 useAuth 는 accessToken 을 직접 주지 않고 workersTokens 안에 담아 준다
+      workersTokens: { accessToken: mockAccessToken },
     } as ReturnType<typeof useAuth>);
   });
 
@@ -142,7 +143,7 @@ describe('useOrders', () => {
     });
 
     it('로그인하지 않은 경우 빈 배열을 반환해야 함', async () => {
-      vi.mocked(useAuth).mockReturnValue({ user: null, accessToken: null } as ReturnType<typeof useAuth>);
+      vi.mocked(useAuth).mockReturnValue({ user: null, workersTokens: null } as ReturnType<typeof useAuth>);
 
       const { result } = renderHook(() => useOrders(), { wrapper });
 
@@ -215,7 +216,7 @@ describe('useOrders', () => {
     });
 
     it('로그인하지 않은 경우 에러를 발생시켜야 함', async () => {
-      vi.mocked(useAuth).mockReturnValue({ user: null, accessToken: null } as ReturnType<typeof useAuth>);
+      vi.mocked(useAuth).mockReturnValue({ user: null, workersTokens: null } as ReturnType<typeof useAuth>);
 
       const { result } = renderHook(() => useCreateOrder(), { wrapper });
 
