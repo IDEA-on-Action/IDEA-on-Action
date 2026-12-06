@@ -200,8 +200,7 @@ describe('useIsAdmin', () => {
     expect(result.current.data).toBe(false);
   });
 
-  it('API 에러 발생 시 false를 반환해야 함', async () => {
-    // Setup - 인증된 상태
+  it('서버 오류(500)면 false 가 아니라 오류 상태가 되어야 함', async () => {
     vi.mocked(useAuth).mockReturnValue({
       user: mockWorkersUser as any,
       session: null,
@@ -218,31 +217,28 @@ describe('useIsAdmin', () => {
 
     const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
 
-    // Workers API 에러 응답 모킹
+    // callWorkersApi 의 실제 응답 모양: error 는 문자열, status 는 바깥에 있다
     vi.mocked(adminsApi.checkIsAdmin).mockResolvedValue({
       data: null,
-      error: { message: 'API Error', status: 500 },
+      error: 'API Error',
+      status: 500,
     });
 
-    // Execute
     const { result } = renderHook(() => useIsAdmin(), {
       wrapper: createWrapper(),
     });
 
-    // Assert
-    await waitFor(() => {
-      expect(result.current.isSuccess).toBe(true);
-    });
+    await waitFor(() => expect(result.current.isError).toBe(true), { timeout: 5000 });
 
-    expect(result.current.data).toBe(false);
-    // 에러 로그가 출력되어야 함
-    expect(consoleErrorSpy).toHaveBeenCalled();
+    // 확인하지 못한 것을 "관리자 아님"으로 돌리면 안 된다
+    expect(result.current.data).toBeUndefined();
+    // 실패하면 다시 시도한다 (처음 1회 + 재시도 2회)
+    expect(adminsApi.checkIsAdmin).toHaveBeenCalledTimes(3);
 
     consoleErrorSpy.mockRestore();
   });
 
-  it('API 호출 실패 시 false를 반환해야 함', async () => {
-    // Setup - 인증된 상태
+  it('네트워크 실패(status 0)면 오류 상태가 되어야 함', async () => {
     vi.mocked(useAuth).mockReturnValue({
       user: mockWorkersUser as any,
       session: null,
@@ -259,24 +255,81 @@ describe('useIsAdmin', () => {
 
     const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
 
-    // Workers API 예외 발생 모킹
-    vi.mocked(adminsApi.checkIsAdmin).mockRejectedValue(new Error('Network error'));
+    vi.mocked(adminsApi.checkIsAdmin).mockResolvedValue({
+      data: null,
+      error: 'Failed to fetch',
+      status: 0,
+    });
 
-    // Execute
     const { result } = renderHook(() => useIsAdmin(), {
       wrapper: createWrapper(),
     });
 
-    // Assert
-    await waitFor(() => {
-      expect(result.current.isSuccess).toBe(true);
-    });
-
-    expect(result.current.data).toBe(false);
-    // 에러 로그가 출력되어야 함
-    expect(consoleErrorSpy).toHaveBeenCalled();
+    await waitFor(() => expect(result.current.isError).toBe(true), { timeout: 5000 });
+    expect(result.current.data).toBeUndefined();
 
     consoleErrorSpy.mockRestore();
+  });
+
+  it('한 번 실패한 뒤 성공하면 관리자로 확인되어야 함', async () => {
+    vi.mocked(useAuth).mockReturnValue({
+      user: mockWorkersUser as any,
+      session: null,
+      loading: false,
+      workersUser: mockWorkersUser,
+      isAuthenticated: true,
+      getAccessToken: mockGetAccessToken,
+      signInWithGoogle: vi.fn(),
+      signInWithGithub: vi.fn(),
+      signInWithKakao: vi.fn(),
+      signInWithEmail: vi.fn(),
+      signOut: vi.fn(),
+    });
+
+    const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+
+    vi.mocked(adminsApi.checkIsAdmin)
+      .mockResolvedValueOnce({ data: null, error: 'Failed to fetch', status: 0 })
+      .mockResolvedValue({ data: { isAdmin: true, role: 'admin' }, error: null, status: 200 });
+
+    const { result } = renderHook(() => useIsAdmin(), {
+      wrapper: createWrapper(),
+    });
+
+    await waitFor(() => expect(result.current.isSuccess).toBe(true), { timeout: 5000 });
+    expect(result.current.data).toBe(true);
+
+    consoleErrorSpy.mockRestore();
+  });
+
+  it('서버가 권한 없음(403)으로 답하면 false를 반환해야 함', async () => {
+    vi.mocked(useAuth).mockReturnValue({
+      user: mockWorkersUser as any,
+      session: null,
+      loading: false,
+      workersUser: mockWorkersUser,
+      isAuthenticated: true,
+      getAccessToken: mockGetAccessToken,
+      signInWithGoogle: vi.fn(),
+      signInWithGithub: vi.fn(),
+      signInWithKakao: vi.fn(),
+      signInWithEmail: vi.fn(),
+      signOut: vi.fn(),
+    });
+
+    vi.mocked(adminsApi.checkIsAdmin).mockResolvedValue({
+      data: null,
+      error: '관리자 권한이 필요합니다',
+      status: 403,
+    });
+
+    const { result } = renderHook(() => useIsAdmin(), {
+      wrapper: createWrapper(),
+    });
+
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expect(result.current.data).toBe(false);
+    expect(adminsApi.checkIsAdmin).toHaveBeenCalledTimes(1);
   });
 
   it('매번 최신 데이터를 조회해야 함 (캐시 비활성화)', async () => {
