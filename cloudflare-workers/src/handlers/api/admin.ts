@@ -59,7 +59,7 @@ admin.get('/users/:userId/integration', async (c) => {
           s.status,
           sp.name as plan_name,
           sp.features as plan_features,
-          s.valid_until
+          s.current_period_end AS valid_until
         FROM subscriptions s
         LEFT JOIN subscription_plans sp ON s.plan_id = sp.id
         WHERE s.user_id = ?
@@ -174,7 +174,7 @@ admin.get('/users/:userId/subscription', async (c) => {
           s.plan_id,
           sp.name as plan_name,
           s.status,
-          s.valid_until,
+          s.current_period_end AS valid_until,
           sp.features
         FROM subscriptions s
         LEFT JOIN subscription_plans sp ON s.plan_id = sp.id

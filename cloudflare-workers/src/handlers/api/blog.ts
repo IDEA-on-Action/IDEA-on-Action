@@ -164,7 +164,7 @@ blog.get('/posts/:slug', async (c) => {
     const relatedPosts = post.category_id
       ? await db
           .prepare(`
-            SELECT id, slug, title, title_ko, featured_image, published_at
+            SELECT id, slug, title, featured_image, published_at
             FROM blog_posts
             WHERE category_id = ? AND id != ? AND status = 'published'
             ORDER BY published_at DESC

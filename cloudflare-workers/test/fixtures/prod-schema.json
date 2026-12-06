@@ -1,0 +1,1456 @@
+{
+ "source": "운영 D1 idea-on-action-db 의 sqlite_master",
+ "captured_at": "2026-12-06",
+ "objects": [
+  {
+   "type": "table",
+   "name": "users",
+   "sql": "CREATE TABLE users (\r\n  id TEXT PRIMARY KEY,\r\n  email TEXT UNIQUE NOT NULL,\r\n  password_hash TEXT,\r\n  display_name TEXT,\r\n  avatar_url TEXT,\r\n  phone TEXT,\r\n  is_migrated INTEGER DEFAULT 0,\r\n  migrated_at TEXT,\r\n  email_verified INTEGER DEFAULT 0,\r\n  phone_verified INTEGER DEFAULT 0,\r\n  is_active INTEGER DEFAULT 1,\r\n  last_login_at TEXT,\r\n  created_at TEXT NOT NULL DEFAULT (datetime('now')),\r\n  updated_at TEXT NOT NULL DEFAULT (datetime('now'))\r\n, password_salt TEXT, name TEXT)"
+  },
+  {
+   "type": "table",
+   "name": "user_profiles",
+   "sql": "CREATE TABLE user_profiles (\r\n  id TEXT PRIMARY KEY,\r\n  user_id TEXT NOT NULL UNIQUE,\r\n  bio TEXT,\r\n  company TEXT,\r\n  job_title TEXT,\r\n  website TEXT,\r\n  location TEXT,  -- JSON: { country, city, timezone }\r\n  social_links TEXT,  -- JSON: { github, twitter, linkedin }\r\n  preferences TEXT,  -- JSON: { theme, language, notifications }\r\n  created_at TEXT NOT NULL DEFAULT (datetime('now')),\r\n  updated_at TEXT NOT NULL DEFAULT (datetime('now')), avatar_url TEXT, display_name TEXT,\r\n  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE\r\n)"
+  },
+  {
+   "type": "table",
+   "name": "connected_accounts",
+   "sql": "CREATE TABLE connected_accounts (\r\n  id TEXT PRIMARY KEY,\r\n  user_id TEXT NOT NULL,\r\n  provider TEXT NOT NULL,  -- google, github, kakao, microsoft, apple\r\n  provider_account_id TEXT NOT NULL,\r\n  provider_email TEXT,\r\n  access_token_hash TEXT,\r\n  refresh_token_hash TEXT,\r\n  is_primary INTEGER DEFAULT 0,\r\n  connected_at TEXT NOT NULL DEFAULT (datetime('now')),\r\n  UNIQUE(user_id, provider),\r\n  UNIQUE(provider, provider_account_id),\r\n  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE\r\n)"
+  },
+  {
+   "type": "table",
+   "name": "admins",
+   "sql": "CREATE TABLE admins (\r\n  id TEXT PRIMARY KEY,\r\n  user_id TEXT NOT NULL UNIQUE,\r\n  role TEXT NOT NULL DEFAULT 'admin',  -- admin, super_admin\r\n  permissions TEXT,  -- JSON: 권한 목록\r\n  is_active INTEGER DEFAULT 1,\r\n  created_at TEXT NOT NULL DEFAULT (datetime('now')),\r\n  updated_at TEXT NOT NULL DEFAULT (datetime('now')), email TEXT, is_super_admin INTEGER DEFAULT 0,\r\n  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE\r\n)"
+  },
+  {
+   "type": "table",
+   "name": "oauth_clients",
+   "sql": "CREATE TABLE oauth_clients (\r\n  id TEXT PRIMARY KEY,\r\n  client_id TEXT UNIQUE NOT NULL,\r\n  client_secret_hash TEXT NOT NULL,\r\n  client_name TEXT NOT NULL,\r\n  description TEXT,\r\n  redirect_uris TEXT NOT NULL,  -- JSON 배열\r\n  allowed_scopes TEXT NOT NULL,  -- JSON 배열\r\n  require_pkce INTEGER DEFAULT 1,\r\n  is_active INTEGER DEFAULT 1,\r\n  created_at TEXT NOT NULL DEFAULT (datetime('now')),\r\n  updated_at TEXT NOT NULL DEFAULT (datetime('now'))\r\n)"
+  },
+  {
+   "type": "table",
+   "name": "authorization_codes",
+   "sql": "CREATE TABLE authorization_codes (\r\n  id TEXT PRIMARY KEY,\r\n  code TEXT UNIQUE NOT NULL,\r\n  client_id TEXT NOT NULL,\r\n  user_id TEXT NOT NULL,\r\n  redirect_uri TEXT NOT NULL,\r\n  scope TEXT,  -- JSON 배열\r\n  code_challenge TEXT,\r\n  code_challenge_method TEXT,\r\n  expires_at TEXT NOT NULL,\r\n  used INTEGER DEFAULT 0,\r\n  created_at TEXT NOT NULL DEFAULT (datetime('now')),\r\n  FOREIGN KEY (client_id) REFERENCES oauth_clients(client_id),\r\n  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE\r\n)"
+  },
+  {
+   "type": "table",
+   "name": "oauth_refresh_tokens",
+   "sql": "CREATE TABLE oauth_refresh_tokens (\r\n  id TEXT PRIMARY KEY,\r\n  token_hash TEXT UNIQUE NOT NULL,\r\n  client_id TEXT NOT NULL,\r\n  user_id TEXT NOT NULL,\r\n  scope TEXT,\r\n  expires_at TEXT NOT NULL,\r\n  revoked INTEGER DEFAULT 0,\r\n  created_at TEXT NOT NULL DEFAULT (datetime('now')),\r\n  FOREIGN KEY (client_id) REFERENCES oauth_clients(client_id),\r\n  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE\r\n)"
+  },
+  {
+   "type": "table",
+   "name": "user_sessions",
+   "sql": "CREATE TABLE user_sessions (\r\n  id TEXT PRIMARY KEY,\r\n  user_id TEXT NOT NULL,\r\n  refresh_token_id TEXT,\r\n  device_info TEXT,  -- JSON\r\n  ip_address TEXT,\r\n  user_agent TEXT,\r\n  is_active INTEGER DEFAULT 1,\r\n  last_active_at TEXT,\r\n  expires_at TEXT NOT NULL,\r\n  created_at TEXT NOT NULL DEFAULT (datetime('now')),\r\n  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE\r\n)"
+  },
+  {
+   "type": "table",
+   "name": "login_attempts",
+   "sql": "CREATE TABLE login_attempts (\r\n  id TEXT PRIMARY KEY,\r\n  email TEXT NOT NULL,\r\n  ip_address TEXT,\r\n  user_agent TEXT,\r\n  success INTEGER DEFAULT 0,\r\n  failure_reason TEXT,\r\n  created_at TEXT NOT NULL DEFAULT (datetime('now'))\r\n, user_id TEXT)"
+  },
+  {
+   "type": "table",
+   "name": "audit_logs",
+   "sql": "CREATE TABLE audit_logs (\r\n  id TEXT PRIMARY KEY,\r\n  endpoint TEXT NOT NULL,\r\n  method TEXT NOT NULL,\r\n  user_id TEXT,\r\n  client_id TEXT,\r\n  request_params TEXT,  -- JSON\r\n  response_status INTEGER NOT NULL,\r\n  error_code TEXT,\r\n  error_message TEXT,\r\n  ip_address TEXT,\r\n  user_agent TEXT,\r\n  duration_ms INTEGER,\r\n  created_at TEXT NOT NULL DEFAULT (datetime('now'))\r\n)"
+  },
+  {
+   "type": "table",
+   "name": "service_categories",
+   "sql": "CREATE TABLE service_categories (\r\n  id TEXT PRIMARY KEY,\r\n  name TEXT NOT NULL,\r\n  slug TEXT UNIQUE NOT NULL,\r\n  description TEXT,\r\n  icon TEXT,\r\n  parent_id TEXT,\r\n  display_order INTEGER DEFAULT 0,\r\n  is_active INTEGER DEFAULT 1,\r\n  created_at TEXT NOT NULL DEFAULT (datetime('now')),\r\n  updated_at TEXT NOT NULL DEFAULT (datetime('now')),\r\n  FOREIGN KEY (parent_id) REFERENCES service_categories(id) ON DELETE SET NULL\r\n)"
+  },
+  {
+   "type": "table",
+   "name": "services",
+   "sql": "CREATE TABLE services (\r\n  id TEXT PRIMARY KEY,\r\n  title TEXT NOT NULL,\r\n  slug TEXT UNIQUE NOT NULL,\r\n  description TEXT,\r\n  short_description TEXT,\r\n  category_id TEXT,\r\n  price INTEGER NOT NULL DEFAULT 0,  -- 원 단위 정수\r\n  discount_price INTEGER,\r\n  currency TEXT DEFAULT 'KRW',\r\n  images TEXT DEFAULT '[]',  -- JSON 배열\r\n  features TEXT DEFAULT '[]',  -- JSON 배열\r\n  requirements TEXT,\r\n  deliverables TEXT,\r\n  estimated_duration TEXT,\r\n  status TEXT NOT NULL DEFAULT 'active'\r\n    CHECK (status IN ('active', 'draft', 'archived')),\r\n  is_featured INTEGER DEFAULT 0,\r\n  display_order INTEGER DEFAULT 0,\r\n  metadata TEXT,  -- JSON\r\n  created_at TEXT NOT NULL DEFAULT (datetime('now')),\r\n  updated_at TEXT NOT NULL DEFAULT (datetime('now')), image_url TEXT,\r\n  FOREIGN KEY (category_id) REFERENCES service_categories(id) ON DELETE SET NULL\r\n)"
+  },
+  {
+   "type": "table",
+   "name": "service_packages",
+   "sql": "CREATE TABLE service_packages (\r\n  id TEXT PRIMARY KEY,\r\n  service_id TEXT NOT NULL,\r\n  name TEXT NOT NULL,\r\n  description TEXT,\r\n  price INTEGER NOT NULL DEFAULT 0,\r\n  features TEXT DEFAULT '[]',  -- JSON 배열\r\n  is_popular INTEGER DEFAULT 0,\r\n  display_order INTEGER DEFAULT 0,\r\n  created_at TEXT NOT NULL DEFAULT (datetime('now')),\r\n  updated_at TEXT NOT NULL DEFAULT (datetime('now')),\r\n  FOREIGN KEY (service_id) REFERENCES services(id) ON DELETE CASCADE\r\n)"
+  },
+  {
+   "type": "table",
+   "name": "carts",
+   "sql": "CREATE TABLE carts (\r\n  id TEXT PRIMARY KEY,\r\n  user_id TEXT,\r\n  session_id TEXT,  -- 비로그인 사용자용\r\n  items TEXT DEFAULT '[]',  -- JSON 배열\r\n  total_amount INTEGER DEFAULT 0,\r\n  currency TEXT DEFAULT 'KRW',\r\n  expires_at TEXT,\r\n  created_at TEXT NOT NULL DEFAULT (datetime('now')),\r\n  updated_at TEXT NOT NULL DEFAULT (datetime('now')),\r\n  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE\r\n)"
+  },
+  {
+   "type": "table",
+   "name": "orders",
+   "sql": "CREATE TABLE orders (\r\n  id TEXT PRIMARY KEY,\r\n  order_number TEXT UNIQUE NOT NULL,\r\n  user_id TEXT NOT NULL,\r\n  status TEXT NOT NULL DEFAULT 'pending'\r\n    CHECK (status IN ('pending', 'confirmed', 'processing', 'completed', 'cancelled', 'refunded')),\r\n  total_amount INTEGER NOT NULL DEFAULT 0,\r\n  discount_amount INTEGER DEFAULT 0,\r\n  tax_amount INTEGER DEFAULT 0,\r\n  final_amount INTEGER NOT NULL DEFAULT 0,\r\n  currency TEXT DEFAULT 'KRW',\r\n  payment_method TEXT,\r\n  payment_status TEXT DEFAULT 'pending'\r\n    CHECK (payment_status IN ('pending', 'completed', 'failed', 'refunded', 'cancelled')),\r\n  billing_info TEXT,  -- JSON\r\n  notes TEXT,\r\n  metadata TEXT,  -- JSON\r\n  completed_at TEXT,\r\n  cancelled_at TEXT,\r\n  created_at TEXT NOT NULL DEFAULT (datetime('now')),\r\n  updated_at TEXT NOT NULL DEFAULT (datetime('now')),\r\n  FOREIGN KEY (user_id) REFERENCES users(id)\r\n)"
+  },
+  {
+   "type": "table",
+   "name": "order_items",
+   "sql": "CREATE TABLE order_items (\r\n  id TEXT PRIMARY KEY,\r\n  order_id TEXT NOT NULL,\r\n  service_id TEXT,\r\n  package_id TEXT,\r\n  name TEXT NOT NULL,\r\n  description TEXT,\r\n  quantity INTEGER NOT NULL DEFAULT 1,\r\n  unit_price INTEGER NOT NULL DEFAULT 0,\r\n  total_price INTEGER NOT NULL DEFAULT 0,\r\n  metadata TEXT,  -- JSON\r\n  created_at TEXT NOT NULL DEFAULT (datetime('now')), service_title TEXT,\r\n  FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE,\r\n  FOREIGN KEY (service_id) REFERENCES services(id) ON DELETE SET NULL,\r\n  FOREIGN KEY (package_id) REFERENCES service_packages(id) ON DELETE SET NULL\r\n)"
+  },
+  {
+   "type": "table",
+   "name": "subscription_plans",
+   "sql": "CREATE TABLE subscription_plans (\r\n  id TEXT PRIMARY KEY,\r\n  name TEXT NOT NULL,\r\n  slug TEXT UNIQUE NOT NULL,\r\n  description TEXT,\r\n  tier TEXT NOT NULL DEFAULT 'basic'\r\n    CHECK (tier IN ('trial', 'basic', 'pro', 'enterprise')),\r\n  price_monthly INTEGER NOT NULL DEFAULT 0,\r\n  price_yearly INTEGER NOT NULL DEFAULT 0,\r\n  currency TEXT DEFAULT 'KRW',\r\n  features TEXT DEFAULT '[]',  -- JSON 배열\r\n  limits TEXT,  -- JSON: { api_calls, storage, users, etc. }\r\n  is_active INTEGER DEFAULT 1,\r\n  is_featured INTEGER DEFAULT 0,\r\n  trial_days INTEGER DEFAULT 0,\r\n  display_order INTEGER DEFAULT 0,\r\n  created_at TEXT NOT NULL DEFAULT (datetime('now')),\r\n  updated_at TEXT NOT NULL DEFAULT (datetime('now'))\r\n, service_id TEXT)"
+  },
+  {
+   "type": "table",
+   "name": "subscriptions",
+   "sql": "CREATE TABLE subscriptions (\r\n  id TEXT PRIMARY KEY,\r\n  user_id TEXT NOT NULL,\r\n  plan_id TEXT NOT NULL,\r\n  status TEXT NOT NULL DEFAULT 'active'\r\n    CHECK (status IN ('active', 'paused', 'cancelled', 'expired', 'trial')),\r\n  billing_cycle TEXT NOT NULL DEFAULT 'monthly'\r\n    CHECK (billing_cycle IN ('monthly', 'yearly')),\r\n  current_period_start TEXT NOT NULL,\r\n  current_period_end TEXT NOT NULL,\r\n  trial_start TEXT,\r\n  trial_end TEXT,\r\n  cancelled_at TEXT,\r\n  cancel_reason TEXT,\r\n  paused_at TEXT,\r\n  resume_at TEXT,\r\n  metadata TEXT,  -- JSON\r\n  created_at TEXT NOT NULL DEFAULT (datetime('now')),\r\n  updated_at TEXT NOT NULL DEFAULT (datetime('now')),\r\n  FOREIGN KEY (user_id) REFERENCES users(id),\r\n  FOREIGN KEY (plan_id) REFERENCES subscription_plans(id)\r\n)"
+  },
+  {
+   "type": "table",
+   "name": "billing_keys",
+   "sql": "CREATE TABLE billing_keys (\r\n  id TEXT PRIMARY KEY,\r\n  user_id TEXT NOT NULL,\r\n  billing_key TEXT NOT NULL,  -- 토스페이먼츠 billingKey\r\n  card_type TEXT,\r\n  card_number TEXT,  -- 마스킹된 카드번호\r\n  card_company TEXT,\r\n  is_default INTEGER DEFAULT 0,\r\n  is_active INTEGER DEFAULT 1,\r\n  created_at TEXT NOT NULL DEFAULT (datetime('now')),\r\n  updated_at TEXT NOT NULL DEFAULT (datetime('now')), customer_key TEXT,\r\n  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE\r\n)"
+  },
+  {
+   "type": "table",
+   "name": "subscription_payments",
+   "sql": "CREATE TABLE subscription_payments (\r\n  id TEXT PRIMARY KEY,\r\n  subscription_id TEXT NOT NULL,\r\n  user_id TEXT NOT NULL,\r\n  billing_key_id TEXT,\r\n  payment_key TEXT UNIQUE,\r\n  amount INTEGER NOT NULL DEFAULT 0,\r\n  currency TEXT DEFAULT 'KRW',\r\n  status TEXT NOT NULL DEFAULT 'pending'\r\n    CHECK (status IN ('pending', 'completed', 'failed', 'refunded')),\r\n  billing_date TEXT NOT NULL,\r\n  paid_at TEXT,\r\n  failed_at TEXT,\r\n  failure_reason TEXT,\r\n  retry_count INTEGER DEFAULT 0,\r\n  next_retry_at TEXT,\r\n  metadata TEXT,  -- JSON\r\n  created_at TEXT NOT NULL DEFAULT (datetime('now')),\r\n  updated_at TEXT NOT NULL DEFAULT (datetime('now')),\r\n  FOREIGN KEY (subscription_id) REFERENCES subscriptions(id),\r\n  FOREIGN KEY (user_id) REFERENCES users(id),\r\n  FOREIGN KEY (billing_key_id) REFERENCES billing_keys(id)\r\n)"
+  },
+  {
+   "type": "table",
+   "name": "subscription_usage",
+   "sql": "CREATE TABLE subscription_usage (\r\n  id TEXT PRIMARY KEY,\r\n  subscription_id TEXT NOT NULL,\r\n  user_id TEXT NOT NULL,\r\n  metric_name TEXT NOT NULL,  -- api_calls, storage_bytes, active_users, etc.\r\n  usage_value INTEGER NOT NULL DEFAULT 0,\r\n  limit_value INTEGER,\r\n  period_start TEXT NOT NULL,\r\n  period_end TEXT NOT NULL,\r\n  created_at TEXT NOT NULL DEFAULT (datetime('now')),\r\n  updated_at TEXT NOT NULL DEFAULT (datetime('now')),\r\n  UNIQUE(subscription_id, metric_name, period_start),\r\n  FOREIGN KEY (subscription_id) REFERENCES subscriptions(id) ON DELETE CASCADE,\r\n  FOREIGN KEY (user_id) REFERENCES users(id)\r\n)"
+  },
+  {
+   "type": "table",
+   "name": "blog_categories",
+   "sql": "CREATE TABLE blog_categories (\r\n  id TEXT PRIMARY KEY,\r\n  name TEXT NOT NULL,\r\n  slug TEXT UNIQUE NOT NULL,\r\n  description TEXT,\r\n  parent_id TEXT,\r\n  display_order INTEGER DEFAULT 0,\r\n  is_active INTEGER DEFAULT 1,\r\n  created_at TEXT NOT NULL DEFAULT (datetime('now')),\r\n  updated_at TEXT NOT NULL DEFAULT (datetime('now')),\r\n  FOREIGN KEY (parent_id) REFERENCES blog_categories(id) ON DELETE SET NULL\r\n)"
+  },
+  {
+   "type": "table",
+   "name": "tags",
+   "sql": "CREATE TABLE tags (\r\n  id TEXT PRIMARY KEY,\r\n  name TEXT NOT NULL,\r\n  slug TEXT UNIQUE NOT NULL,\r\n  description TEXT,\r\n  color TEXT,\r\n  created_at TEXT NOT NULL DEFAULT (datetime('now'))\r\n)"
+  },
+  {
+   "type": "table",
+   "name": "blog_posts",
+   "sql": "CREATE TABLE blog_posts (\r\n  id TEXT PRIMARY KEY,\r\n  title TEXT NOT NULL,\r\n  slug TEXT UNIQUE NOT NULL,\r\n  excerpt TEXT,\r\n  content TEXT,\r\n  author_id TEXT,\r\n  category_id TEXT,\r\n  featured_image TEXT,\r\n  images TEXT DEFAULT '[]',  -- JSON 배열\r\n  status TEXT NOT NULL DEFAULT 'draft'\r\n    CHECK (status IN ('draft', 'published', 'archived')),\r\n  is_featured INTEGER DEFAULT 0,\r\n  view_count INTEGER DEFAULT 0,\r\n  reading_time INTEGER,  -- 분 단위\r\n  seo_title TEXT,\r\n  seo_description TEXT,\r\n  seo_keywords TEXT,\r\n  published_at TEXT,\r\n  created_at TEXT NOT NULL DEFAULT (datetime('now')),\r\n  updated_at TEXT NOT NULL DEFAULT (datetime('now')),\r\n  FOREIGN KEY (author_id) REFERENCES users(id) ON DELETE SET NULL,\r\n  FOREIGN KEY (category_id) REFERENCES blog_categories(id) ON DELETE SET NULL\r\n)"
+  },
+  {
+   "type": "table",
+   "name": "blog_post_tags",
+   "sql": "CREATE TABLE blog_post_tags (\r\n  post_id TEXT NOT NULL,\r\n  tag_id TEXT NOT NULL,\r\n  PRIMARY KEY (post_id, tag_id),\r\n  FOREIGN KEY (post_id) REFERENCES blog_posts(id) ON DELETE CASCADE,\r\n  FOREIGN KEY (tag_id) REFERENCES tags(id) ON DELETE CASCADE\r\n)"
+  },
+  {
+   "type": "table",
+   "name": "notices",
+   "sql": "CREATE TABLE notices (\r\n  id TEXT PRIMARY KEY,\r\n  title TEXT NOT NULL,\r\n  slug TEXT UNIQUE NOT NULL,\r\n  content TEXT,\r\n  author_id TEXT,\r\n  type TEXT DEFAULT 'general'\r\n    CHECK (type IN ('general', 'important', 'maintenance', 'update')),\r\n  status TEXT NOT NULL DEFAULT 'draft'\r\n    CHECK (status IN ('draft', 'published', 'archived')),\r\n  is_pinned INTEGER DEFAULT 0,\r\n  view_count INTEGER DEFAULT 0,\r\n  published_at TEXT,\r\n  expires_at TEXT,\r\n  created_at TEXT NOT NULL DEFAULT (datetime('now')),\r\n  updated_at TEXT NOT NULL DEFAULT (datetime('now')),\r\n  FOREIGN KEY (author_id) REFERENCES users(id) ON DELETE SET NULL\r\n)"
+  },
+  {
+   "type": "table",
+   "name": "portfolio_items",
+   "sql": "CREATE TABLE portfolio_items (\r\n  id TEXT PRIMARY KEY,\r\n  title TEXT NOT NULL,\r\n  slug TEXT UNIQUE NOT NULL,\r\n  description TEXT,\r\n  short_description TEXT,\r\n  client_name TEXT,\r\n  category TEXT,\r\n  technologies TEXT DEFAULT '[]',  -- JSON 배열\r\n  featured_image TEXT,\r\n  images TEXT DEFAULT '[]',  -- JSON 배열\r\n  project_url TEXT,\r\n  github_url TEXT,\r\n  status TEXT NOT NULL DEFAULT 'draft'\r\n    CHECK (status IN ('draft', 'published', 'archived')),\r\n  is_featured INTEGER DEFAULT 0,\r\n  display_order INTEGER DEFAULT 0,\r\n  completed_at TEXT,\r\n  created_at TEXT NOT NULL DEFAULT (datetime('now')),\r\n  updated_at TEXT NOT NULL DEFAULT (datetime('now'))\r\n)"
+  },
+  {
+   "type": "table",
+   "name": "team_members",
+   "sql": "CREATE TABLE team_members (\r\n  id TEXT PRIMARY KEY,\r\n  user_id TEXT,\r\n  name TEXT NOT NULL,\r\n  position TEXT,\r\n  department TEXT,\r\n  bio TEXT,\r\n  avatar_url TEXT,\r\n  email TEXT,\r\n  phone TEXT,\r\n  social_links TEXT,  -- JSON\r\n  skills TEXT DEFAULT '[]',  -- JSON 배열\r\n  is_active INTEGER DEFAULT 1,\r\n  display_order INTEGER DEFAULT 0,\r\n  joined_at TEXT,\r\n  created_at TEXT NOT NULL DEFAULT (datetime('now')),\r\n  updated_at TEXT NOT NULL DEFAULT (datetime('now')),\r\n  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL\r\n)"
+  },
+  {
+   "type": "table",
+   "name": "roadmap_items",
+   "sql": "CREATE TABLE roadmap_items (\r\n  id TEXT PRIMARY KEY,\r\n  title TEXT NOT NULL,\r\n  description TEXT,\r\n  category TEXT,\r\n  status TEXT NOT NULL DEFAULT 'planned'\r\n    CHECK (status IN ('planned', 'in_progress', 'completed', 'cancelled')),\r\n  priority TEXT DEFAULT 'medium'\r\n    CHECK (priority IN ('low', 'medium', 'high', 'critical')),\r\n  progress INTEGER DEFAULT 0,  -- 0-100\r\n  target_date TEXT,\r\n  completed_at TEXT,\r\n  display_order INTEGER DEFAULT 0,\r\n  created_at TEXT NOT NULL DEFAULT (datetime('now')),\r\n  updated_at TEXT NOT NULL DEFAULT (datetime('now'))\r\n)"
+  },
+  {
+   "type": "table",
+   "name": "media_library",
+   "sql": "CREATE TABLE media_library (\r\n  id TEXT PRIMARY KEY,\r\n  filename TEXT NOT NULL,\r\n  original_name TEXT NOT NULL,\r\n  mime_type TEXT NOT NULL,\r\n  size INTEGER NOT NULL,  -- bytes\r\n  url TEXT NOT NULL,\r\n  thumbnail_url TEXT,\r\n  alt_text TEXT,\r\n  caption TEXT,\r\n  folder TEXT DEFAULT 'uploads',\r\n  uploaded_by TEXT,\r\n  metadata TEXT,  -- JSON (dimensions, duration, etc.)\r\n  created_at TEXT NOT NULL DEFAULT (datetime('now')),\r\n  updated_at TEXT NOT NULL DEFAULT (datetime('now')),\r\n  FOREIGN KEY (uploaded_by) REFERENCES users(id) ON DELETE SET NULL\r\n)"
+  },
+  {
+   "type": "table",
+   "name": "rag_documents",
+   "sql": "CREATE TABLE rag_documents (\r\n  id TEXT PRIMARY KEY,\r\n  title TEXT NOT NULL,\r\n  content TEXT,\r\n  source_type TEXT DEFAULT 'manual'\r\n    CHECK (source_type IN ('manual', 'upload', 'crawl', 'api')),\r\n  source_url TEXT,\r\n  file_path TEXT,  -- R2 경로\r\n  mime_type TEXT,\r\n  file_size INTEGER,\r\n  chunk_count INTEGER DEFAULT 0,\r\n  token_count INTEGER DEFAULT 0,\r\n  service_id TEXT,  -- 관련 서비스\r\n  user_id TEXT,\r\n  is_public INTEGER DEFAULT 0,\r\n  status TEXT DEFAULT 'pending'\r\n    CHECK (status IN ('pending', 'processing', 'ready', 'failed')),\r\n  error_message TEXT,\r\n  metadata TEXT,  -- JSON\r\n  processed_at TEXT,\r\n  created_at TEXT NOT NULL DEFAULT (datetime('now')),\r\n  updated_at TEXT NOT NULL DEFAULT (datetime('now')),\r\n  FOREIGN KEY (service_id) REFERENCES services(id) ON DELETE SET NULL,\r\n  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL\r\n)"
+  },
+  {
+   "type": "table",
+   "name": "rag_chunks",
+   "sql": "CREATE TABLE rag_chunks (\r\n  id TEXT PRIMARY KEY,\r\n  document_id TEXT NOT NULL,\r\n  chunk_index INTEGER NOT NULL,\r\n  chunk_text TEXT NOT NULL,\r\n  token_count INTEGER DEFAULT 0,\r\n  start_char INTEGER,\r\n  end_char INTEGER,\r\n  metadata TEXT,  -- JSON (heading, page, etc.)\r\n  created_at TEXT NOT NULL DEFAULT (datetime('now')),\r\n  UNIQUE(document_id, chunk_index),\r\n  FOREIGN KEY (document_id) REFERENCES rag_documents(id) ON DELETE CASCADE\r\n)"
+  },
+  {
+   "type": "table",
+   "name": "rag_search_logs",
+   "sql": "CREATE TABLE rag_search_logs (\r\n  id TEXT PRIMARY KEY,\r\n  user_id TEXT,\r\n  query TEXT NOT NULL,\r\n  results_count INTEGER DEFAULT 0,\r\n  top_score REAL,\r\n  search_type TEXT DEFAULT 'hybrid'\r\n    CHECK (search_type IN ('vector', 'keyword', 'hybrid')),\r\n  filters TEXT,  -- JSON\r\n  latency_ms INTEGER,\r\n  created_at TEXT NOT NULL DEFAULT (datetime('now')),\r\n  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL\r\n)"
+  },
+  {
+   "type": "table",
+   "name": "content_versions",
+   "sql": "CREATE TABLE content_versions (\r\n  id TEXT PRIMARY KEY,\r\n  entity_type TEXT NOT NULL,  -- blog_post, notice, service, etc.\r\n  entity_id TEXT NOT NULL,\r\n  version_number INTEGER NOT NULL,\r\n  content TEXT NOT NULL,  -- JSON (전체 엔티티 스냅샷)\r\n  change_summary TEXT,\r\n  changed_by TEXT,\r\n  created_at TEXT NOT NULL DEFAULT (datetime('now')),\r\n  UNIQUE(entity_type, entity_id, version_number),\r\n  FOREIGN KEY (changed_by) REFERENCES users(id) ON DELETE SET NULL\r\n)"
+  },
+  {
+   "type": "table",
+   "name": "blog_posts_fts",
+   "sql": "CREATE VIRTUAL TABLE blog_posts_fts USING fts5(\r\n  title,\r\n  content,\r\n  excerpt,\r\n  content='blog_posts',\r\n  content_rowid='rowid'\r\n)"
+  },
+  {
+   "type": "table",
+   "name": "rag_documents_fts",
+   "sql": "CREATE VIRTUAL TABLE rag_documents_fts USING fts5(\r\n  title,\r\n  content,\r\n  content='rag_documents',\r\n  content_rowid='rowid'\r\n)"
+  },
+  {
+   "type": "table",
+   "name": "rag_chunks_fts",
+   "sql": "CREATE VIRTUAL TABLE rag_chunks_fts USING fts5(\r\n  chunk_text,\r\n  content='rag_chunks',\r\n  content_rowid='rowid'\r\n)"
+  },
+  {
+   "type": "table",
+   "name": "services_fts",
+   "sql": "CREATE VIRTUAL TABLE services_fts USING fts5(\r\n  title,\r\n  description,\r\n  short_description,\r\n  content='services',\r\n  content_rowid='rowid'\r\n)"
+  },
+  {
+   "type": "table",
+   "name": "service_tokens",
+   "sql": "CREATE TABLE service_tokens (\r\n  id TEXT PRIMARY KEY,\r\n  service_id TEXT NOT NULL,\r\n  client_id TEXT NOT NULL,\r\n  token_hash TEXT NOT NULL UNIQUE,\r\n  token_type TEXT NOT NULL CHECK (token_type IN ('access', 'refresh')),\r\n  scope TEXT NOT NULL, -- JSON array\r\n  expires_at TEXT NOT NULL,\r\n  is_revoked INTEGER DEFAULT 0,\r\n  revoked_at TEXT,\r\n  revoked_reason TEXT,\r\n  used INTEGER DEFAULT 0, -- refresh token rotation\r\n  used_at TEXT,\r\n  ip_address TEXT,\r\n  user_agent TEXT,\r\n  created_at TEXT DEFAULT (datetime('now'))\r\n)"
+  },
+  {
+   "type": "table",
+   "name": "service_events",
+   "sql": "CREATE TABLE service_events (\r\n  id TEXT PRIMARY KEY,\r\n  service_id TEXT NOT NULL,\r\n  event_type TEXT NOT NULL,\r\n  project_id TEXT,\r\n  user_id TEXT,\r\n  payload TEXT, -- JSON\r\n  created_at TEXT DEFAULT (datetime('now'))\r\n)"
+  },
+  {
+   "type": "table",
+   "name": "service_issues",
+   "sql": "CREATE TABLE service_issues (\r\n  id TEXT PRIMARY KEY,\r\n  service_id TEXT NOT NULL,\r\n  severity TEXT NOT NULL CHECK (severity IN ('critical', 'high', 'medium', 'low')),\r\n  title TEXT NOT NULL,\r\n  description TEXT,\r\n  project_id TEXT,\r\n  reported_by TEXT,\r\n  status TEXT DEFAULT 'open' CHECK (status IN ('open', 'in_progress', 'resolved', 'closed')),\r\n  resolution TEXT,\r\n  resolved_at TEXT,\r\n  created_at TEXT DEFAULT (datetime('now')),\r\n  updated_at TEXT DEFAULT (datetime('now'))\r\n)"
+  },
+  {
+   "type": "table",
+   "name": "service_health",
+   "sql": "CREATE TABLE service_health (\r\n  service_id TEXT PRIMARY KEY,\r\n  status TEXT NOT NULL CHECK (status IN ('healthy', 'degraded', 'unhealthy')),\r\n  last_ping TEXT NOT NULL,\r\n  metrics TEXT, -- JSON\r\n  created_at TEXT DEFAULT (datetime('now')),\r\n  updated_at TEXT DEFAULT (datetime('now'))\r\n)"
+  },
+  {
+   "type": "table",
+   "name": "routing_rules",
+   "sql": "CREATE TABLE routing_rules (\r\n  id TEXT PRIMARY KEY,\r\n  name TEXT NOT NULL,\r\n  source_service TEXT NOT NULL,\r\n  event_pattern TEXT NOT NULL, -- e.g., \"issue.*\", \"system.health_check\"\r\n  target_service TEXT NOT NULL,\r\n  target_endpoint TEXT NOT NULL,\r\n  priority INTEGER DEFAULT 0,\r\n  is_active INTEGER DEFAULT 1,\r\n  conditions TEXT, -- JSON\r\n  transform TEXT, -- JSON (payload transformation)\r\n  retry_config TEXT, -- JSON\r\n  created_at TEXT DEFAULT (datetime('now')),\r\n  updated_at TEXT DEFAULT (datetime('now'))\r\n)"
+  },
+  {
+   "type": "table",
+   "name": "event_queue",
+   "sql": "CREATE TABLE event_queue (\r\n  id TEXT PRIMARY KEY,\r\n  event_id TEXT NOT NULL,\r\n  routing_rule_id TEXT NOT NULL,\r\n  priority TEXT DEFAULT 'normal' CHECK (priority IN ('critical', 'high', 'normal', 'low')),\r\n  status TEXT DEFAULT 'pending' CHECK (status IN ('pending', 'processing', 'completed', 'failed', 'dead_letter')),\r\n  payload TEXT NOT NULL, -- JSON\r\n  target_service TEXT NOT NULL,\r\n  target_endpoint TEXT NOT NULL,\r\n  attempts INTEGER DEFAULT 0,\r\n  max_attempts INTEGER DEFAULT 3,\r\n  last_attempt_at TEXT,\r\n  next_retry_at TEXT,\r\n  error_message TEXT,\r\n  created_at TEXT DEFAULT (datetime('now')),\r\n  completed_at TEXT,\r\n  FOREIGN KEY (routing_rule_id) REFERENCES routing_rules(id)\r\n)"
+  },
+  {
+   "type": "table",
+   "name": "processed_events",
+   "sql": "CREATE TABLE processed_events (\r\n  idempotency_key TEXT PRIMARY KEY,\r\n  event_id TEXT NOT NULL,\r\n  result TEXT, -- JSON\r\n  processed_at TEXT DEFAULT (datetime('now')),\r\n  expires_at TEXT NOT NULL\r\n)"
+  },
+  {
+   "type": "table",
+   "name": "mcp_audit_log",
+   "sql": "CREATE TABLE mcp_audit_log (\r\n  id TEXT PRIMARY KEY,\r\n  endpoint TEXT NOT NULL,\r\n  method TEXT NOT NULL,\r\n  service_id TEXT,\r\n  client_id TEXT,\r\n  status_code INTEGER NOT NULL,\r\n  success INTEGER NOT NULL,\r\n  request_id TEXT,\r\n  ip_address TEXT,\r\n  user_agent TEXT,\r\n  error_code TEXT,\r\n  error_message TEXT,\r\n  duration_ms INTEGER,\r\n  created_at TEXT DEFAULT (datetime('now'))\r\n)"
+  },
+  {
+   "type": "table",
+   "name": "notifications",
+   "sql": "CREATE TABLE notifications (\r\n  id TEXT PRIMARY KEY,\r\n  user_id TEXT NOT NULL,\r\n  title TEXT NOT NULL,\r\n  message TEXT,\r\n  type TEXT DEFAULT 'system' CHECK (type IN ('system', 'alert', 'info', 'warning', 'error')),\r\n  read INTEGER DEFAULT 0,\r\n  read_at TEXT,\r\n  metadata TEXT, -- JSON\r\n  created_at TEXT DEFAULT (datetime('now'))\r\n)"
+  },
+  {
+   "type": "table",
+   "name": "profiles",
+   "sql": "CREATE TABLE profiles (\r\n  id TEXT PRIMARY KEY,\r\n  email TEXT,\r\n  role TEXT DEFAULT 'user' CHECK (role IN ('user', 'admin', 'super_admin')),\r\n  display_name TEXT,\r\n  avatar_url TEXT,\r\n  created_at TEXT DEFAULT (datetime('now')),\r\n  updated_at TEXT DEFAULT (datetime('now'))\r\n, metadata TEXT)"
+  },
+  {
+   "type": "table",
+   "name": "minu_oauth_sessions",
+   "sql": "CREATE TABLE minu_oauth_sessions (\r\n  id TEXT PRIMARY KEY,\r\n  user_id TEXT,\r\n  service TEXT NOT NULL CHECK (service IN ('find', 'frame', 'build', 'keep')),\r\n  state TEXT NOT NULL UNIQUE,\r\n  code_verifier TEXT NOT NULL,\r\n  redirect_uri TEXT NOT NULL,\r\n  created_at TEXT DEFAULT (datetime('now')),\r\n  expires_at TEXT NOT NULL,\r\n  used_at TEXT\r\n)"
+  },
+  {
+   "type": "table",
+   "name": "minu_tokens",
+   "sql": "CREATE TABLE minu_tokens (\r\n  id TEXT PRIMARY KEY,\r\n  user_id TEXT NOT NULL,\r\n  service TEXT NOT NULL CHECK (service IN ('find', 'frame', 'build', 'keep')),\r\n  access_token_hash TEXT NOT NULL,\r\n  refresh_token_hash TEXT,\r\n  access_token_expires_at TEXT NOT NULL,\r\n  refresh_token_expires_at TEXT,\r\n  scope TEXT, -- JSON array\r\n  created_at TEXT DEFAULT (datetime('now')),\r\n  updated_at TEXT DEFAULT (datetime('now')),\r\n  UNIQUE(user_id, service)\r\n)"
+  },
+  {
+   "type": "table",
+   "name": "minu_subscriptions",
+   "sql": "CREATE TABLE minu_subscriptions (\r\n  id TEXT PRIMARY KEY,\r\n  user_id TEXT NOT NULL,\r\n  service TEXT NOT NULL CHECK (service IN ('find', 'frame', 'build', 'keep')),\r\n  plan_id TEXT NOT NULL,\r\n  plan_name TEXT NOT NULL,\r\n  status TEXT NOT NULL CHECK (status IN ('active', 'cancelled', 'expired', 'past_due', 'trialing')),\r\n  features TEXT, -- JSON array\r\n  limits TEXT, -- JSON object\r\n  current_period_start TEXT,\r\n  current_period_end TEXT,\r\n  trial_end TEXT,\r\n  minu_subscription_id TEXT,\r\n  synced_at TEXT DEFAULT (datetime('now')),\r\n  created_at TEXT DEFAULT (datetime('now')),\r\n  UNIQUE(user_id, service)\r\n)"
+  },
+  {
+   "type": "table",
+   "name": "service_states",
+   "sql": "CREATE TABLE service_states (\r\n  id TEXT PRIMARY KEY,\r\n  service_id TEXT NOT NULL,\r\n  state_type TEXT NOT NULL CHECK (state_type IN ('health', 'capabilities', 'config', 'metadata')),\r\n  state TEXT NOT NULL, -- JSON\r\n  version INTEGER NOT NULL DEFAULT 1,\r\n  ttl_seconds INTEGER NOT NULL DEFAULT 300,\r\n  synced_at TEXT NOT NULL,\r\n  expires_at TEXT NOT NULL,\r\n  created_at TEXT DEFAULT (datetime('now')),\r\n  updated_at TEXT DEFAULT (datetime('now')),\r\n  UNIQUE(service_id, state_type)\r\n)"
+  },
+  {
+   "type": "table",
+   "name": "profile_sync_status",
+   "sql": "CREATE TABLE profile_sync_status (\r\n  id TEXT PRIMARY KEY,\r\n  user_id TEXT NOT NULL UNIQUE,\r\n  sync_status TEXT NOT NULL DEFAULT 'pending',\r\n  last_sync_direction TEXT,\r\n  last_synced_at TEXT,\r\n  ideaonaction_updated_at TEXT,\r\n  minu_updated_at TEXT,\r\n  conflict_fields TEXT,\r\n  conflict_resolved_at TEXT,\r\n  error_message TEXT,\r\n  error_count INTEGER NOT NULL DEFAULT 0,\r\n  last_error_at TEXT,\r\n  metadata TEXT,\r\n  created_at TEXT DEFAULT (datetime('now')),\r\n  updated_at TEXT DEFAULT (datetime('now'))\r\n)"
+  },
+  {
+   "type": "table",
+   "name": "profile_sync_history",
+   "sql": "CREATE TABLE profile_sync_history (\r\n  id TEXT PRIMARY KEY,\r\n  user_id TEXT NOT NULL,\r\n  sync_direction TEXT NOT NULL,\r\n  sync_result TEXT NOT NULL,\r\n  synced_fields TEXT,\r\n  conflict_fields TEXT,\r\n  before_data TEXT,\r\n  after_data TEXT,\r\n  triggered_by TEXT NOT NULL DEFAULT 'user',\r\n  metadata TEXT,\r\n  created_at TEXT DEFAULT (datetime('now'))\r\n)"
+  },
+  {
+   "type": "table",
+   "name": "claude_usage_logs",
+   "sql": "CREATE TABLE claude_usage_logs (\r\n  id TEXT PRIMARY KEY,\r\n  user_id TEXT NOT NULL,\r\n  request_id TEXT NOT NULL,\r\n  endpoint TEXT NOT NULL,\r\n  status_code INTEGER NOT NULL DEFAULT 200,\r\n  success INTEGER NOT NULL DEFAULT 1,\r\n  error_code TEXT,\r\n  error_message TEXT,\r\n  input_tokens INTEGER,\r\n  output_tokens INTEGER,\r\n  total_tokens INTEGER,\r\n  model TEXT,\r\n  latency_ms INTEGER,\r\n  ip_address TEXT,\r\n  user_agent TEXT,\r\n  metadata TEXT,\r\n  created_at TEXT DEFAULT (datetime('now'))\r\n)"
+  },
+  {
+   "type": "table",
+   "name": "d1_migrations",
+   "sql": "CREATE TABLE d1_migrations(\n\t\tid         INTEGER PRIMARY KEY AUTOINCREMENT,\n\t\tname       TEXT UNIQUE,\n\t\tapplied_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL\n)"
+  },
+  {
+   "type": "table",
+   "name": "dead_letter_queue",
+   "sql": "CREATE TABLE dead_letter_queue (\r\n  id TEXT PRIMARY KEY,\r\n  event_type TEXT NOT NULL,\r\n  payload TEXT NOT NULL,\r\n  target_url TEXT NOT NULL,\r\n  error_message TEXT,\r\n  retry_count INTEGER NOT NULL DEFAULT 0,\r\n  request_id TEXT,\r\n  resolved_at TEXT,\r\n  created_at TEXT DEFAULT (datetime('now'))\r\n)"
+  },
+  {
+   "type": "table",
+   "name": "newsletter_archive",
+   "sql": "CREATE TABLE newsletter_archive (\r\n  id TEXT PRIMARY KEY,\r\n  subject TEXT NOT NULL,\r\n  content TEXT NOT NULL,\r\n  preview TEXT,\r\n  sent_at TEXT,\r\n  recipient_count INTEGER DEFAULT 0,\r\n  created_at TEXT DEFAULT (datetime('now'))\r\n)"
+  },
+  {
+   "type": "table",
+   "name": "newsletter_subscriptions",
+   "sql": "CREATE TABLE newsletter_subscriptions (\r\n  id TEXT PRIMARY KEY,\r\n  email TEXT NOT NULL UNIQUE,\r\n  name TEXT,\r\n  status TEXT DEFAULT 'pending',\r\n  topics TEXT,\r\n  confirmed_at TEXT,\r\n  unsubscribed_at TEXT,\r\n  created_at TEXT DEFAULT (datetime('now'))\r\n, subscribed_at TEXT DEFAULT (datetime('now')))"
+  },
+  {
+   "type": "table",
+   "name": "activity_logs",
+   "sql": "CREATE TABLE activity_logs (\r\n  id TEXT PRIMARY KEY,\r\n  project_id TEXT,\r\n  user_id TEXT,\r\n  log_type TEXT NOT NULL,\r\n  title TEXT NOT NULL,\r\n  content TEXT,\r\n  tags TEXT,\r\n  metadata TEXT,\r\n  created_at TEXT DEFAULT (datetime('now'))\r\n)"
+  },
+  {
+   "type": "table",
+   "name": "posts",
+   "sql": "CREATE TABLE posts (\r\n  id TEXT PRIMARY KEY,\r\n  slug TEXT NOT NULL UNIQUE,\r\n  title TEXT NOT NULL,\r\n  body TEXT NOT NULL,\r\n  excerpt TEXT,\r\n  tags TEXT,\r\n  series TEXT,\r\n  author_id TEXT,\r\n  featured_image TEXT,\r\n  published_at TEXT,\r\n  created_at TEXT DEFAULT (datetime('now')),\r\n  updated_at TEXT DEFAULT (datetime('now'))\r\n)"
+  },
+  {
+   "type": "table",
+   "name": "changelog_entries",
+   "sql": "CREATE TABLE changelog_entries (\r\n  id TEXT PRIMARY KEY,\r\n  version TEXT NOT NULL,\r\n  title TEXT NOT NULL,\r\n  description TEXT,\r\n  project_id TEXT,\r\n  github_release_url TEXT UNIQUE,\r\n  released_at TEXT,\r\n  changes TEXT,\r\n  created_at TEXT DEFAULT (datetime('now'))\r\n)"
+  },
+  {
+   "type": "table",
+   "name": "projects",
+   "sql": "CREATE TABLE projects (\r\n  id TEXT PRIMARY KEY,\r\n  title TEXT NOT NULL,\r\n  slug TEXT NOT NULL UNIQUE,\r\n  description TEXT,\r\n  links TEXT,\r\n  status TEXT DEFAULT 'active',\r\n  created_at TEXT DEFAULT (datetime('now')),\r\n  updated_at TEXT DEFAULT (datetime('now'))\r\n)"
+  },
+  {
+   "type": "table",
+   "name": "roles",
+   "sql": "CREATE TABLE roles (\r\n  id TEXT PRIMARY KEY,\r\n  name TEXT NOT NULL UNIQUE,\r\n  description TEXT,\r\n  permissions TEXT,\r\n  created_at TEXT DEFAULT (datetime('now'))\r\n)"
+  },
+  {
+   "type": "table",
+   "name": "user_roles",
+   "sql": "CREATE TABLE user_roles (\r\n  id TEXT PRIMARY KEY,\r\n  user_id TEXT NOT NULL,\r\n  role_id TEXT NOT NULL,\r\n  created_at TEXT DEFAULT (datetime('now')), assigned_by TEXT, assigned_at TEXT DEFAULT (datetime('now')),\r\n  UNIQUE(user_id, role_id)\r\n)"
+  },
+  {
+   "type": "table",
+   "name": "two_factor_auth",
+   "sql": "CREATE TABLE two_factor_auth (\r\n  id TEXT PRIMARY KEY,\r\n  user_id TEXT NOT NULL UNIQUE,\r\n  secret TEXT NOT NULL,\r\n  backup_codes TEXT,\r\n  enabled INTEGER DEFAULT 0,\r\n  verified_at TEXT,\r\n  last_used_at TEXT,\r\n  created_at TEXT DEFAULT (datetime('now'))\r\n)"
+  },
+  {
+   "type": "table",
+   "name": "cart_items",
+   "sql": "CREATE TABLE cart_items (\r\n  id TEXT PRIMARY KEY,\r\n  cart_id TEXT NOT NULL,\r\n  service_id TEXT,\r\n  package_id TEXT,\r\n  quantity INTEGER DEFAULT 1,\r\n  price REAL NOT NULL,\r\n  options TEXT,\r\n  created_at TEXT DEFAULT (datetime('now'))\r\n, updated_at TEXT DEFAULT (datetime('now')))"
+  },
+  {
+   "type": "table",
+   "name": "ai_conversations",
+   "sql": "CREATE TABLE ai_conversations (\r\n  id TEXT PRIMARY KEY,\r\n  user_id TEXT,\r\n  title TEXT,\r\n  model TEXT DEFAULT 'claude-3-sonnet',\r\n  system_prompt TEXT,\r\n  metadata TEXT,\r\n  is_archived INTEGER DEFAULT 0,\r\n  created_at TEXT DEFAULT (datetime('now')),\r\n  updated_at TEXT DEFAULT (datetime('now'))\r\n)"
+  },
+  {
+   "type": "table",
+   "name": "ai_messages",
+   "sql": "CREATE TABLE ai_messages (\r\n  id TEXT PRIMARY KEY,\r\n  conversation_id TEXT NOT NULL,\r\n  role TEXT NOT NULL,\r\n  content TEXT NOT NULL,\r\n  tokens_used INTEGER,\r\n  model TEXT,\r\n  metadata TEXT,\r\n  created_at TEXT DEFAULT (datetime('now'))\r\n)"
+  },
+  {
+   "type": "table",
+   "name": "prompt_templates",
+   "sql": "CREATE TABLE prompt_templates (\r\n  id TEXT PRIMARY KEY,\r\n  name TEXT NOT NULL,\r\n  slug TEXT NOT NULL UNIQUE,\r\n  description TEXT,\r\n  template TEXT NOT NULL,\r\n  variables TEXT,\r\n  category TEXT,\r\n  user_id TEXT,\r\n  is_public INTEGER DEFAULT 0,\r\n  usage_count INTEGER DEFAULT 0,\r\n  created_at TEXT DEFAULT (datetime('now')),\r\n  updated_at TEXT DEFAULT (datetime('now'))\r\n)"
+  },
+  {
+   "type": "table",
+   "name": "work_with_us_inquiries",
+   "sql": "CREATE TABLE work_with_us_inquiries (\r\n  id TEXT PRIMARY KEY,\r\n  name TEXT NOT NULL,\r\n  email TEXT NOT NULL,\r\n  company TEXT,\r\n  phone TEXT,\r\n  service_interest TEXT,\r\n  budget_range TEXT,\r\n  timeline TEXT,\r\n  message TEXT NOT NULL,\r\n  attachments TEXT,\r\n  status TEXT DEFAULT 'new',\r\n  assigned_to TEXT,\r\n  notes TEXT,\r\n  responded_at TEXT,\r\n  created_at TEXT DEFAULT (datetime('now')),\r\n  updated_at TEXT DEFAULT (datetime('now'))\r\n)"
+  },
+  {
+   "type": "table",
+   "name": "oauth_connections",
+   "sql": "CREATE TABLE oauth_connections (\r\n  id TEXT PRIMARY KEY,\r\n  user_id TEXT NOT NULL,\r\n  provider TEXT NOT NULL,\r\n  provider_user_id TEXT NOT NULL,\r\n  access_token TEXT,\r\n  refresh_token TEXT,\r\n  token_expires_at TEXT,\r\n  scope TEXT,\r\n  profile_data TEXT,\r\n  created_at TEXT DEFAULT (datetime('now')),\r\n  updated_at TEXT DEFAULT (datetime('now')),\r\n  UNIQUE(provider, provider_user_id)\r\n)"
+  },
+  {
+   "type": "table",
+   "name": "teams",
+   "sql": "CREATE TABLE teams (\r\n  id TEXT PRIMARY KEY,\r\n  name TEXT NOT NULL,\r\n  slug TEXT NOT NULL UNIQUE,\r\n  description TEXT,\r\n  logo_url TEXT,\r\n  owner_id TEXT NOT NULL,\r\n  settings TEXT,\r\n  is_active INTEGER DEFAULT 1,\r\n  created_at TEXT DEFAULT (datetime('now')),\r\n  updated_at TEXT DEFAULT (datetime('now'))\r\n)"
+  },
+  {
+   "type": "table",
+   "name": "team_invitations",
+   "sql": "CREATE TABLE team_invitations (\r\n  id TEXT PRIMARY KEY,\r\n  team_id TEXT NOT NULL,\r\n  email TEXT NOT NULL,\r\n  role TEXT DEFAULT 'member',\r\n  token TEXT NOT NULL UNIQUE,\r\n  invited_by TEXT NOT NULL,\r\n  expires_at TEXT NOT NULL,\r\n  accepted_at TEXT,\r\n  created_at TEXT DEFAULT (datetime('now'))\r\n)"
+  },
+  {
+   "type": "table",
+   "name": "analytics_events",
+   "sql": "CREATE TABLE analytics_events (\r\n  id TEXT PRIMARY KEY,\r\n  event_name TEXT NOT NULL,\r\n  event_type TEXT,\r\n  user_id TEXT,\r\n  session_id TEXT,\r\n  page_url TEXT,\r\n  referrer TEXT,\r\n  user_agent TEXT,\r\n  ip_address TEXT,\r\n  country TEXT,\r\n  city TEXT,\r\n  device_type TEXT,\r\n  browser TEXT,\r\n  os TEXT,\r\n  properties TEXT,\r\n  created_at TEXT DEFAULT (datetime('now'))\r\n)"
+  },
+  {
+   "type": "table",
+   "name": "post_categories",
+   "sql": "CREATE TABLE post_categories (\r\n  id TEXT PRIMARY KEY,\r\n  name TEXT NOT NULL,\r\n  slug TEXT NOT NULL UNIQUE,\r\n  description TEXT,\r\n  parent_id TEXT REFERENCES post_categories(id),\r\n  sort_order INTEGER DEFAULT 0,\r\n  is_active INTEGER DEFAULT 1,\r\n  created_at TEXT DEFAULT (datetime('now'))\r\n, updated_at TEXT)"
+  },
+  {
+   "type": "table",
+   "name": "payments",
+   "sql": "CREATE TABLE \"payments\" (\r\n  id TEXT PRIMARY KEY,\r\n  order_id TEXT NOT NULL REFERENCES orders(id),\r\n  user_id TEXT,  \n  payment_key TEXT,\r\n  method TEXT NOT NULL,\r\n  provider TEXT NOT NULL DEFAULT 'toss',\r\n  amount INTEGER NOT NULL DEFAULT 0,\r\n  currency TEXT DEFAULT 'KRW',\r\n  status TEXT NOT NULL DEFAULT 'pending',\r\n  paid_at TEXT,\r\n  failed_at TEXT,\r\n  failure_reason TEXT,\r\n  refunded_at TEXT,\r\n  refund_amount INTEGER,\r\n  refund_reason TEXT,\r\n  receipt_url TEXT,\r\n  metadata TEXT,\r\n  created_at TEXT NOT NULL DEFAULT (datetime('now')),\r\n  updated_at TEXT NOT NULL DEFAULT (datetime('now')),\r\n  provider_transaction_id TEXT\r\n)"
+  },
+  {
+   "type": "table",
+   "name": "product_inquiries",
+   "sql": "CREATE TABLE product_inquiries (\n  id TEXT PRIMARY KEY,\n  product_id TEXT NOT NULL,\n  company TEXT NOT NULL,\n  name TEXT NOT NULL,\n  email TEXT NOT NULL,\n  phone TEXT,\n  role TEXT CHECK (role IS NULL OR role IN ('business', 'planning', 'data_it', 'purchasing', 'other')),\n  use_case TEXT NOT NULL,\n  deployment TEXT NOT NULL CHECK (deployment IN ('customer_cloud', 'on_premise', 'undecided')),\n  timeline TEXT CHECK (timeline IS NULL OR timeline IN ('within_3_months', 'within_6_months', 'undecided')),\n  consent_at TEXT NOT NULL,\n  -- received: 접수, contacted: 연락함, in_progress: 진행 중, closed: 종료\n  status TEXT NOT NULL DEFAULT 'received' CHECK (status IN ('received', 'contacted', 'in_progress', 'closed')),\n  admin_notes TEXT,\n  created_at TEXT NOT NULL DEFAULT (datetime('now'))\n)"
+  },
+  {
+   "type": "table",
+   "name": "ai_usage_daily",
+   "sql": "CREATE TABLE ai_usage_daily (\n  user_id TEXT NOT NULL,\n  day TEXT NOT NULL,\n  count INTEGER NOT NULL DEFAULT 0,\n  PRIMARY KEY (user_id, day)\n)"
+  },
+  {
+   "type": "table",
+   "name": "outsourcing_engagements",
+   "sql": "CREATE TABLE outsourcing_engagements (\n  id TEXT PRIMARY KEY,\n  -- 들어온 경로\n  source TEXT NOT NULL CHECK (source IN ('wishket', 'kmong', 'direct', 'other')),\n  -- scout 건 식별자. 직접 문의처럼 scout 에 없는 건은 비운다\n  scout_gid TEXT,\n  -- 사내용 건 이름. 고객 실명 대신 코드명을 쓴다\n  title_internal TEXT NOT NULL,\n  -- 플랫폼에 공고가 등록된 날(YYYY-MM-DD). 직거래 제한 종료일 계산에 쓴다\n  posted_on TEXT,\n  contract_from TEXT,\n  contract_to TEXT,\n  -- in_progress: 진행, delivered: 납품, accepted: 검수 완료\n  delivery_status TEXT NOT NULL DEFAULT 'in_progress' CHECK (delivery_status IN ('in_progress', 'delivered', 'accepted')),\n  -- none: 없음, requested: 요청함, written: 서면으로 받음\n  consent_status TEXT NOT NULL DEFAULT 'none' CHECK (consent_status IN ('none', 'requested', 'written')),\n  consent_on TEXT,\n  consent_doc_no TEXT,\n  -- none: 미제안, offered: 제안함, accepted: 수락, declined: 거절\n  ops_offer_status TEXT NOT NULL DEFAULT 'none' CHECK (ops_offer_status IN ('none', 'offered', 'accepted', 'declined')),\n  ops_offer_on TEXT,\n  -- in_platform: 플랫폼 안에서 진행, platform_consent: 플랫폼 사전 동의 받음, direct: 직접 계약\n  ops_offer_route TEXT CHECK (ops_offer_route IS NULL OR ops_offer_route IN ('in_platform', 'platform_consent', 'direct')),\n  -- 연결한 수행 사례 주소(/cases/{case_slug}). 서면 동의를 받은 건만 적는다\n  case_slug TEXT,\n  note TEXT,\n  created_at TEXT NOT NULL,\n  updated_at TEXT NOT NULL,\n  CHECK (case_slug IS NULL OR consent_status = 'written')\n)"
+  },
+  {
+   "type": "index",
+   "name": "idx_users_email",
+   "sql": "CREATE INDEX idx_users_email ON users(email)"
+  },
+  {
+   "type": "index",
+   "name": "idx_users_is_active",
+   "sql": "CREATE INDEX idx_users_is_active ON users(is_active)"
+  },
+  {
+   "type": "index",
+   "name": "idx_users_created_at",
+   "sql": "CREATE INDEX idx_users_created_at ON users(created_at)"
+  },
+  {
+   "type": "index",
+   "name": "idx_user_profiles_user_id",
+   "sql": "CREATE INDEX idx_user_profiles_user_id ON user_profiles(user_id)"
+  },
+  {
+   "type": "index",
+   "name": "idx_connected_accounts_user_id",
+   "sql": "CREATE INDEX idx_connected_accounts_user_id ON connected_accounts(user_id)"
+  },
+  {
+   "type": "index",
+   "name": "idx_connected_accounts_provider",
+   "sql": "CREATE INDEX idx_connected_accounts_provider ON connected_accounts(provider)"
+  },
+  {
+   "type": "index",
+   "name": "idx_admins_user_id",
+   "sql": "CREATE INDEX idx_admins_user_id ON admins(user_id)"
+  },
+  {
+   "type": "index",
+   "name": "idx_admins_role",
+   "sql": "CREATE INDEX idx_admins_role ON admins(role)"
+  },
+  {
+   "type": "index",
+   "name": "idx_oauth_clients_client_id",
+   "sql": "CREATE INDEX idx_oauth_clients_client_id ON oauth_clients(client_id)"
+  },
+  {
+   "type": "index",
+   "name": "idx_oauth_clients_is_active",
+   "sql": "CREATE INDEX idx_oauth_clients_is_active ON oauth_clients(is_active)"
+  },
+  {
+   "type": "index",
+   "name": "idx_authorization_codes_code",
+   "sql": "CREATE INDEX idx_authorization_codes_code ON authorization_codes(code)"
+  },
+  {
+   "type": "index",
+   "name": "idx_authorization_codes_expires",
+   "sql": "CREATE INDEX idx_authorization_codes_expires ON authorization_codes(expires_at)"
+  },
+  {
+   "type": "index",
+   "name": "idx_refresh_tokens_hash",
+   "sql": "CREATE INDEX idx_refresh_tokens_hash ON oauth_refresh_tokens(token_hash)"
+  },
+  {
+   "type": "index",
+   "name": "idx_refresh_tokens_user",
+   "sql": "CREATE INDEX idx_refresh_tokens_user ON oauth_refresh_tokens(user_id)"
+  },
+  {
+   "type": "index",
+   "name": "idx_sessions_user_id",
+   "sql": "CREATE INDEX idx_sessions_user_id ON user_sessions(user_id)"
+  },
+  {
+   "type": "index",
+   "name": "idx_sessions_is_active",
+   "sql": "CREATE INDEX idx_sessions_is_active ON user_sessions(is_active)"
+  },
+  {
+   "type": "index",
+   "name": "idx_sessions_expires",
+   "sql": "CREATE INDEX idx_sessions_expires ON user_sessions(expires_at)"
+  },
+  {
+   "type": "index",
+   "name": "idx_login_attempts_email",
+   "sql": "CREATE INDEX idx_login_attempts_email ON login_attempts(email)"
+  },
+  {
+   "type": "index",
+   "name": "idx_login_attempts_ip",
+   "sql": "CREATE INDEX idx_login_attempts_ip ON login_attempts(ip_address)"
+  },
+  {
+   "type": "index",
+   "name": "idx_login_attempts_created",
+   "sql": "CREATE INDEX idx_login_attempts_created ON login_attempts(created_at)"
+  },
+  {
+   "type": "index",
+   "name": "idx_audit_logs_user",
+   "sql": "CREATE INDEX idx_audit_logs_user ON audit_logs(user_id)"
+  },
+  {
+   "type": "index",
+   "name": "idx_audit_logs_endpoint",
+   "sql": "CREATE INDEX idx_audit_logs_endpoint ON audit_logs(endpoint)"
+  },
+  {
+   "type": "index",
+   "name": "idx_audit_logs_created",
+   "sql": "CREATE INDEX idx_audit_logs_created ON audit_logs(created_at)"
+  },
+  {
+   "type": "index",
+   "name": "idx_audit_logs_status",
+   "sql": "CREATE INDEX idx_audit_logs_status ON audit_logs(response_status)"
+  },
+  {
+   "type": "index",
+   "name": "idx_service_categories_slug",
+   "sql": "CREATE INDEX idx_service_categories_slug ON service_categories(slug)"
+  },
+  {
+   "type": "index",
+   "name": "idx_service_categories_parent",
+   "sql": "CREATE INDEX idx_service_categories_parent ON service_categories(parent_id)"
+  },
+  {
+   "type": "index",
+   "name": "idx_service_categories_order",
+   "sql": "CREATE INDEX idx_service_categories_order ON service_categories(display_order)"
+  },
+  {
+   "type": "index",
+   "name": "idx_services_slug",
+   "sql": "CREATE INDEX idx_services_slug ON services(slug)"
+  },
+  {
+   "type": "index",
+   "name": "idx_services_category",
+   "sql": "CREATE INDEX idx_services_category ON services(category_id)"
+  },
+  {
+   "type": "index",
+   "name": "idx_services_status",
+   "sql": "CREATE INDEX idx_services_status ON services(status)"
+  },
+  {
+   "type": "index",
+   "name": "idx_services_featured",
+   "sql": "CREATE INDEX idx_services_featured ON services(is_featured)"
+  },
+  {
+   "type": "index",
+   "name": "idx_services_order",
+   "sql": "CREATE INDEX idx_services_order ON services(display_order)"
+  },
+  {
+   "type": "index",
+   "name": "idx_service_packages_service",
+   "sql": "CREATE INDEX idx_service_packages_service ON service_packages(service_id)"
+  },
+  {
+   "type": "index",
+   "name": "idx_service_packages_order",
+   "sql": "CREATE INDEX idx_service_packages_order ON service_packages(display_order)"
+  },
+  {
+   "type": "index",
+   "name": "idx_carts_user",
+   "sql": "CREATE INDEX idx_carts_user ON carts(user_id)"
+  },
+  {
+   "type": "index",
+   "name": "idx_carts_session",
+   "sql": "CREATE INDEX idx_carts_session ON carts(session_id)"
+  },
+  {
+   "type": "index",
+   "name": "idx_carts_expires",
+   "sql": "CREATE INDEX idx_carts_expires ON carts(expires_at)"
+  },
+  {
+   "type": "index",
+   "name": "idx_orders_number",
+   "sql": "CREATE INDEX idx_orders_number ON orders(order_number)"
+  },
+  {
+   "type": "index",
+   "name": "idx_orders_user",
+   "sql": "CREATE INDEX idx_orders_user ON orders(user_id)"
+  },
+  {
+   "type": "index",
+   "name": "idx_orders_status",
+   "sql": "CREATE INDEX idx_orders_status ON orders(status)"
+  },
+  {
+   "type": "index",
+   "name": "idx_orders_payment_status",
+   "sql": "CREATE INDEX idx_orders_payment_status ON orders(payment_status)"
+  },
+  {
+   "type": "index",
+   "name": "idx_orders_created",
+   "sql": "CREATE INDEX idx_orders_created ON orders(created_at)"
+  },
+  {
+   "type": "index",
+   "name": "idx_order_items_order",
+   "sql": "CREATE INDEX idx_order_items_order ON order_items(order_id)"
+  },
+  {
+   "type": "index",
+   "name": "idx_order_items_service",
+   "sql": "CREATE INDEX idx_order_items_service ON order_items(service_id)"
+  },
+  {
+   "type": "index",
+   "name": "idx_subscription_plans_slug",
+   "sql": "CREATE INDEX idx_subscription_plans_slug ON subscription_plans(slug)"
+  },
+  {
+   "type": "index",
+   "name": "idx_subscription_plans_tier",
+   "sql": "CREATE INDEX idx_subscription_plans_tier ON subscription_plans(tier)"
+  },
+  {
+   "type": "index",
+   "name": "idx_subscription_plans_active",
+   "sql": "CREATE INDEX idx_subscription_plans_active ON subscription_plans(is_active)"
+  },
+  {
+   "type": "index",
+   "name": "idx_subscriptions_user",
+   "sql": "CREATE INDEX idx_subscriptions_user ON subscriptions(user_id)"
+  },
+  {
+   "type": "index",
+   "name": "idx_subscriptions_plan",
+   "sql": "CREATE INDEX idx_subscriptions_plan ON subscriptions(plan_id)"
+  },
+  {
+   "type": "index",
+   "name": "idx_subscriptions_status",
+   "sql": "CREATE INDEX idx_subscriptions_status ON subscriptions(status)"
+  },
+  {
+   "type": "index",
+   "name": "idx_subscriptions_period_end",
+   "sql": "CREATE INDEX idx_subscriptions_period_end ON subscriptions(current_period_end)"
+  },
+  {
+   "type": "index",
+   "name": "idx_billing_keys_user",
+   "sql": "CREATE INDEX idx_billing_keys_user ON billing_keys(user_id)"
+  },
+  {
+   "type": "index",
+   "name": "idx_billing_keys_active",
+   "sql": "CREATE INDEX idx_billing_keys_active ON billing_keys(is_active)"
+  },
+  {
+   "type": "index",
+   "name": "idx_sub_payments_subscription",
+   "sql": "CREATE INDEX idx_sub_payments_subscription ON subscription_payments(subscription_id)"
+  },
+  {
+   "type": "index",
+   "name": "idx_sub_payments_user",
+   "sql": "CREATE INDEX idx_sub_payments_user ON subscription_payments(user_id)"
+  },
+  {
+   "type": "index",
+   "name": "idx_sub_payments_status",
+   "sql": "CREATE INDEX idx_sub_payments_status ON subscription_payments(status)"
+  },
+  {
+   "type": "index",
+   "name": "idx_sub_payments_billing_date",
+   "sql": "CREATE INDEX idx_sub_payments_billing_date ON subscription_payments(billing_date)"
+  },
+  {
+   "type": "index",
+   "name": "idx_sub_usage_subscription",
+   "sql": "CREATE INDEX idx_sub_usage_subscription ON subscription_usage(subscription_id)"
+  },
+  {
+   "type": "index",
+   "name": "idx_sub_usage_user",
+   "sql": "CREATE INDEX idx_sub_usage_user ON subscription_usage(user_id)"
+  },
+  {
+   "type": "index",
+   "name": "idx_sub_usage_metric",
+   "sql": "CREATE INDEX idx_sub_usage_metric ON subscription_usage(metric_name)"
+  },
+  {
+   "type": "index",
+   "name": "idx_sub_usage_period",
+   "sql": "CREATE INDEX idx_sub_usage_period ON subscription_usage(period_start, period_end)"
+  },
+  {
+   "type": "index",
+   "name": "idx_blog_categories_slug",
+   "sql": "CREATE INDEX idx_blog_categories_slug ON blog_categories(slug)"
+  },
+  {
+   "type": "index",
+   "name": "idx_blog_categories_parent",
+   "sql": "CREATE INDEX idx_blog_categories_parent ON blog_categories(parent_id)"
+  },
+  {
+   "type": "index",
+   "name": "idx_tags_slug",
+   "sql": "CREATE INDEX idx_tags_slug ON tags(slug)"
+  },
+  {
+   "type": "index",
+   "name": "idx_blog_posts_slug",
+   "sql": "CREATE INDEX idx_blog_posts_slug ON blog_posts(slug)"
+  },
+  {
+   "type": "index",
+   "name": "idx_blog_posts_author",
+   "sql": "CREATE INDEX idx_blog_posts_author ON blog_posts(author_id)"
+  },
+  {
+   "type": "index",
+   "name": "idx_blog_posts_category",
+   "sql": "CREATE INDEX idx_blog_posts_category ON blog_posts(category_id)"
+  },
+  {
+   "type": "index",
+   "name": "idx_blog_posts_status",
+   "sql": "CREATE INDEX idx_blog_posts_status ON blog_posts(status)"
+  },
+  {
+   "type": "index",
+   "name": "idx_blog_posts_featured",
+   "sql": "CREATE INDEX idx_blog_posts_featured ON blog_posts(is_featured)"
+  },
+  {
+   "type": "index",
+   "name": "idx_blog_posts_published",
+   "sql": "CREATE INDEX idx_blog_posts_published ON blog_posts(published_at)"
+  },
+  {
+   "type": "index",
+   "name": "idx_post_tags_post",
+   "sql": "CREATE INDEX idx_post_tags_post ON blog_post_tags(post_id)"
+  },
+  {
+   "type": "index",
+   "name": "idx_post_tags_tag",
+   "sql": "CREATE INDEX idx_post_tags_tag ON blog_post_tags(tag_id)"
+  },
+  {
+   "type": "index",
+   "name": "idx_notices_slug",
+   "sql": "CREATE INDEX idx_notices_slug ON notices(slug)"
+  },
+  {
+   "type": "index",
+   "name": "idx_notices_status",
+   "sql": "CREATE INDEX idx_notices_status ON notices(status)"
+  },
+  {
+   "type": "index",
+   "name": "idx_notices_type",
+   "sql": "CREATE INDEX idx_notices_type ON notices(type)"
+  },
+  {
+   "type": "index",
+   "name": "idx_notices_pinned",
+   "sql": "CREATE INDEX idx_notices_pinned ON notices(is_pinned)"
+  },
+  {
+   "type": "index",
+   "name": "idx_portfolio_slug",
+   "sql": "CREATE INDEX idx_portfolio_slug ON portfolio_items(slug)"
+  },
+  {
+   "type": "index",
+   "name": "idx_portfolio_status",
+   "sql": "CREATE INDEX idx_portfolio_status ON portfolio_items(status)"
+  },
+  {
+   "type": "index",
+   "name": "idx_portfolio_featured",
+   "sql": "CREATE INDEX idx_portfolio_featured ON portfolio_items(is_featured)"
+  },
+  {
+   "type": "index",
+   "name": "idx_portfolio_order",
+   "sql": "CREATE INDEX idx_portfolio_order ON portfolio_items(display_order)"
+  },
+  {
+   "type": "index",
+   "name": "idx_team_members_user",
+   "sql": "CREATE INDEX idx_team_members_user ON team_members(user_id)"
+  },
+  {
+   "type": "index",
+   "name": "idx_team_members_active",
+   "sql": "CREATE INDEX idx_team_members_active ON team_members(is_active)"
+  },
+  {
+   "type": "index",
+   "name": "idx_team_members_order",
+   "sql": "CREATE INDEX idx_team_members_order ON team_members(display_order)"
+  },
+  {
+   "type": "index",
+   "name": "idx_roadmap_status",
+   "sql": "CREATE INDEX idx_roadmap_status ON roadmap_items(status)"
+  },
+  {
+   "type": "index",
+   "name": "idx_roadmap_priority",
+   "sql": "CREATE INDEX idx_roadmap_priority ON roadmap_items(priority)"
+  },
+  {
+   "type": "index",
+   "name": "idx_roadmap_order",
+   "sql": "CREATE INDEX idx_roadmap_order ON roadmap_items(display_order)"
+  },
+  {
+   "type": "index",
+   "name": "idx_media_filename",
+   "sql": "CREATE INDEX idx_media_filename ON media_library(filename)"
+  },
+  {
+   "type": "index",
+   "name": "idx_media_folder",
+   "sql": "CREATE INDEX idx_media_folder ON media_library(folder)"
+  },
+  {
+   "type": "index",
+   "name": "idx_media_mime",
+   "sql": "CREATE INDEX idx_media_mime ON media_library(mime_type)"
+  },
+  {
+   "type": "index",
+   "name": "idx_media_uploaded_by",
+   "sql": "CREATE INDEX idx_media_uploaded_by ON media_library(uploaded_by)"
+  },
+  {
+   "type": "index",
+   "name": "idx_rag_docs_service",
+   "sql": "CREATE INDEX idx_rag_docs_service ON rag_documents(service_id)"
+  },
+  {
+   "type": "index",
+   "name": "idx_rag_docs_user",
+   "sql": "CREATE INDEX idx_rag_docs_user ON rag_documents(user_id)"
+  },
+  {
+   "type": "index",
+   "name": "idx_rag_docs_status",
+   "sql": "CREATE INDEX idx_rag_docs_status ON rag_documents(status)"
+  },
+  {
+   "type": "index",
+   "name": "idx_rag_docs_public",
+   "sql": "CREATE INDEX idx_rag_docs_public ON rag_documents(is_public)"
+  },
+  {
+   "type": "index",
+   "name": "idx_rag_chunks_document",
+   "sql": "CREATE INDEX idx_rag_chunks_document ON rag_chunks(document_id)"
+  },
+  {
+   "type": "index",
+   "name": "idx_rag_chunks_index",
+   "sql": "CREATE INDEX idx_rag_chunks_index ON rag_chunks(document_id, chunk_index)"
+  },
+  {
+   "type": "index",
+   "name": "idx_rag_search_user",
+   "sql": "CREATE INDEX idx_rag_search_user ON rag_search_logs(user_id)"
+  },
+  {
+   "type": "index",
+   "name": "idx_rag_search_created",
+   "sql": "CREATE INDEX idx_rag_search_created ON rag_search_logs(created_at)"
+  },
+  {
+   "type": "index",
+   "name": "idx_content_versions_entity",
+   "sql": "CREATE INDEX idx_content_versions_entity ON content_versions(entity_type, entity_id)"
+  },
+  {
+   "type": "index",
+   "name": "idx_content_versions_number",
+   "sql": "CREATE INDEX idx_content_versions_number ON content_versions(version_number)"
+  },
+  {
+   "type": "index",
+   "name": "idx_login_attempts_user_id",
+   "sql": "CREATE INDEX idx_login_attempts_user_id ON login_attempts(user_id)"
+  },
+  {
+   "type": "index",
+   "name": "idx_service_tokens_hash",
+   "sql": "CREATE INDEX idx_service_tokens_hash ON service_tokens(token_hash)"
+  },
+  {
+   "type": "index",
+   "name": "idx_service_tokens_service",
+   "sql": "CREATE INDEX idx_service_tokens_service ON service_tokens(service_id)"
+  },
+  {
+   "type": "index",
+   "name": "idx_service_tokens_expires",
+   "sql": "CREATE INDEX idx_service_tokens_expires ON service_tokens(expires_at)"
+  },
+  {
+   "type": "index",
+   "name": "idx_service_events_service",
+   "sql": "CREATE INDEX idx_service_events_service ON service_events(service_id)"
+  },
+  {
+   "type": "index",
+   "name": "idx_service_events_type",
+   "sql": "CREATE INDEX idx_service_events_type ON service_events(event_type)"
+  },
+  {
+   "type": "index",
+   "name": "idx_service_events_created",
+   "sql": "CREATE INDEX idx_service_events_created ON service_events(created_at)"
+  },
+  {
+   "type": "index",
+   "name": "idx_service_issues_service",
+   "sql": "CREATE INDEX idx_service_issues_service ON service_issues(service_id)"
+  },
+  {
+   "type": "index",
+   "name": "idx_service_issues_status",
+   "sql": "CREATE INDEX idx_service_issues_status ON service_issues(status)"
+  },
+  {
+   "type": "index",
+   "name": "idx_service_issues_severity",
+   "sql": "CREATE INDEX idx_service_issues_severity ON service_issues(severity)"
+  },
+  {
+   "type": "index",
+   "name": "idx_routing_rules_source",
+   "sql": "CREATE INDEX idx_routing_rules_source ON routing_rules(source_service)"
+  },
+  {
+   "type": "index",
+   "name": "idx_routing_rules_active",
+   "sql": "CREATE INDEX idx_routing_rules_active ON routing_rules(is_active)"
+  },
+  {
+   "type": "index",
+   "name": "idx_event_queue_status",
+   "sql": "CREATE INDEX idx_event_queue_status ON event_queue(status)"
+  },
+  {
+   "type": "index",
+   "name": "idx_event_queue_priority",
+   "sql": "CREATE INDEX idx_event_queue_priority ON event_queue(priority)"
+  },
+  {
+   "type": "index",
+   "name": "idx_event_queue_next_retry",
+   "sql": "CREATE INDEX idx_event_queue_next_retry ON event_queue(next_retry_at)"
+  },
+  {
+   "type": "index",
+   "name": "idx_processed_events_expires",
+   "sql": "CREATE INDEX idx_processed_events_expires ON processed_events(expires_at)"
+  },
+  {
+   "type": "index",
+   "name": "idx_mcp_audit_service",
+   "sql": "CREATE INDEX idx_mcp_audit_service ON mcp_audit_log(service_id)"
+  },
+  {
+   "type": "index",
+   "name": "idx_mcp_audit_created",
+   "sql": "CREATE INDEX idx_mcp_audit_created ON mcp_audit_log(created_at)"
+  },
+  {
+   "type": "index",
+   "name": "idx_mcp_audit_status",
+   "sql": "CREATE INDEX idx_mcp_audit_status ON mcp_audit_log(status_code)"
+  },
+  {
+   "type": "index",
+   "name": "idx_notifications_user",
+   "sql": "CREATE INDEX idx_notifications_user ON notifications(user_id)"
+  },
+  {
+   "type": "index",
+   "name": "idx_notifications_read",
+   "sql": "CREATE INDEX idx_notifications_read ON notifications(read)"
+  },
+  {
+   "type": "index",
+   "name": "idx_notifications_created",
+   "sql": "CREATE INDEX idx_notifications_created ON notifications(created_at)"
+  },
+  {
+   "type": "index",
+   "name": "idx_profiles_role",
+   "sql": "CREATE INDEX idx_profiles_role ON profiles(role)"
+  },
+  {
+   "type": "index",
+   "name": "idx_profiles_email",
+   "sql": "CREATE INDEX idx_profiles_email ON profiles(email)"
+  },
+  {
+   "type": "index",
+   "name": "idx_minu_oauth_sessions_state",
+   "sql": "CREATE INDEX idx_minu_oauth_sessions_state ON minu_oauth_sessions(state)"
+  },
+  {
+   "type": "index",
+   "name": "idx_minu_oauth_sessions_user",
+   "sql": "CREATE INDEX idx_minu_oauth_sessions_user ON minu_oauth_sessions(user_id)"
+  },
+  {
+   "type": "index",
+   "name": "idx_minu_oauth_sessions_expires",
+   "sql": "CREATE INDEX idx_minu_oauth_sessions_expires ON minu_oauth_sessions(expires_at)"
+  },
+  {
+   "type": "index",
+   "name": "idx_minu_tokens_user",
+   "sql": "CREATE INDEX idx_minu_tokens_user ON minu_tokens(user_id)"
+  },
+  {
+   "type": "index",
+   "name": "idx_minu_tokens_service",
+   "sql": "CREATE INDEX idx_minu_tokens_service ON minu_tokens(service)"
+  },
+  {
+   "type": "index",
+   "name": "idx_minu_tokens_expires",
+   "sql": "CREATE INDEX idx_minu_tokens_expires ON minu_tokens(access_token_expires_at)"
+  },
+  {
+   "type": "index",
+   "name": "idx_minu_subscriptions_user",
+   "sql": "CREATE INDEX idx_minu_subscriptions_user ON minu_subscriptions(user_id)"
+  },
+  {
+   "type": "index",
+   "name": "idx_minu_subscriptions_service",
+   "sql": "CREATE INDEX idx_minu_subscriptions_service ON minu_subscriptions(service)"
+  },
+  {
+   "type": "index",
+   "name": "idx_minu_subscriptions_status",
+   "sql": "CREATE INDEX idx_minu_subscriptions_status ON minu_subscriptions(status)"
+  },
+  {
+   "type": "index",
+   "name": "idx_service_states_service",
+   "sql": "CREATE INDEX idx_service_states_service ON service_states(service_id)"
+  },
+  {
+   "type": "index",
+   "name": "idx_service_states_type",
+   "sql": "CREATE INDEX idx_service_states_type ON service_states(state_type)"
+  },
+  {
+   "type": "index",
+   "name": "idx_service_states_expires",
+   "sql": "CREATE INDEX idx_service_states_expires ON service_states(expires_at)"
+  },
+  {
+   "type": "index",
+   "name": "idx_service_states_synced",
+   "sql": "CREATE INDEX idx_service_states_synced ON service_states(synced_at)"
+  },
+  {
+   "type": "index",
+   "name": "idx_service_health_service",
+   "sql": "CREATE INDEX idx_service_health_service ON service_health(service_id)"
+  },
+  {
+   "type": "index",
+   "name": "idx_service_health_status",
+   "sql": "CREATE INDEX idx_service_health_status ON service_health(status)"
+  },
+  {
+   "type": "index",
+   "name": "idx_profile_sync_status_user",
+   "sql": "CREATE INDEX idx_profile_sync_status_user ON profile_sync_status(user_id)"
+  },
+  {
+   "type": "index",
+   "name": "idx_profile_sync_status_status",
+   "sql": "CREATE INDEX idx_profile_sync_status_status ON profile_sync_status(sync_status)"
+  },
+  {
+   "type": "index",
+   "name": "idx_profile_sync_history_user",
+   "sql": "CREATE INDEX idx_profile_sync_history_user ON profile_sync_history(user_id)"
+  },
+  {
+   "type": "index",
+   "name": "idx_profile_sync_history_created",
+   "sql": "CREATE INDEX idx_profile_sync_history_created ON profile_sync_history(created_at)"
+  },
+  {
+   "type": "index",
+   "name": "idx_claude_usage_logs_user",
+   "sql": "CREATE INDEX idx_claude_usage_logs_user ON claude_usage_logs(user_id)"
+  },
+  {
+   "type": "index",
+   "name": "idx_claude_usage_logs_created",
+   "sql": "CREATE INDEX idx_claude_usage_logs_created ON claude_usage_logs(created_at)"
+  },
+  {
+   "type": "index",
+   "name": "idx_claude_usage_logs_success",
+   "sql": "CREATE INDEX idx_claude_usage_logs_success ON claude_usage_logs(success)"
+  },
+  {
+   "type": "index",
+   "name": "idx_claude_usage_logs_endpoint",
+   "sql": "CREATE INDEX idx_claude_usage_logs_endpoint ON claude_usage_logs(endpoint)"
+  },
+  {
+   "type": "index",
+   "name": "idx_dlq_created",
+   "sql": "CREATE INDEX idx_dlq_created ON dead_letter_queue(created_at)"
+  },
+  {
+   "type": "index",
+   "name": "idx_dlq_event_type",
+   "sql": "CREATE INDEX idx_dlq_event_type ON dead_letter_queue(event_type)"
+  },
+  {
+   "type": "index",
+   "name": "idx_dlq_resolved",
+   "sql": "CREATE INDEX idx_dlq_resolved ON dead_letter_queue(resolved_at)"
+  },
+  {
+   "type": "index",
+   "name": "idx_newsletter_archive_sent",
+   "sql": "CREATE INDEX idx_newsletter_archive_sent ON newsletter_archive(sent_at)"
+  },
+  {
+   "type": "index",
+   "name": "idx_newsletter_subs_email",
+   "sql": "CREATE INDEX idx_newsletter_subs_email ON newsletter_subscriptions(email)"
+  },
+  {
+   "type": "index",
+   "name": "idx_newsletter_subs_status",
+   "sql": "CREATE INDEX idx_newsletter_subs_status ON newsletter_subscriptions(status)"
+  },
+  {
+   "type": "index",
+   "name": "idx_activity_logs_project",
+   "sql": "CREATE INDEX idx_activity_logs_project ON activity_logs(project_id)"
+  },
+  {
+   "type": "index",
+   "name": "idx_activity_logs_type",
+   "sql": "CREATE INDEX idx_activity_logs_type ON activity_logs(log_type)"
+  },
+  {
+   "type": "index",
+   "name": "idx_activity_logs_created",
+   "sql": "CREATE INDEX idx_activity_logs_created ON activity_logs(created_at)"
+  },
+  {
+   "type": "index",
+   "name": "idx_posts_slug",
+   "sql": "CREATE INDEX idx_posts_slug ON posts(slug)"
+  },
+  {
+   "type": "index",
+   "name": "idx_posts_series",
+   "sql": "CREATE INDEX idx_posts_series ON posts(series)"
+  },
+  {
+   "type": "index",
+   "name": "idx_posts_published",
+   "sql": "CREATE INDEX idx_posts_published ON posts(published_at)"
+  },
+  {
+   "type": "index",
+   "name": "idx_changelog_project",
+   "sql": "CREATE INDEX idx_changelog_project ON changelog_entries(project_id)"
+  },
+  {
+   "type": "index",
+   "name": "idx_changelog_version",
+   "sql": "CREATE INDEX idx_changelog_version ON changelog_entries(version)"
+  },
+  {
+   "type": "index",
+   "name": "idx_changelog_released",
+   "sql": "CREATE INDEX idx_changelog_released ON changelog_entries(released_at)"
+  },
+  {
+   "type": "index",
+   "name": "idx_projects_slug",
+   "sql": "CREATE INDEX idx_projects_slug ON projects(slug)"
+  },
+  {
+   "type": "index",
+   "name": "idx_projects_status",
+   "sql": "CREATE INDEX idx_projects_status ON projects(status)"
+  },
+  {
+   "type": "index",
+   "name": "idx_user_roles_user",
+   "sql": "CREATE INDEX idx_user_roles_user ON user_roles(user_id)"
+  },
+  {
+   "type": "index",
+   "name": "idx_user_roles_role",
+   "sql": "CREATE INDEX idx_user_roles_role ON user_roles(role_id)"
+  },
+  {
+   "type": "index",
+   "name": "idx_2fa_user",
+   "sql": "CREATE INDEX idx_2fa_user ON two_factor_auth(user_id)"
+  },
+  {
+   "type": "index",
+   "name": "idx_cart_items_cart",
+   "sql": "CREATE INDEX idx_cart_items_cart ON cart_items(cart_id)"
+  },
+  {
+   "type": "index",
+   "name": "idx_ai_conv_user",
+   "sql": "CREATE INDEX idx_ai_conv_user ON ai_conversations(user_id)"
+  },
+  {
+   "type": "index",
+   "name": "idx_ai_conv_archived",
+   "sql": "CREATE INDEX idx_ai_conv_archived ON ai_conversations(is_archived)"
+  },
+  {
+   "type": "index",
+   "name": "idx_ai_msg_conv",
+   "sql": "CREATE INDEX idx_ai_msg_conv ON ai_messages(conversation_id)"
+  },
+  {
+   "type": "index",
+   "name": "idx_ai_msg_created",
+   "sql": "CREATE INDEX idx_ai_msg_created ON ai_messages(created_at)"
+  },
+  {
+   "type": "index",
+   "name": "idx_prompt_slug",
+   "sql": "CREATE INDEX idx_prompt_slug ON prompt_templates(slug)"
+  },
+  {
+   "type": "index",
+   "name": "idx_prompt_user",
+   "sql": "CREATE INDEX idx_prompt_user ON prompt_templates(user_id)"
+  },
+  {
+   "type": "index",
+   "name": "idx_prompt_public",
+   "sql": "CREATE INDEX idx_prompt_public ON prompt_templates(is_public)"
+  },
+  {
+   "type": "index",
+   "name": "idx_inquiry_status",
+   "sql": "CREATE INDEX idx_inquiry_status ON work_with_us_inquiries(status)"
+  },
+  {
+   "type": "index",
+   "name": "idx_inquiry_created",
+   "sql": "CREATE INDEX idx_inquiry_created ON work_with_us_inquiries(created_at)"
+  },
+  {
+   "type": "index",
+   "name": "idx_oauth_conn_user",
+   "sql": "CREATE INDEX idx_oauth_conn_user ON oauth_connections(user_id)"
+  },
+  {
+   "type": "index",
+   "name": "idx_oauth_conn_provider",
+   "sql": "CREATE INDEX idx_oauth_conn_provider ON oauth_connections(provider)"
+  },
+  {
+   "type": "index",
+   "name": "idx_teams_slug",
+   "sql": "CREATE INDEX idx_teams_slug ON teams(slug)"
+  },
+  {
+   "type": "index",
+   "name": "idx_teams_owner",
+   "sql": "CREATE INDEX idx_teams_owner ON teams(owner_id)"
+  },
+  {
+   "type": "index",
+   "name": "idx_team_inv_team",
+   "sql": "CREATE INDEX idx_team_inv_team ON team_invitations(team_id)"
+  },
+  {
+   "type": "index",
+   "name": "idx_team_inv_email",
+   "sql": "CREATE INDEX idx_team_inv_email ON team_invitations(email)"
+  },
+  {
+   "type": "index",
+   "name": "idx_team_inv_token",
+   "sql": "CREATE INDEX idx_team_inv_token ON team_invitations(token)"
+  },
+  {
+   "type": "index",
+   "name": "idx_analytics_event",
+   "sql": "CREATE INDEX idx_analytics_event ON analytics_events(event_name)"
+  },
+  {
+   "type": "index",
+   "name": "idx_analytics_user",
+   "sql": "CREATE INDEX idx_analytics_user ON analytics_events(user_id)"
+  },
+  {
+   "type": "index",
+   "name": "idx_analytics_session",
+   "sql": "CREATE INDEX idx_analytics_session ON analytics_events(session_id)"
+  },
+  {
+   "type": "index",
+   "name": "idx_analytics_created",
+   "sql": "CREATE INDEX idx_analytics_created ON analytics_events(created_at)"
+  },
+  {
+   "type": "index",
+   "name": "idx_admins_user",
+   "sql": "CREATE INDEX idx_admins_user ON admins(user_id)"
+  },
+  {
+   "type": "index",
+   "name": "idx_user_profiles_user",
+   "sql": "CREATE INDEX idx_user_profiles_user ON user_profiles(user_id)"
+  },
+  {
+   "type": "index",
+   "name": "idx_service_cat_slug",
+   "sql": "CREATE INDEX idx_service_cat_slug ON service_categories(slug)"
+  },
+  {
+   "type": "index",
+   "name": "idx_service_pkg_service",
+   "sql": "CREATE INDEX idx_service_pkg_service ON service_packages(service_id)"
+  },
+  {
+   "type": "index",
+   "name": "idx_sub_plans_slug",
+   "sql": "CREATE INDEX idx_sub_plans_slug ON subscription_plans(slug)"
+  },
+  {
+   "type": "index",
+   "name": "idx_sub_payments_sub",
+   "sql": "CREATE INDEX idx_sub_payments_sub ON subscription_payments(subscription_id)"
+  },
+  {
+   "type": "index",
+   "name": "idx_blog_cat_slug",
+   "sql": "CREATE INDEX idx_blog_cat_slug ON blog_categories(slug)"
+  },
+  {
+   "type": "index",
+   "name": "idx_rag_doc_user",
+   "sql": "CREATE INDEX idx_rag_doc_user ON rag_documents(user_id)"
+  },
+  {
+   "type": "index",
+   "name": "idx_notifications_type",
+   "sql": "CREATE INDEX idx_notifications_type ON notifications(type)"
+  },
+  {
+   "type": "index",
+   "name": "idx_newsletter_email",
+   "sql": "CREATE INDEX idx_newsletter_email ON newsletter_subscriptions(email)"
+  },
+  {
+   "type": "index",
+   "name": "idx_newsletter_status",
+   "sql": "CREATE INDEX idx_newsletter_status ON newsletter_subscriptions(status)"
+  },
+  {
+   "type": "index",
+   "name": "idx_post_cat_slug",
+   "sql": "CREATE INDEX idx_post_cat_slug ON post_categories(slug)"
+  },
+  {
+   "type": "index",
+   "name": "idx_sub_plans_service",
+   "sql": "CREATE INDEX idx_sub_plans_service ON subscription_plans(service_id)"
+  },
+  {
+   "type": "index",
+   "name": "idx_payments_order",
+   "sql": "CREATE INDEX idx_payments_order ON payments(order_id)"
+  },
+  {
+   "type": "index",
+   "name": "idx_payments_user",
+   "sql": "CREATE INDEX idx_payments_user ON payments(user_id)"
+  },
+  {
+   "type": "index",
+   "name": "idx_payments_status",
+   "sql": "CREATE INDEX idx_payments_status ON payments(status)"
+  },
+  {
+   "type": "index",
+   "name": "idx_payments_created",
+   "sql": "CREATE INDEX idx_payments_created ON payments(created_at)"
+  },
+  {
+   "type": "index",
+   "name": "idx_product_inquiries_status",
+   "sql": "CREATE INDEX idx_product_inquiries_status ON product_inquiries(status)"
+  },
+  {
+   "type": "index",
+   "name": "idx_product_inquiries_created",
+   "sql": "CREATE INDEX idx_product_inquiries_created ON product_inquiries(created_at)"
+  },
+  {
+   "type": "index",
+   "name": "idx_product_inquiries_email",
+   "sql": "CREATE INDEX idx_product_inquiries_email ON product_inquiries(email, created_at)"
+  },
+  {
+   "type": "index",
+   "name": "idx_outsourcing_engagements_gid",
+   "sql": "CREATE UNIQUE INDEX idx_outsourcing_engagements_gid ON outsourcing_engagements(scout_gid) WHERE scout_gid IS NOT NULL"
+  },
+  {
+   "type": "index",
+   "name": "idx_outsourcing_engagements_created",
+   "sql": "CREATE INDEX idx_outsourcing_engagements_created ON outsourcing_engagements(created_at)"
+  }
+ ]
+}

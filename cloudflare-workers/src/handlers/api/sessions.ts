@@ -207,7 +207,7 @@ sessions.delete('/:id', requireAuth, async (c) => {
 
     // D1 기록 업데이트
     await db
-      .prepare("UPDATE user_sessions SET is_active = 0, updated_at = datetime('now') WHERE id = ?")
+      .prepare("UPDATE user_sessions SET is_active = 0 WHERE id = ?")
       .bind(sessionId)
       .run();
 
@@ -247,12 +247,12 @@ sessions.delete('/others', requireAuth, async (c) => {
     // D1 기록 업데이트
     if (currentSessionId) {
       await db
-        .prepare("UPDATE user_sessions SET is_active = 0, updated_at = datetime('now') WHERE user_id = ? AND id != ?")
+        .prepare("UPDATE user_sessions SET is_active = 0 WHERE user_id = ? AND id != ?")
         .bind(auth.userId, currentSessionId)
         .run();
     } else {
       await db
-        .prepare("UPDATE user_sessions SET is_active = 0, updated_at = datetime('now') WHERE user_id = ?")
+        .prepare("UPDATE user_sessions SET is_active = 0 WHERE user_id = ?")
         .bind(auth.userId)
         .run();
     }

@@ -272,7 +272,7 @@ users.patch('/:id/status', requireAuth, requireAdmin, async (c) => {
     // 비활성화 시 모든 세션 종료
     if (!is_active) {
       await db
-        .prepare("UPDATE user_sessions SET is_active = 0, updated_at = datetime('now') WHERE user_id = ?")
+        .prepare("UPDATE user_sessions SET is_active = 0 WHERE user_id = ?")
         .bind(userId)
         .run();
     }

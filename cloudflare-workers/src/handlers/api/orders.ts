@@ -67,7 +67,7 @@ orders.get('/', async (c) => {
       (result.results || []).map(async (order) => {
         const items = await db
           .prepare(`
-            SELECT oi.*, s.name as service_name, s.slug as service_slug
+            SELECT oi.*, s.title as service_name, s.slug as service_slug
             FROM order_items oi
             LEFT JOIN services s ON oi.service_id = s.id
             WHERE oi.order_id = ?
@@ -115,7 +115,7 @@ orders.get('/:id', async (c) => {
     // 주문 항목 조회
     const items = await db
       .prepare(`
-        SELECT oi.*, s.name as service_name, s.slug as service_slug, s.image_url
+        SELECT oi.*, s.title as service_name, s.slug as service_slug, s.image_url
         FROM order_items oi
         LEFT JOIN services s ON oi.service_id = s.id
         WHERE oi.order_id = ?
