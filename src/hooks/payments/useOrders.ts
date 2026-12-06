@@ -27,7 +27,8 @@ const adminOrderQueryKeys = createQueryKeys('admin-orders')
 // ===================================================================
 
 export function useOrders() {
-  const { user, accessToken } = useAuth()
+  const { user, workersTokens } = useAuth()
+  const accessToken = workersTokens?.accessToken
 
   return useQuery<OrderWithItems[]>({
     queryKey: createUserQueryKey('orders', user?.id),
@@ -54,7 +55,8 @@ export function useOrders() {
 // ===================================================================
 
 export function useOrderDetail(orderId: string | undefined) {
-  const { user, accessToken } = useAuth()
+  const { user, workersTokens } = useAuth()
+  const accessToken = workersTokens?.accessToken
 
   return useQuery<OrderWithItems | null>({
     queryKey: orderQueryKeys.detail(orderId || ''),
@@ -96,7 +98,8 @@ interface CreateOrderParams {
 }
 
 export function useCreateOrder() {
-  const { user, accessToken } = useAuth()
+  const { user, workersTokens } = useAuth()
+  const accessToken = workersTokens?.accessToken
   const queryClient = useQueryClient()
 
   return useMutation({
@@ -130,7 +133,8 @@ export function useCreateOrder() {
 // ===================================================================
 
 export function useCancelOrder() {
-  const { accessToken } = useAuth()
+  const { workersTokens } = useAuth()
+  const accessToken = workersTokens?.accessToken
   const queryClient = useQueryClient()
 
   return useMutation({
@@ -161,7 +165,8 @@ export function useCancelOrder() {
 // ===================================================================
 
 export function useAdminOrders() {
-  const { accessToken } = useAuth()
+  const { workersTokens } = useAuth()
+  const accessToken = workersTokens?.accessToken
 
   return useQuery<OrderWithItems[]>({
     queryKey: adminOrderQueryKeys.all,
@@ -196,7 +201,8 @@ interface UpdateOrderStatusParams {
 }
 
 export function useUpdateOrderStatus() {
-  const { accessToken } = useAuth()
+  const { workersTokens } = useAuth()
+  const accessToken = workersTokens?.accessToken
   const queryClient = useQueryClient()
 
   return useMutation({
