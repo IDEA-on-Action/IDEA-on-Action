@@ -148,13 +148,6 @@ Name: VITE_RESEND_API_KEY
 Value: re_xxxxxxxxxxxxxxxxxxxxxxxxxxxx
 ```
 
-**4.3. Vercel 환경변수 추가**
-
-Vercel 대시보드:
-1. Project → **Settings** → **Environment Variables**
-2. `VITE_RESEND_API_KEY` 추가
-3. **Production**, **Preview** 체크 (Development는 로컬 .env 사용)
-
 ---
 
 ### Step 5: 이메일 발송 함수 작성
@@ -460,7 +453,6 @@ Sprint 2 구현 전에 다음 항목을 **모두** 완료해야 합니다:
 ### 환경변수
 - [ ] `.env.local`에 Resend 환경변수 추가
 - [ ] GitHub Secrets에 `RESEND_API_KEY` 추가
-- [ ] Vercel 환경변수에 `RESEND_API_KEY` 추가
 
 ### 코드 준비
 - [ ] `resend` 패키지 설치

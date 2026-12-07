@@ -57,7 +57,7 @@
 │              Third-Party Services                        │
 │  - Giscus (GitHub Discussions)                          │
 │  - Resend (Email Service)                               │
-│  - Vercel (Hosting & CD)                                │
+│  - Cloudflare Pages (Hosting)                           │
 │  - Sentry (Error Tracking)                              │
 │  - Google Analytics 4                                   │
 └─────────────────────────────────────────────────────────┘
@@ -579,7 +579,7 @@ Resend API (Send Newsletter)
 ### 2. 환경 변수 관리
 - `.env.local` (gitignore)
 - `VITE_` 접두사 (클라이언트 노출)
-- Vercel Secrets (배포 시)
+- GitHub Secrets (배포 시)
 
 ### 3. XSS 방지
 - React의 기본 이스케이핑 활용
@@ -661,9 +661,8 @@ GitHub Actions
     └── Build (Vite)
     │
     ▼
-Vercel Deployment
+Cloudflare Pages Deployment
     │
-    ├── Preview (PR)
     └── Production (main)
 ```
 
@@ -674,7 +673,6 @@ Vercel Deployment
 - **hotfix/***: Hotfix branches
 
 ### 롤백 전략
-- Vercel 이전 배포로 롤백
 - GitHub Revert Commit
 - Supabase Migration Revert
 

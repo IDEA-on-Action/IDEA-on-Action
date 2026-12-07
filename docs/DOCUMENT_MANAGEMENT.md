@@ -84,7 +84,7 @@ idea-on-action/
 <!-- ❌ 잘못된 예: 내용 복사 -->
 ## 배포 방법
 1. npm run build
-2. vercel deploy
+2. npx wrangler pages deploy dist
 
 <!-- ✅ 올바른 예: 링크 참조 -->
 ## 배포 방법
@@ -493,8 +493,7 @@ const greeting: string = "Hello";
 ```
 docs/guides/deployment/
 ├── README.md              # 📌 폴더 인덱스
-├── deployment-guide.md
-└── vercel-deployment.md
+└── deployment-guide.md
 ```
 
 ### 3. 상호 참조 링크

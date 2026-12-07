@@ -122,7 +122,7 @@ npm run release:patch && git push --follow-tags && gh release create v$(node -p 
 
 ## 🚀 배포 ⚠️ 중요
 
-> **이 프로젝트는 Cloudflare Pages로 배포됩니다. Vercel을 사용하지 않습니다.**
+> **이 프로젝트는 Cloudflare Pages로 배포됩니다.**
 
 | 항목 | 값 |
 |------|-----|
@@ -134,7 +134,6 @@ npm run release:patch && git push --follow-tags && gh release create v$(node -p 
 ### 배포 방식
 
 - **자동 배포**: `git push origin main` → GitHub Actions → Cloudflare Pages
-- **수동 배포 금지**: `vercel`, `npx vercel` 등 Vercel 명령어 사용 금지
 - **Workers 배포**: `cd cloudflare-workers && npx wrangler deploy`
 
 ### 배포 URL

@@ -57,7 +57,7 @@ node scripts/deploy/create-issues-from-yaml.js
 1. `npm run build` - Vite 빌드
 2. `npm run generate:sitemap` - Sitemap 생성
 3. `npm run generate:rss` - RSS Feed 생성
-4. Vercel 자동 배포
+4. Cloudflare Pages 자동 배포
 
 ## 📝 참고사항
 
