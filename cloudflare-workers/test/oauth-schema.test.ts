@@ -1,4 +1,6 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { Hono } from 'hono';
 import { decodeJwt } from 'jose';
 import authorize from '../src/handlers/oauth/authorize';
@@ -14,7 +16,13 @@ import { JWT_SECRET, bearer } from './helpers/token';
 /**
  * OAuth 인가 코드·토큰 발급·갱신·폐기를 운영 표 구조 그대로 돌려 본다.
  * authorization_codes.nonce(마이그레이션 0016)는 운영에 적용돼 스냅샷에 들어 있다.
+ * oauth_consents 는 마이그레이션 0017 로 생기므로 그 파일까지 적용한 DB 를 쓴다.
  */
+const CONSENTS_MIGRATION = readFileSync(join(__dirname, '..', 'migrations', '0017_oauth_consents.sql'), 'utf-8')
+  .split('\n')
+  .filter((line) => !line.startsWith('--'))
+  .join('\n')
+  .trim();
 
 const REDIRECT = 'https://find.example/auth/callback';
 const VERIFIER = 'verifier-0123456789-0123456789-0123456789-abcdef';
@@ -24,7 +32,7 @@ let db: D1Database;
 let dispose: () => Promise<void>;
 
 beforeAll(async () => {
-  ({ db, dispose } = await createRealDb(schema.objects.map((o) => o.sql)));
+  ({ db, dispose } = await createRealDb([...schema.objects.map((o) => o.sql), CONSENTS_MIGRATION]));
   const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(VERIFIER)));
   CHALLENGE = btoa(String.fromCharCode(...digest)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=/g, '');
 }, 60_000);
@@ -35,6 +43,7 @@ afterAll(async () => {
 
 beforeEach(async () => {
   await db.batch([
+    db.prepare('DELETE FROM oauth_consents'),
     db.prepare('DELETE FROM oauth_refresh_tokens'),
     db.prepare('DELETE FROM authorization_codes'),
     db.prepare('DELETE FROM oauth_clients'),
@@ -45,7 +54,8 @@ beforeEach(async () => {
   ]);
 });
 
-const env = () => ({ DB: db, JWT_SECRET, CACHE: { put: async () => undefined } }) as never;
+const FRONTEND_URL = 'https://www.example.test';
+const env = () => ({ DB: db, JWT_SECRET, FRONTEND_URL, CACHE: { put: async () => undefined } }) as never;
 
 function app() {
   const a = new Hono<AppType>();
@@ -162,5 +172,53 @@ describe('토큰 갱신과 폐기', () => {
     expect((await post('/oauth/revoke', { token: first.refresh_token, token_type_hint: 'refresh_token' })).status).toBe(200);
     expect((await refresh(first.refresh_token)).status).toBe(400);
     expect(await sessions()).toEqual([]);
+  });
+});
+
+describe('동의 화면 흐름', () => {
+  const query = () => new URLSearchParams({
+    response_type: 'code', client_id: 'find_client', redirect_uri: REDIRECT, scope: 'openid profile',
+    state: 's1', code_challenge: CHALLENGE, code_challenge_method: 'S256', nonce: 'n-1',
+  });
+  const info = async (scope = 'openid profile', user: string | null = 'u-a') =>
+    app().request(`/oauth/authorize/info?${new URLSearchParams({ client_id: 'find_client', redirect_uri: REDIRECT, scope })}`,
+      { headers: user ? await bearer(user) : {} }, env());
+
+  it('GET /oauth/authorize 는 검증을 통과하면 웹사이트 동의 화면으로 같은 쿼리를 넘기고, 코드를 발급하지 않는다', async () => {
+    const res = await app().request(`/oauth/authorize?${query()}`, { headers: await bearer('u-a') }, env());
+    expect(res.status).toBe(302);
+    const location = new URL(res.headers.get('location')!);
+    expect(location.origin + location.pathname).toBe(`${FRONTEND_URL}/oauth/consent`);
+    expect(Object.fromEntries(location.searchParams)).toEqual(Object.fromEntries(query()));
+    expect(await db.prepare('SELECT COUNT(*) AS n FROM authorization_codes').first()).toEqual({ n: 0 });
+
+    const bad = query(); bad.set('redirect_uri', 'https://evil.example/cb');
+    expect((await app().request(`/oauth/authorize?${bad}`, {}, env())).status).toBe(400);
+  });
+
+  it('동의 정보 조회는 로그인이 필요하고, 클라이언트 이름과 스코프를 준다', async () => {
+    expect((await info('openid profile', null)).status).toBe(401);
+    const res = await info('profile admin');
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({
+      client: { client_id: 'find_client', name: 'Minu Find', description: null },
+      scopes: ['openid', 'profile'],
+      remembered: false,
+    });
+  });
+
+  it('한 번 동의하면 같은 범위 안의 요청은 기억되고, 더 넓은 요청이나 모든 토큰 폐기 뒤에는 다시 묻는다', async () => {
+    await getCode();
+    expect(((await (await info('openid profile')).json()) as { remembered: boolean }).remembered).toBe(true);
+    expect(((await (await info('profile')).json()) as { remembered: boolean }).remembered).toBe(true);
+    expect(((await (await info('profile subscription:read')).json()) as { remembered: boolean }).remembered).toBe(false);
+
+    // 더 넓은 범위에 동의하면 이전 동의와 합쳐 기억한다
+    await getCode({ scope: 'subscription:read' });
+    expect(await db.prepare('SELECT scope FROM oauth_consents WHERE user_id = ?').bind('u-a').first()).toEqual({ scope: 'openid profile subscription:read' });
+
+    const revoked = await app().request('/oauth/revoke/all', { method: 'POST', headers: { ...(await bearer('u-a')), 'Content-Type': 'application/json' }, body: '{}' }, env());
+    expect(revoked.status).toBe(200);
+    expect(((await (await info('openid profile')).json()) as { remembered: boolean }).remembered).toBe(false);
   });
 });

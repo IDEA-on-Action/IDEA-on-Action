@@ -5,7 +5,7 @@
 
 import { Hono } from 'hono';
 import { AppType } from '../../types';
-import { authMiddleware, type AuthContext } from '../../middleware/auth';
+import { authMiddleware, requireAuth, type AuthContext } from '../../middleware/auth';
 import { SignJWT } from 'jose';
 
 const authorize = new Hono<AppType>();
@@ -15,7 +15,8 @@ interface OAuthClient {
   id: string;
   client_id: string;
   client_secret_hash: string;
-  name: string;
+  client_name: string;
+  description: string | null;
   redirect_uris: string;
   allowed_scopes: string;
   require_pkce: number;
@@ -98,9 +99,10 @@ function validateScopes(
 }
 
 // GET /oauth/authorize - 인가 페이지 리다이렉트
-authorize.get('/', authMiddleware, async (c) => {
+// 요청을 검증한 뒤 웹사이트의 동의 화면으로 보낸다. 로그인 확인·동의 기억·코드 발급은 동의 화면이
+// POST /oauth/authorize 로 한다. 브라우저 이동에는 Authorization 헤더가 없어 여기서는 사용자를 알 수 없다.
+authorize.get('/', async (c) => {
   const db = c.env.DB;
-  const auth = c.get('auth') as AuthContext | undefined;
   const query = c.req.query() as unknown as AuthorizeParams;
 
   const {
@@ -108,10 +110,8 @@ authorize.get('/', authMiddleware, async (c) => {
     client_id,
     redirect_uri,
     scope = 'openid profile',
-    state,
     code_challenge,
     code_challenge_method = 'S256',
-    nonce,
   } = query;
 
   // 필수 파라미터 검증
@@ -168,50 +168,57 @@ authorize.get('/', authMiddleware, async (c) => {
     }, 400);
   }
 
-  // 로그인되지 않은 경우 로그인 페이지로 리다이렉트
-  if (!auth?.userId) {
-    const loginUrl = new URL('/login', c.req.url);
-    loginUrl.searchParams.set('redirect', c.req.url);
-    return c.redirect(loginUrl.toString());
-  }
-
-  // 인가 코드 생성
-  const code = await generateAuthorizationCode();
-  const expiresAt = new Date(Date.now() + 10 * 60 * 1000); // 10분
-
-  // 인가 코드 저장
-  await db
-    .prepare(`
-      INSERT INTO authorization_codes (
-        id, code, client_id, user_id, redirect_uri, scope,
-        code_challenge, code_challenge_method, nonce, expires_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-    `)
-    .bind(
-      crypto.randomUUID(),
-      code,
-      client_id,
-      auth.userId,
-      redirect_uri,
-      scopeValidation.scopes.join(' '),
-      code_challenge || null,
-      code_challenge ? code_challenge_method : null,
-      nonce || null,
-      expiresAt.toISOString()
-    )
-    .run();
-
-  // 리다이렉트
-  const redirectUrl = new URL(redirect_uri);
-  redirectUrl.searchParams.set('code', code);
-  if (state) {
-    redirectUrl.searchParams.set('state', state);
-  }
-
-  return c.redirect(redirectUrl.toString());
+  // 동의 화면으로 보낸다. 원래 요청의 쿼리를 그대로 넘긴다(동의 화면이 같은 값으로 POST 한다)
+  const consentUrl = new URL('/oauth/consent', c.env.FRONTEND_URL || 'https://www.ideaonaction.ai');
+  consentUrl.search = new URL(c.req.url).search;
+  return c.redirect(consentUrl.toString());
 });
 
-// POST /oauth/authorize - 동의 처리 (프론트엔드 없이 직접 처리)
+// 사용자가 이 클라이언트에 이미 동의한 스코프. 요청 스코프를 모두 덮으면 동의 화면을 건너뛸 수 있다
+async function rememberedConsent(db: D1Database, userId: string, clientId: string, scopes: string[]): Promise<boolean> {
+  const row = await db
+    .prepare('SELECT scope FROM oauth_consents WHERE user_id = ? AND client_id = ?')
+    .bind(userId, clientId)
+    .first<{ scope: string }>();
+  if (!row) return false;
+  const granted = row.scope.split(' ').filter(Boolean);
+  return scopes.every((s) => granted.includes(s));
+}
+
+// GET /oauth/authorize/info - 동의 화면이 보여 줄 클라이언트 정보와 동의 기억 여부
+authorize.get('/info', requireAuth, async (c) => {
+  const db = c.env.DB;
+  const userId = c.get('auth')?.userId;
+  if (!userId) {
+    return c.json({ error: 'unauthorized', error_description: '로그인이 필요합니다' }, 401);
+  }
+  const clientId = c.req.query('client_id');
+  const redirectUri = c.req.query('redirect_uri');
+  const scope = c.req.query('scope') || 'openid profile';
+
+  if (!clientId || !redirectUri) {
+    return c.json({ error: 'invalid_request', error_description: 'client_id, redirect_uri는 필수입니다' }, 400);
+  }
+
+  const clientValidation = await validateClient(db, clientId, redirectUri);
+  if (!clientValidation.valid) {
+    return c.json({ error: clientValidation.error, error_description: '유효하지 않은 클라이언트 또는 redirect_uri입니다' }, 400);
+  }
+  const client = clientValidation.client!;
+
+  const scopeValidation = validateScopes(scope.split(' ').filter(Boolean), JSON.parse(client.allowed_scopes) as string[]);
+  if (!scopeValidation.valid) {
+    return c.json({ error: 'invalid_scope', error_description: '유효하지 않은 스코프입니다' }, 400);
+  }
+
+  return c.json({
+    client: { client_id: client.client_id, name: client.client_name, description: client.description },
+    scopes: scopeValidation.scopes,
+    remembered: await rememberedConsent(db, userId, client.client_id, scopeValidation.scopes),
+  });
+});
+
+// POST /oauth/authorize - 동의 처리. 웹사이트의 동의 화면(/oauth/consent)이 부른다
 authorize.post('/', authMiddleware, async (c) => {
   const db = c.env.DB;
   const auth = c.get('auth') as AuthContext | undefined;
@@ -303,6 +310,20 @@ authorize.post('/', authMiddleware, async (c) => {
       body.nonce || null,
       expiresAt.toISOString()
     )
+    .run();
+
+  // 동의를 기억한다. 이미 동의한 스코프와 합쳐 둔다(다음 요청이 그 안이면 동의 화면을 건너뛴다)
+  const previous = await db
+    .prepare('SELECT scope FROM oauth_consents WHERE user_id = ? AND client_id = ?')
+    .bind(auth.userId, body.client_id)
+    .first<{ scope: string }>();
+  const merged = Array.from(new Set([...(previous?.scope.split(' ').filter(Boolean) ?? []), ...scopeValidation.scopes]));
+  await db
+    .prepare(`
+      INSERT INTO oauth_consents (user_id, client_id, scope) VALUES (?, ?, ?)
+      ON CONFLICT (user_id, client_id) DO UPDATE SET scope = excluded.scope, updated_at = datetime('now')
+    `)
+    .bind(auth.userId, body.client_id, merged.join(' '))
     .run();
 
   const redirectUrl = new URL(body.redirect_uri);

@@ -113,6 +113,11 @@ revoke.post('/all', requireAuth, async (c) => {
         `)
         .bind(auth.userId, body.client_id)
         .run();
+      // 기억해 둔 동의도 지워서 다음 인가 때 동의 화면을 다시 보여 준다
+      await db
+        .prepare('DELETE FROM oauth_consents WHERE user_id = ? AND client_id = ?')
+        .bind(auth.userId, body.client_id)
+        .run();
     } else {
       await db
         .prepare(`
@@ -120,6 +125,10 @@ revoke.post('/all', requireAuth, async (c) => {
           SET revoked = 1
           WHERE user_id = ?
         `)
+        .bind(auth.userId)
+        .run();
+      await db
+        .prepare('DELETE FROM oauth_consents WHERE user_id = ?')
         .bind(auth.userId)
         .run();
     }

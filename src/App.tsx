@@ -85,6 +85,7 @@ const Services = lazy(() => import("./pages/Services"));
 const Blog = lazy(() => import("./pages/Blog"));
 const BlogPost = lazy(() => import("./pages/BlogPost"));
 const TwoFactorSetup = lazy(() => import("./pages/TwoFactorSetup"));
+const OAuthConsent = lazy(() => import("./pages/OAuthConsent"));
 const TwoFactorVerify = lazy(() => import("./pages/TwoFactorVerify"));
 const Forbidden = lazy(() => import("./pages/Forbidden"));
 const About = lazy(() => import("./pages/About"));
@@ -209,6 +210,7 @@ const App = () => (
                 {/* 관리자 로그인 */}
                 <Route path="/login" element={<Login />} />
                 <Route path="/auth/callback" element={<AuthCallback />} />
+                <Route path="/oauth/consent" element={<OAuthConsent />} />
                 <Route path="/2fa/setup" element={<TwoFactorSetup />} />
                 <Route path="/2fa/verify" element={<TwoFactorVerify />} />
                 <Route path="/forbidden" element={<Forbidden />} />

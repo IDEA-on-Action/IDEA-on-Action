@@ -1,4 +1,7 @@
 {
   "issue": 70,
-  "files": {}
+  "files": {
+    "src/handlers/oauth/authorize.ts": 3,
+    "src/handlers/oauth/revoke.ts": 2
+  }
 }
