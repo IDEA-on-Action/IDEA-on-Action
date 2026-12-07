@@ -308,6 +308,13 @@ export default defineConfig(({ mode }) => ({
     chunkSizeWarningLimit: 1000,
     rollupOptions: {
       output: {
+        // 파일 이름 끝의 세대 표식(-g2). /assets/* 는 1년 immutable 캐시라서, 배포 중에 HTML 이
+        // 같은 이름으로 한 번 캐시되면 방문자 브라우저가 1년 동안 그 HTML 을 JS 로 쓰게 된다
+        // (2026-12-07 vendor-editor·pages-admin-analytics-data 에서 실제로 발생).
+        // 그런 일이 다시 생기면 표식을 올려 모든 파일 이름을 바꾼다.
+        entryFileNames: 'assets/[name]-[hash]-g2.js',
+        chunkFileNames: 'assets/[name]-[hash]-g2.js',
+        assetFileNames: 'assets/[name]-[hash]-g2[extname]',
         manualChunks: (id) => {
           // ============================================================
           // VENDOR CHUNKS STRATEGY (TASK-077 Performance Optimization)
