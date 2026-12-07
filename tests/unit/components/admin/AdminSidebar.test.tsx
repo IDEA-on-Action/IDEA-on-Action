@@ -50,6 +50,10 @@ vi.mock('@/hooks/auth/useRBAC', () => ({
   })),
 }));
 
+vi.mock('@/hooks/auth/useAdmins', () => ({
+  useCurrentAdminRole: vi.fn(() => ({ data: 'admin', isLoading: false })),
+}));
+
 vi.mock('@/stores/sidebarStore', () => ({
   useSidebarStore: vi.fn(() => ({
     isOpen: true,
@@ -565,6 +569,33 @@ describe('AdminSidebar', () => {
       expect((await screen.findAllByRole('button', { name: 'Media Library (준비 중)' })).length).toBeGreaterThan(0);
       expect(screen.getAllByRole('button', { name: '서비스 관리' }).length).toBeGreaterThan(0);
       expect(screen.queryAllByRole('button', { name: '서비스 관리 (준비 중)' })).toHaveLength(0);
+    });
+  });
+
+  describe('최고 관리자', () => {
+    it('역할 배정이 없어도 모든 메뉴를 본다', async () => {
+      const useRBAC = await import('@/hooks/auth/useRBAC');
+      const useAdmins = await import('@/hooks/auth/useAdmins');
+      vi.mocked(useRBAC.useUserPermissions).mockReturnValue({ data: [], isLoading: false } as any);
+      vi.mocked(useAdmins.useCurrentAdminRole).mockReturnValue({ data: 'super_admin', isLoading: false } as any);
+
+      render(<AdminSidebar />, { wrapper: createWrapper() });
+
+      expect((await screen.findAllByRole('button', { name: '서비스 관리' })).length).toBeGreaterThan(0);
+      expect(screen.getAllByRole('button', { name: '역할 관리' }).length).toBeGreaterThan(0);
+      expect(screen.getAllByRole('button', { name: 'Media Library (준비 중)' }).length).toBeGreaterThan(0);
+    });
+
+    it('일반 관리자는 역할 배정이 없으면 권한이 필요한 메뉴를 보지 못한다', async () => {
+      const useRBAC = await import('@/hooks/auth/useRBAC');
+      const useAdmins = await import('@/hooks/auth/useAdmins');
+      vi.mocked(useRBAC.useUserPermissions).mockReturnValue({ data: [], isLoading: false } as any);
+      vi.mocked(useAdmins.useCurrentAdminRole).mockReturnValue({ data: 'admin', isLoading: false } as any);
+
+      render(<AdminSidebar />, { wrapper: createWrapper() });
+
+      expect((await screen.findAllByRole('button', { name: '대시보드' })).length).toBeGreaterThan(0);
+      expect(screen.queryAllByRole('button', { name: '서비스 관리' })).toHaveLength(0);
     });
   });
 });

@@ -14,6 +14,7 @@
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/hooks/auth/useAuth';
 import { useUserPermissions } from '@/hooks/auth/useRBAC';
+import { useCurrentAdminRole } from '@/hooks/auth/useAdmins';
 import { useSidebarStore } from '@/stores/sidebarStore';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
@@ -132,7 +133,12 @@ export function AdminSidebar({ isMobileOpen = false, onMobileClose }: AdminSideb
   const navigate = useNavigate();
   const { user, signOut } = useAuth();
   const { isOpen, toggle } = useSidebarStore();
-  const { data: permissions = [], isLoading: isLoadingPermissions } = useUserPermissions(user?.id);
+  const { data: permissions = [], isLoading: isLoadingUserPermissions } = useUserPermissions(user?.id);
+  // 최고 관리자는 역할 배정(user_roles)이 없어도 모든 메뉴를 본다.
+  // 서버도 super_admin 의 기본 권한을 전체('*')로 두고, 관리자 요청은 권한 검사를 통과시킨다
+  const { data: adminRole, isLoading: isLoadingAdminRole } = useCurrentAdminRole();
+  const isSuperAdmin = adminRole === 'super_admin';
+  const isLoadingPermissions = isLoadingUserPermissions || isLoadingAdminRole;
 
   const isActiveRoute = (path: string) => {
     if (path === '/admin') {
@@ -149,6 +155,7 @@ export function AdminSidebar({ isMobileOpen = false, onMobileClose }: AdminSideb
   // Check if user has permission to view a menu item
   const hasPermission = (permission?: string): boolean => {
     if (!permission) return true; // No permission required
+    if (isSuperAdmin) return true;
     return permissions.some(p => p.permission_name === permission);
   };
 
