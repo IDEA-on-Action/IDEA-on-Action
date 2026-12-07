@@ -77,7 +77,6 @@ import minuTokenExchange from './handlers/minu/token-exchange';
 import minuWebhook from './handlers/minu/webhook';
 
 // Cron Handlers (Phase 9)
-import subscriptionProcessor from './handlers/cron/subscription-processor';
 
 // Profile Sync Handlers (Phase 10)
 import profileSync from './handlers/profile/sync';
@@ -195,7 +194,6 @@ app.route('/minu/token', minuTokenExchange);
 app.route('/minu/webhook', minuWebhook);
 
 // Cron Jobs (Phase 9)
-app.route('/cron/subscriptions', subscriptionProcessor);
 
 // Profile Sync (Phase 10)
 app.route('/profile', profileSync);
@@ -243,12 +241,6 @@ export default {
   fetch: app.fetch,
   async scheduled(event: ScheduledEvent, env: AppType['Bindings'], ctx: ExecutionContext) {
     console.log(`Cron triggered at ${new Date(event.scheduledTime).toISOString()}, cron: ${event.cron}`);
-
-    // 매일 00:00 UTC - 정기결제 처리
-    if (event.cron === '0 0 * * *') {
-      const { processSubscriptions } = await import('./handlers/cron/subscription-processor');
-      ctx.waitUntil(processSubscriptions(env));
-    }
 
     // 매시간 - GitHub 릴리즈 동기화
     if (event.cron === '0 * * * *') {

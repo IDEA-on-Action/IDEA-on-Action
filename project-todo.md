@@ -14,8 +14,7 @@
 
 | 항목 | 유형 | 우선순위 | 이슈 | 상태 |
 |------|------|----------|------|------|
-| Workers 쿼리 불일치 정리 A: 팀 API 닫기(운영에 팀 멤버십 표가 없음), 장바구니를 운영 표 구조(carts + cart_items)로 다시 작성, MCP 3건 (24건) | Bug | P1 | [#70](https://github.com/IDEA-on-Action/IDEA-on-Action/issues/70) | 진행 중 |
-| Workers 쿼리 불일치 정리 B: 구독·결제 35건. 운영에 빠진 열과 표를 마이그레이션으로 추가하고 이름만 다른 열은 쿼리를 고친다. 구독 처리 cron(매일 09:00 KST)이 첫 조회에서 실패하는 문제 포함 | Bug | P1 | [#70](https://github.com/IDEA-on-Action/IDEA-on-Action/issues/70) | 예정 (A 다음) |
+| Workers 쿼리 불일치 정리 B: 구독·결제 35건. 구독은 조회만 운영 구조에 맞추고 생성·변경·갱신 경로와 구독 처리 cron 은 닫음(화면 없음, 운영 구독 0건). 주문 결제(토스)는 운영 구조에 맞춤. Minu 결제는 payments 대신 service_events 에 남김 | Bug | P1 | [#70](https://github.com/IDEA-on-Action/IDEA-on-Action/issues/70) | 진행 중 |
 | Workers 쿼리 불일치 정리 C: OAuth 12건. 갱신 토큰을 해시로 저장하고 `authorization_codes` 에 nonce 열을 추가한다 | Bug | P1 | [#70](https://github.com/IDEA-on-Action/IDEA-on-Action/issues/70) | 예정 (B 다음) |
 | Vercel 관련 설정·문서 정리 (`vercel.json`, `.gitignore`, `ci.yml` 주석, 현행 안내 문서 33개 파일. Vercel 대시보드 연동 해제가 선행 조건) | Chore | P2 | [#63](https://github.com/IDEA-on-Action/IDEA-on-Action/issues/63) | 예정 |
 

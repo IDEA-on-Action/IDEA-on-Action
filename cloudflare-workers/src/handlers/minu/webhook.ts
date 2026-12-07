@@ -193,7 +193,7 @@ async function handleSubscriptionEvent(
   await db
     .prepare(`
       INSERT INTO notifications (id, user_id, type, title, message, metadata, created_at)
-      VALUES (?, ?, 'subscription', ?, ?, ?, datetime('now'))
+      VALUES (?, ?, 'info', ?, ?, ?, datetime('now'))
     `)
     .bind(
       crypto.randomUUID(),
@@ -202,7 +202,7 @@ async function handleSubscriptionEvent(
         ? `${service.toUpperCase()} 구독이 시작되었습니다`
         : `${service.toUpperCase()} 구독이 업데이트되었습니다`,
       `플랜: ${data.plan_name}`,
-      JSON.stringify({ service, plan: data.plan_name, status: data.status })
+      JSON.stringify({ category: 'subscription', service, plan: data.plan_name, status: data.status })
     )
     .run();
 }
@@ -243,7 +243,7 @@ async function handleSubscriptionCancellation(
   await db
     .prepare(`
       INSERT INTO notifications (id, user_id, type, title, message, metadata, created_at)
-      VALUES (?, ?, 'subscription', ?, ?, ?, datetime('now'))
+      VALUES (?, ?, 'info', ?, ?, ?, datetime('now'))
     `)
     .bind(
       crypto.randomUUID(),
@@ -252,10 +252,13 @@ async function handleSubscriptionCancellation(
         ? `${service.toUpperCase()} 구독이 취소되었습니다`
         : `${service.toUpperCase()} 구독이 만료되었습니다`,
       data.cancellation_reason || '구독이 종료되었습니다.',
-      JSON.stringify({ service, reason: data.cancellation_reason })
+      JSON.stringify({ category: 'subscription', service, reason: data.cancellation_reason })
     )
     .run();
 }
+
+// 운영 notifications.type 은 system·alert·info·warning·error 만 받는다(CHECK 제약).
+// 구독·결제·사용량이라는 원래 분류는 metadata.category 에 둔다(이슈 #70).
 
 async function handlePaymentSuccess(
   db: D1Database,
@@ -271,33 +274,20 @@ async function handlePaymentSuccess(
 
   if (!profile) return;
 
-  // 결제 기록 저장
-  await db
-    .prepare(`
-      INSERT INTO payments (id, user_id, amount, currency, status, payment_method, provider_payment_id, metadata, created_at)
-      VALUES (?, ?, ?, ?, 'completed', 'minu', ?, ?, datetime('now'))
-    `)
-    .bind(
-      crypto.randomUUID(),
-      profile.id,
-      data.amount,
-      data.currency,
-      data.payment_id,
-      JSON.stringify({ service })
-    )
-    .run();
+  // 결제 기록은 웹훅 진입부가 service_events 에 이미 남겼다. payments 는 이 사이트의 주문(orders)이
+  // 있어야 기록되는 표라서 Minu 결제는 넣지 않는다(이슈 #70).
 
   // 알림 생성
   await db
     .prepare(`
       INSERT INTO notifications (id, user_id, type, title, message, metadata, created_at)
-      VALUES (?, ?, 'payment', '결제가 완료되었습니다', ?, ?, datetime('now'))
+      VALUES (?, ?, 'info', '결제가 완료되었습니다', ?, ?, datetime('now'))
     `)
     .bind(
       crypto.randomUUID(),
       profile.id,
       `${data.amount.toLocaleString()} ${data.currency}`,
-      JSON.stringify({ service, amount: data.amount, currency: data.currency })
+      JSON.stringify({ category: 'payment', service, amount: data.amount, currency: data.currency })
     )
     .run();
 }
@@ -316,34 +306,20 @@ async function handlePaymentFailure(
 
   if (!profile) return;
 
-  // 결제 기록 저장
-  await db
-    .prepare(`
-      INSERT INTO payments (id, user_id, amount, currency, status, payment_method, provider_payment_id, failure_reason, metadata, created_at)
-      VALUES (?, ?, ?, ?, 'failed', 'minu', ?, ?, ?, datetime('now'))
-    `)
-    .bind(
-      crypto.randomUUID(),
-      profile.id,
-      data.amount,
-      data.currency,
-      data.payment_id,
-      data.failure_reason || null,
-      JSON.stringify({ service })
-    )
-    .run();
+  // 결제 기록은 웹훅 진입부가 service_events 에 이미 남겼다. payments 는 이 사이트의 주문(orders)이
+  // 있어야 기록되는 표라서 Minu 결제는 넣지 않는다(이슈 #70).
 
   // 알림 생성 (중요)
   await db
     .prepare(`
       INSERT INTO notifications (id, user_id, type, title, message, metadata, created_at)
-      VALUES (?, ?, 'payment', '결제에 실패했습니다', ?, ?, datetime('now'))
+      VALUES (?, ?, 'alert', '결제에 실패했습니다', ?, ?, datetime('now'))
     `)
     .bind(
       crypto.randomUUID(),
       profile.id,
       data.failure_reason || '결제 처리 중 오류가 발생했습니다.',
-      JSON.stringify({ service, reason: data.failure_reason })
+      JSON.stringify({ category: 'payment', service, reason: data.failure_reason })
     )
     .run();
 }
@@ -369,7 +345,7 @@ async function handleUsageEvent(
   await db
     .prepare(`
       INSERT INTO notifications (id, user_id, type, title, message, metadata, created_at)
-      VALUES (?, ?, 'usage', ?, ?, ?, datetime('now'))
+      VALUES (?, ?, 'warning', ?, ?, ?, datetime('now'))
     `)
     .bind(
       crypto.randomUUID(),
@@ -381,6 +357,7 @@ async function handleUsageEvent(
         ? `${data.usage_type} 사용량이 한도에 도달했습니다.`
         : `${data.usage_type} 사용량이 ${data.percentage}%에 도달했습니다.`,
       JSON.stringify({
+        category: 'usage',
         service,
         usage_type: data.usage_type,
         current: data.current,

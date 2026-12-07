@@ -104,8 +104,8 @@ toss.post('/confirm', requireAuth, async (c) => {
       return c.json({ error: '권한이 없습니다' }, 403);
     }
 
-    // 금액 검증
-    if (order.total_amount !== amount) {
+    // 금액 검증. 결제할 금액은 할인 뒤 금액(final_amount)이다
+    if (order.final_amount !== amount) {
       return c.json({ error: '결제 금액이 일치하지 않습니다' }, 400);
     }
 
@@ -121,8 +121,8 @@ toss.post('/confirm', requireAuth, async (c) => {
       // 결제 실패 기록
       await db
         .prepare(`
-          INSERT INTO payments (id, order_id, user_id, payment_key, amount, status, failure_reason)
-          VALUES (?, ?, ?, ?, ?, 'failed', ?)
+          INSERT INTO payments (id, order_id, user_id, payment_key, method, amount, status, failed_at, failure_reason)
+          VALUES (?, ?, ?, ?, 'unknown', ?, 'failed', datetime('now'), ?)
         `)
         .bind(crypto.randomUUID(), orderId, auth.userId, paymentKey, amount, result.error)
         .run();
@@ -136,8 +136,8 @@ toss.post('/confirm', requireAuth, async (c) => {
     const paymentId = crypto.randomUUID();
     await db
       .prepare(`
-        INSERT INTO payments (id, order_id, user_id, payment_key, amount, status, method, card_info, paid_at, metadata)
-        VALUES (?, ?, ?, ?, ?, 'completed', ?, ?, datetime('now'), ?)
+        INSERT INTO payments (id, order_id, user_id, payment_key, amount, status, method, paid_at, receipt_url, metadata)
+        VALUES (?, ?, ?, ?, ?, 'completed', ?, datetime('now'), ?, ?)
       `)
       .bind(
         paymentId,
@@ -145,16 +145,21 @@ toss.post('/confirm', requireAuth, async (c) => {
         auth.userId,
         paymentKey,
         amount,
-        paymentData.method || null,
-        paymentData.card ? JSON.stringify(paymentData.card) : null,
+        (paymentData.method as string) || 'unknown',
+        ((paymentData.receipt as { url?: string } | undefined)?.url) || null,
+        // 카드 정보(paymentData.card)는 토스 응답 전체와 함께 metadata 에 남는다
         JSON.stringify(paymentData)
       )
       .run();
 
-    // 주문 상태 업데이트
+    // 주문 상태 업데이트. 운영 orders.status 는 'paid' 를 받지 않아 결제 여부는 payment_status 에 둔다
     await db
-      .prepare("UPDATE orders SET status = 'paid', payment_id = ?, updated_at = datetime('now') WHERE id = ?")
-      .bind(paymentId, orderId)
+      .prepare(`
+        UPDATE orders
+        SET status = 'confirmed', payment_status = 'completed', payment_method = ?, updated_at = datetime('now')
+        WHERE id = ?
+      `)
+      .bind((paymentData.method as string) || null, orderId)
       .run();
 
     return c.json({
@@ -317,9 +322,20 @@ toss.post('/cancel', requireAuth, async (c) => {
       return c.json({ error: '권한이 없습니다' }, 403);
     }
 
-    // 결제 취소 요청
+    // 취소 금액 검증. 없으면 남은 금액 전부를 취소하고, 있으면 남은 금액 이하의 양의 정수여야 한다
+    const paidAmount = payment.amount as number;
+    const alreadyRefunded = (payment.refund_amount as number | null) ?? 0;
+    const remaining = paidAmount - alreadyRefunded;
+    if (
+      cancelAmount !== undefined &&
+      (typeof cancelAmount !== 'number' || !Number.isInteger(cancelAmount) || cancelAmount <= 0 || cancelAmount > remaining)
+    ) {
+      return c.json({ error: `취소 금액은 1 이상 ${remaining} 이하의 정수여야 합니다` }, 400);
+    }
+
+    // 결제 취소 요청. 검증한 같은 값을 토스와 DB 에 함께 쓴다
     const cancelBody: Record<string, unknown> = { cancelReason };
-    if (cancelAmount) {
+    if (cancelAmount !== undefined) {
       cancelBody.cancelAmount = cancelAmount;
     }
 
@@ -334,17 +350,32 @@ toss.post('/cancel', requireAuth, async (c) => {
       return c.json({ error: result.error }, 400);
     }
 
-    // 결제 상태 업데이트
+    // 환불 금액과 전액 취소 여부는 요청이 아니라 토스 응답(남은 금액, 상태)을 기준으로 정한다.
+    // 응답에 값이 없을 때만 검증한 요청 값으로 계산한다
+    const tossResult = (result.data ?? {}) as { status?: string; balanceAmount?: number };
+    const balance = typeof tossResult.balanceAmount === 'number'
+      ? tossResult.balanceAmount
+      : remaining - (cancelAmount ?? remaining);
+    const refundAmount = paidAmount - balance;
+    const fullyRefunded = tossResult.status === 'CANCELED' || balance <= 0;
+
+    // 부분 취소는 결제를 completed 로 둬서 남은 금액을 다시 취소할 수 있게 한다
     await db
-      .prepare("UPDATE payments SET status = 'refunded', updated_at = datetime('now') WHERE payment_key = ?")
-      .bind(paymentKey)
+      .prepare(`
+        UPDATE payments
+        SET status = ?, refunded_at = datetime('now'), refund_amount = ?, refund_reason = ?, updated_at = datetime('now')
+        WHERE payment_key = ?
+      `)
+      .bind(fullyRefunded ? 'refunded' : 'completed', refundAmount, cancelReason, paymentKey)
       .run();
 
-    // 주문 상태 업데이트
-    await db
-      .prepare("UPDATE orders SET status = 'cancelled', updated_at = datetime('now') WHERE payment_id = ?")
-      .bind(payment.id)
-      .run();
+    // 전액 취소일 때만 주문을 환불 상태로 바꾼다(부분 취소는 주문을 그대로 둔다)
+    if (fullyRefunded) {
+      await db
+        .prepare("UPDATE orders SET status = 'refunded', payment_status = 'refunded', updated_at = datetime('now') WHERE id = ?")
+        .bind(payment.order_id)
+        .run();
+    }
 
     return c.json({
       success: true,
@@ -396,9 +427,10 @@ toss.get('/history', requireAuth, async (c) => {
 toss.post('/intent', requireAuth, async (c) => {
   const db = c.env.DB;
   const auth = c.get('auth')!;
-  const body = await c.req.json<{ planId: string }>();
+  const body = await c.req.json<{ planId: string; billingCycle?: 'monthly' | 'yearly' }>();
 
   const { planId } = body;
+  const billingCycle = body.billingCycle === 'yearly' ? 'yearly' : 'monthly';
 
   if (!planId) {
     return c.json({ error: 'planId는 필수입니다' }, 400);
@@ -407,9 +439,9 @@ toss.post('/intent', requireAuth, async (c) => {
   try {
     // 플랜 조회
     const plan = await db
-      .prepare('SELECT id, name, price FROM subscription_plans WHERE id = ? AND is_active = 1')
+      .prepare('SELECT id, name, price_monthly, price_yearly FROM subscription_plans WHERE id = ? AND is_active = 1')
       .bind(planId)
-      .first<{ id: string; name: string; price: number }>();
+      .first<{ id: string; name: string; price_monthly: number; price_yearly: number }>();
 
     if (!plan) {
       return c.json({ error: '플랜을 찾을 수 없습니다' }, 404);
@@ -420,9 +452,10 @@ toss.post('/intent', requireAuth, async (c) => {
 
     return c.json({
       orderId,
-      amount: plan.price,
+      amount: billingCycle === 'yearly' ? plan.price_yearly : plan.price_monthly,
       orderName: `${plan.name} 업그레이드`,
       planId: plan.id,
+      billingCycle,
     });
   } catch (error) {
     console.error('결제 인텐트 생성 오류:', error);
