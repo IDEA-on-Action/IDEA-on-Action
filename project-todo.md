@@ -14,8 +14,6 @@
 
 | 항목 | 유형 | 우선순위 | 이슈 | 상태 |
 |------|------|----------|------|------|
-| Workers 쿼리 불일치 정리 C: OAuth 12건. 갱신 토큰은 해시로 저장하고, `authorization_codes` 에 nonce 열을 추가한다(마이그레이션 0016, 운영 적용은 Workers 배포보다 먼저) | Bug | P1 | [#70](https://github.com/IDEA-on-Action/IDEA-on-Action/issues/70) | 진행 중 |
-| MCP 상태 동기화(`/mcp/sync/state`)의 토큰 검사가 서명을 확인하지 않아 가짜 토큰으로 서비스 상태를 써 넣을 수 있음. `mcp/sync.ts` 의 `verifyToken` 이 발급자와 만료 시각만 본다. 다른 MCP 경로와 같은 `verifyJWT` 로 바꿈 | Security | P1 | - | 진행 중 (배포 대기) |
 | Vercel 관련 설정·문서 정리 (`vercel.json`, `.gitignore`, `ci.yml` 주석, 현행 안내 문서 33개 파일. Vercel 대시보드 연동 해제가 선행 조건) | Chore | P2 | [#63](https://github.com/IDEA-on-Action/IDEA-on-Action/issues/63) | 예정 |
 
 ## ✅ 완료: v3.2.2 GitHub Releases 자동 동기화 (2026-01-04)
