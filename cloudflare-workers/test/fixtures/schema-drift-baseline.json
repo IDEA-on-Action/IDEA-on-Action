@@ -1,12 +1,7 @@
 {
   "issue": 70,
   "files": {
-    "src/handlers/api/cart.ts": 6,
-    "src/handlers/api/permissions.ts": 1,
-    "src/handlers/api/teams.ts": 14,
     "src/handlers/cron/subscription-processor.ts": 16,
-    "src/handlers/mcp/router.ts": 2,
-    "src/handlers/mcp/sync.ts": 1,
     "src/handlers/minu/webhook.ts": 2,
     "src/handlers/oauth/authorize.ts": 2,
     "src/handlers/oauth/revoke.ts": 4,
