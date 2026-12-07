@@ -7,6 +7,7 @@ import { Hono } from 'hono';
 import { Context } from 'hono';
 import { AppType } from '../../types';
 import { SignJWT, jwtVerify } from 'jose';
+import { hashRefreshToken } from '../../lib/oauth-token-hash';
 
 const token = new Hono<AppType>();
 
@@ -166,7 +167,7 @@ async function handleAuthorizationCodeGrant(
   db: D1Database,
   body: TokenRequest
 ) {
-  const { code, redirect_uri, client_id, client_secret, code_verifier } = body;
+  const { code, redirect_uri, client_id, code_verifier } = body;
 
   if (!code || !redirect_uri || !client_id) {
     return c.json({
@@ -179,7 +180,7 @@ async function handleAuthorizationCodeGrant(
   const authCode = await db
     .prepare(`
       SELECT * FROM authorization_codes
-      WHERE code = ? AND is_used = 0 AND expires_at > datetime('now')
+      WHERE code = ? AND used = 0 AND datetime(expires_at) > datetime('now')
     `)
     .bind(code)
     .first();
@@ -208,7 +209,7 @@ async function handleAuthorizationCodeGrant(
 
   // 클라이언트 조회
   const client = await db
-    .prepare('SELECT * FROM oauth_clients WHERE client_id = ?')
+    .prepare('SELECT * FROM oauth_clients WHERE client_id = ? AND is_active = 1')
     .bind(client_id)
     .first();
 
@@ -240,21 +241,30 @@ async function handleAuthorizationCodeGrant(
         error_description: 'PKCE code_verifier가 일치하지 않습니다',
       }, 400);
     }
-  } else if (client_secret) {
-    // client_secret 검증 (PKCE가 아닌 경우)
-    // TODO: bcrypt 비교 (Workers에서는 별도 라이브러리 필요)
-    // 현재는 해시 비교 스킵
+  } else {
+    // client_secret 인증은 아직 구현하지 않았다(해시 비교 없음). 비밀값을 확인하지 못한 채
+    // 토큰을 내줄 수 없으므로 PKCE 없이 발급된 코드는 받지 않는다. 운영 클라이언트는 모두 PKCE 필수다
+    return c.json({
+      error: 'invalid_client',
+      error_description: 'PKCE 없이 발급된 인가 코드는 지원하지 않습니다',
+    }, 400);
   }
 
-  // 인가 코드 사용 처리
-  await db
-    .prepare("UPDATE authorization_codes SET is_used = 1, updated_at = datetime('now') WHERE id = ?")
+  // 인가 코드 사용 처리. 같은 코드가 동시에 두 번 교환되지 않도록 used = 0 일 때만 바꾼다
+  const consumed = await db
+    .prepare('UPDATE authorization_codes SET used = 1 WHERE id = ? AND used = 0')
     .bind(authCode.id)
     .run();
+  if (!consumed.meta.changes) {
+    return c.json({
+      error: 'invalid_grant',
+      error_description: '이미 사용된 인가 코드입니다',
+    }, 400);
+  }
 
   // 사용자 정보 조회
   const user = await db
-    .prepare('SELECT id, email, name FROM users WHERE id = ?')
+    .prepare('SELECT id, email, COALESCE(name, display_name) AS name FROM users WHERE id = ?')
     .bind(authCode.user_id)
     .first();
 
@@ -282,12 +292,12 @@ async function handleAuthorizationCodeGrant(
   const refreshTokenExpiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
   await db
     .prepare(`
-      INSERT INTO oauth_refresh_tokens (id, token, user_id, client_id, scope, expires_at)
+      INSERT INTO oauth_refresh_tokens (id, token_hash, user_id, client_id, scope, expires_at)
       VALUES (?, ?, ?, ?, ?, ?)
     `)
     .bind(
       crypto.randomUUID(),
-      refreshToken,
+      await hashRefreshToken(refreshToken),
       user.id,
       client_id,
       authCode.scope,
@@ -339,9 +349,9 @@ async function handleRefreshTokenGrant(
   const storedToken = await db
     .prepare(`
       SELECT * FROM oauth_refresh_tokens
-      WHERE token = ? AND is_revoked = 0 AND expires_at > datetime('now')
+      WHERE token_hash = ? AND revoked = 0 AND datetime(expires_at) > datetime('now')
     `)
-    .bind(refresh_token)
+    .bind(await hashRefreshToken(refresh_token))
     .first();
 
   if (!storedToken) {
@@ -358,11 +368,42 @@ async function handleRefreshTokenGrant(
     }, 400);
   }
 
+  // 클라이언트가 지금도 활성 상태인지 확인
+  const client = await db
+    .prepare('SELECT id FROM oauth_clients WHERE client_id = ? AND is_active = 1')
+    .bind(client_id)
+    .first();
+  if (!client) {
+    return c.json({
+      error: 'invalid_client',
+      error_description: '유효하지 않은 클라이언트입니다',
+    }, 400);
+  }
+
+  // 스코프는 처음 허가받은 범위 안에서만 줄일 수 있다(RFC 6749 6절)
+  const grantedScope = ((storedToken.scope as string | null) ?? '').split(' ').filter(Boolean);
+  const tokenScope = scope ? scope.split(' ').filter(Boolean) : grantedScope;
+  if (tokenScope.some((s) => !grantedScope.includes(s))) {
+    return c.json({
+      error: 'invalid_scope',
+      error_description: '처음 허가받지 않은 스코프는 요청할 수 없습니다',
+    }, 400);
+  }
+
+  // 기존 토큰 폐기. 같은 토큰이 동시에 두 번 쓰이지 않도록 revoked = 0 일 때만 바꾼다
+  const revokedOld = await db
+    .prepare('UPDATE oauth_refresh_tokens SET revoked = 1 WHERE id = ? AND revoked = 0')
+    .bind(storedToken.id)
+    .run();
+  if (!revokedOld.meta.changes) {
+    return c.json({
+      error: 'invalid_grant',
+      error_description: '유효하지 않거나 만료된 리프레시 토큰입니다',
+    }, 400);
+  }
+
   // 새 액세스 토큰 생성
   const secret = new TextEncoder().encode(c.env.JWT_SECRET);
-  const tokenScope = scope
-    ? scope.split(' ')
-    : (storedToken.scope as string).split(' ');
 
   const accessToken = await generateAccessToken(
     storedToken.user_id as string,
@@ -374,22 +415,16 @@ async function handleRefreshTokenGrant(
   // 리프레시 토큰 로테이션 (선택적)
   const newRefreshToken = await generateRefreshToken();
 
-  // 기존 토큰 폐기
-  await db
-    .prepare("UPDATE oauth_refresh_tokens SET is_revoked = 1, updated_at = datetime('now') WHERE id = ?")
-    .bind(storedToken.id)
-    .run();
-
   // 새 리프레시 토큰 저장
   const refreshTokenExpiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
   await db
     .prepare(`
-      INSERT INTO oauth_refresh_tokens (id, token, user_id, client_id, scope, expires_at)
+      INSERT INTO oauth_refresh_tokens (id, token_hash, user_id, client_id, scope, expires_at)
       VALUES (?, ?, ?, ?, ?, ?)
     `)
     .bind(
       crypto.randomUUID(),
-      newRefreshToken,
+      await hashRefreshToken(newRefreshToken),
       storedToken.user_id,
       client_id,
       tokenScope.join(' '),

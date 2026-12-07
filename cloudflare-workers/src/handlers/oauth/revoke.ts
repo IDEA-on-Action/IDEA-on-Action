@@ -6,6 +6,7 @@
 import { Hono } from 'hono';
 import { AppType } from '../../types';
 import { requireAuth } from '../../middleware/auth';
+import { hashRefreshToken } from '../../lib/oauth-token-hash';
 
 const revoke = new Hono<AppType>();
 
@@ -42,14 +43,17 @@ revoke.post('/', async (c) => {
   try {
     // 리프레시 토큰인지 확인
     if (!token_type_hint || token_type_hint === 'refresh_token') {
-      const result = await db
-        .prepare(`
-          UPDATE oauth_refresh_tokens
-          SET is_revoked = 1, updated_at = datetime('now')
-          WHERE token = ? ${client_id ? 'AND client_id = ?' : ''}
-        `)
-        .bind(...(client_id ? [token, client_id] : [token]))
-        .run();
+      // 갱신 토큰은 해시로 저장돼 있다
+      const tokenHash = await hashRefreshToken(token);
+      const result = client_id
+        ? await db
+          .prepare('UPDATE oauth_refresh_tokens SET revoked = 1 WHERE token_hash = ? AND client_id = ?')
+          .bind(tokenHash, client_id)
+          .run()
+        : await db
+          .prepare('UPDATE oauth_refresh_tokens SET revoked = 1 WHERE token_hash = ?')
+          .bind(tokenHash)
+          .run();
 
       if (result.meta.changes && result.meta.changes > 0) {
         return c.json({ success: true });
@@ -104,7 +108,7 @@ revoke.post('/all', requireAuth, async (c) => {
       await db
         .prepare(`
           UPDATE oauth_refresh_tokens
-          SET is_revoked = 1, updated_at = datetime('now')
+          SET revoked = 1
           WHERE user_id = ? AND client_id = ?
         `)
         .bind(auth.userId, body.client_id)
@@ -113,7 +117,7 @@ revoke.post('/all', requireAuth, async (c) => {
       await db
         .prepare(`
           UPDATE oauth_refresh_tokens
-          SET is_revoked = 1, updated_at = datetime('now')
+          SET revoked = 1
           WHERE user_id = ?
         `)
         .bind(auth.userId)
@@ -144,13 +148,13 @@ revoke.get('/sessions', requireAuth, async (c) => {
         SELECT
           rt.id,
           rt.client_id,
-          oc.name as client_name,
+          oc.client_name,
           rt.scope,
           rt.created_at,
           rt.expires_at
         FROM oauth_refresh_tokens rt
         INNER JOIN oauth_clients oc ON rt.client_id = oc.client_id
-        WHERE rt.user_id = ? AND rt.is_revoked = 0 AND rt.expires_at > datetime('now')
+        WHERE rt.user_id = ? AND rt.revoked = 0 AND datetime(rt.expires_at) > datetime('now')
         ORDER BY rt.created_at DESC
       `)
       .bind(auth.userId)
@@ -176,7 +180,7 @@ revoke.delete('/sessions/:id', requireAuth, async (c) => {
     const result = await db
       .prepare(`
         UPDATE oauth_refresh_tokens
-        SET is_revoked = 1, updated_at = datetime('now')
+        SET revoked = 1
         WHERE id = ? AND user_id = ?
       `)
       .bind(sessionId, auth.userId)
