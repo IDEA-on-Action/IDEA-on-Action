@@ -365,7 +365,7 @@ toss.get('/history', requireAuth, async (c) => {
   try {
     const payments = await db
       .prepare(`
-        SELECT p.*, o.order_name
+        SELECT p.*, o.order_number
         FROM payments p
         LEFT JOIN orders o ON p.order_id = o.id
         WHERE p.user_id = ?

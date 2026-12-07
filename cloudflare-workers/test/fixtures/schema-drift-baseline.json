@@ -12,6 +12,6 @@
     "src/handlers/oauth/revoke.ts": 4,
     "src/handlers/oauth/token.ts": 6,
     "src/handlers/payments/subscription.ts": 13,
-    "src/handlers/payments/toss.ts": 5
+    "src/handlers/payments/toss.ts": 4
   }
 }
