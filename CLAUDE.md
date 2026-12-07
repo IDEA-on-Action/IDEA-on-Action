@@ -9,17 +9,7 @@
 
 ## 🎯 개발 방법론
 
-**SSDD (Skillful Spec-Driven Development)** = SDD + Claude Skills Integration
-
-| Skill | 용도 | 산출물 |
-|-------|------|--------|
-| xlsx | 데이터 분석 | Excel, 차트 |
-| docx | 문서 생성 | RFP, 보고서 |
-| pptx | 프레젠테이션 | 슬라이드 |
-| RAG | 지식 검색 | 하이브리드 검색 |
-| MCP | 서비스 연동 | Minu 통합 |
-
-**상세 문서**: [docs/guides/methodology.md](docs/guides/methodology.md)
+**SSDD (Skillful Spec-Driven Development)** = SDD + Claude Skills Integration. 상세는 [docs/guides/methodology.md](docs/guides/methodology.md) 를 참조한다.
 
 ---
 
@@ -87,33 +77,7 @@
 
 ## 🔧 Sub Agent & Skills 시스템
 
-### 사용 가능한 Sub Agent
-
-| Agent | 용도 | 자동 호출 조건 |
-|-------|------|----------------|
-| `code-reviewer` | 코드 품질/보안 리뷰 | 코드 변경 후 |
-| `debugger` | 에러 분석/수정 | 에러 발생 시 |
-| `test-runner` | 테스트 실행/수정 | 코드 변경 후 |
-| `data-analyst` | SQL/데이터 분석 | 분석 요청 시 |
-| `project-organizer` | 문서/폴더 정리 | "프로젝트 정리해줘" |
-| `project-inspector` | 프로젝트 상태 점검 | "프로젝트 상태 점검해줘" |
-| `task-planner` | 다음 작업 계획/추천 | "다음 작업 뭐야" |
-
-### 사용 가능한 Skills
-
-| Skill | 용도 | 키워드 |
-|-------|------|--------|
-| `react-component` | React 컴포넌트/shadcn/ui | component, 컴포넌트, shadcn |
-| `commit-helper` | 한글 커밋 메시지 생성 | commit, 커밋 |
-| `project-cleanup` | 문서 정리/아카이브 | 정리, cleanup, organize |
-| `project-health` | 상태 점검/건강 진단 | 상태, 점검, health, check |
-| `task-planning` | 작업 계획/우선순위 분석 | 작업, 계획, 다음, next |
-
-### 관리 및 사용법
-
-- **목록 확인**: `/agents` 명령어
-- **명시적 호출**: "code-reviewer로 리뷰해줘"
-- **설정 위치**: `.claude/agents/`, `.claude/skills/`
+프로젝트 전용 Sub Agent 는 `.claude/agents/`, Skill 은 `.claude/skills/` 에 있다. 목록과 용도는 각 파일의 설명이 기준이고(`/agents` 로 확인), 여기에 복제하지 않는다.
 
 ---
 
@@ -127,30 +91,10 @@
 | Minor (0.X.0) | 새로운 기능 추가 | 자동 |
 | Patch (0.0.X) | 버그 수정, Hotfix | 자동 |
 
+**버전 동기화 원칙 ⚠️ 필수**: `package.json` 의 `version` 이 기준값이고, GitHub Tag(`vX.X.X`)와 GitHub Release 가 반드시 이와 일치해야 한다.
+
 ```bash
-npm run release:patch  # 패치 버전
-npm run release:minor  # 마이너 버전
-npm run release:major  # 메이저 버전
-```
-
-### 버전 동기화 원칙 ⚠️ 필수
-**package.json 버전과 GitHub Tag/Release는 반드시 일치해야 합니다.**
-
-| 항목 | 위치 | 동기화 |
-|------|------|--------|
-| 시스템 버전 | `package.json` → `version` | 기준값 |
-| GitHub Tag | `git tag vX.X.X` | 자동 동기화 |
-| GitHub Release | `gh release create` | 자동 동기화 |
-
-**버전 업데이트 체크리스트**:
-1. `package.json` 버전 변경
-2. `git tag -a vX.X.X -m "메시지"` 태그 생성
-3. `git push origin vX.X.X` 태그 푸시
-4. `gh release create vX.X.X` 릴리스 생성
-
-**자동화 명령**:
-```bash
-# 버전 범프 + 태그 + 푸시 + 릴리스 (권장)
+# 버전 범프 + 태그 + 푸시 + 릴리스 (release:minor, release:major 도 같은 방식)
 npm run release:patch && git push --follow-tags && gh release create v$(node -p "require('./package.json').version")
 ```
 
@@ -202,15 +146,7 @@ npm run release:patch && git push --follow-tags && gh release create v$(node -p 
 
 ## 📁 프로젝트 구조
 
-```
-idea-on-action/
-├── spec/, plan/, tasks/   # SDD 명세
-├── src/                   # React 구현
-├── docs/                  # 문서
-└── tests/                 # 테스트
-```
-
-**상세 구조**: [docs/guides/project-structure.md](docs/guides/project-structure.md)
+`spec/`·`plan/`·`tasks/`(SDD 명세), `src/`(React 구현), `cloudflare-workers/`(백엔드 API), `docs/`, `tests/`. 상세는 [docs/guides/project-structure.md](docs/guides/project-structure.md) 를 참조한다.
 
 ---
 
@@ -225,14 +161,6 @@ npm run dev  # http://localhost:8080
 ```
 VITE_WORKERS_API_URL=https://api.ideaonaction.ai
 ```
-
----
-
-## 📊 현재 상태
-
-- **총 테스트**: 7400개+ (Unit 1971, E2E 5429)
-- **린트 경고**: 0개
-- **번들 크기**: ~1636 kB (PWA 28 entries)
 
 ---
 
