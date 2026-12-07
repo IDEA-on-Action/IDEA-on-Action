@@ -571,58 +571,6 @@ const RLS_POLICIES: Record<string, Partial<Record<RLSOperation, RLSPolicy>>> = {
   },
 
   // ============================================
-  // 팀 관련 테이블
-  // ============================================
-  teams: {
-    SELECT: {
-      condition: 'owner_id = ? OR id IN (SELECT team_id FROM team_members WHERE user_id = ?) OR ? = 1',
-      params: (auth) => [auth.userId || null, auth.userId || null, auth.isAdmin ? 1 : 0],
-    },
-    INSERT: {
-      condition: '? IS NOT NULL',
-      params: (auth) => [auth.userId],
-    },
-    UPDATE: {
-      condition: 'owner_id = ? OR ? = 1',
-      params: (auth) => [auth.userId || null, auth.isAdmin ? 1 : 0],
-    },
-    DELETE: {
-      condition: 'owner_id = ? OR ? = 1',
-      params: (auth) => [auth.userId || null, auth.isAdmin ? 1 : 0],
-    },
-  },
-
-  team_members: {
-    SELECT: {
-      condition: 'team_id IN (SELECT id FROM teams WHERE owner_id = ?) OR user_id = ? OR ? = 1',
-      params: (auth) => [auth.userId || null, auth.userId || null, auth.isAdmin ? 1 : 0],
-    },
-    INSERT: {
-      condition: 'team_id IN (SELECT id FROM teams WHERE owner_id = ?) OR ? = 1',
-      params: (auth) => [auth.userId || null, auth.isAdmin ? 1 : 0],
-    },
-    DELETE: {
-      condition: 'team_id IN (SELECT id FROM teams WHERE owner_id = ?) OR user_id = ? OR ? = 1',
-      params: (auth) => [auth.userId || null, auth.userId || null, auth.isAdmin ? 1 : 0],
-    },
-  },
-
-  team_invitations: {
-    SELECT: {
-      condition: 'team_id IN (SELECT id FROM teams WHERE owner_id = ?) OR email = ? OR ? = 1',
-      params: (auth) => [auth.userId || null, auth.userId || null, auth.isAdmin ? 1 : 0],
-    },
-    INSERT: {
-      condition: 'team_id IN (SELECT id FROM teams WHERE owner_id = ?) OR ? = 1',
-      params: (auth) => [auth.userId || null, auth.isAdmin ? 1 : 0],
-    },
-    DELETE: {
-      condition: 'team_id IN (SELECT id FROM teams WHERE owner_id = ?) OR ? = 1',
-      params: (auth) => [auth.userId || null, auth.isAdmin ? 1 : 0],
-    },
-  },
-
-  // ============================================
   // AI 관련 테이블
   // ============================================
   ai_conversations: {

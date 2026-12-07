@@ -199,16 +199,17 @@ router.post('/dispatch', async (c) => {
 
   // 멱등성 키 확인
   if (idempotencyKey) {
+    // 일반 이벤트는 service_events 에 기록하고 멱등성 키는 payload JSON 의 _meta 에 둔다(아래 event_queue 분기 참고)
     const existing = await db
-      .prepare('SELECT id, status FROM event_queue WHERE idempotency_key = ?')
+      .prepare("SELECT id FROM service_events WHERE json_extract(payload, '$._meta.idempotency_key') = ?")
       .bind(idempotencyKey)
-      .first<{ id: string; status: string }>();
+      .first<{ id: string }>();
 
     if (existing) {
       return c.json({
         dispatched: true,
         dispatch_id: existing.id,
-        status: existing.status,
+        status: 'queued',
         message: '이미 처리된 요청입니다 (멱등성 키 일치).',
       });
     }
@@ -291,20 +292,27 @@ router.post('/dispatch', async (c) => {
 
       case 'event_queue':
       default: {
+        // 운영 event_queue 는 routing_rules 행(routing_rule_id)과 전달 주소(target_endpoint)를 요구하는데,
+        // 라우팅 규칙은 이 코드 안에만 있고 표에는 없다. 그래서 규칙에 걸리지 않은 이벤트는
+        // service_events 에 기록하고, 대상 서비스·우선순위·멱등성 키는 payload 의 _meta 에 남긴다.
         dispatchId = crypto.randomUUID();
         await db
           .prepare(`
-            INSERT INTO event_queue (id, event_type, source_service, target_service, payload, priority, status, retry_count, idempotency_key)
-            VALUES (?, ?, ?, ?, ?, ?, 'pending', 0, ?)
+            INSERT INTO service_events (id, service_id, event_type, payload)
+            VALUES (?, ?, ?, ?)
           `)
           .bind(
             dispatchId,
-            body.event_type,
             body.source_service,
-            body.target_service || null,
-            JSON.stringify(transformedPayload),
-            priority,
-            idempotencyKey || null
+            body.event_type,
+            JSON.stringify({
+              ...((transformedPayload as Record<string, unknown>) || {}),
+              _meta: {
+                target_service: body.target_service || null,
+                priority,
+                idempotency_key: idempotencyKey || null,
+              },
+            })
           )
           .run();
         break;

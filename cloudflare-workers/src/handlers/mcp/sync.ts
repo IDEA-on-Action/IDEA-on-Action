@@ -190,19 +190,22 @@ sync.post('/state', async (c) => {
       try {
         await db
           .prepare(`
-            INSERT INTO service_health (service_id, status, last_ping, metrics, version)
-            VALUES (?, ?, datetime('now'), ?, ?)
+            INSERT INTO service_health (service_id, status, last_ping, metrics)
+            VALUES (?, ?, datetime('now'), ?)
             ON CONFLICT(service_id) DO UPDATE SET
               status = excluded.status,
               last_ping = datetime('now'),
               metrics = excluded.metrics,
-              version = excluded.version
+              updated_at = datetime('now')
           `)
           .bind(
             body.service_id,
             (body.state.status as string) || 'healthy',
-            JSON.stringify(body.state.metrics || {}),
-            (body.state.version as string) || '1.0.0'
+            // 운영 표에 version 열이 없어 서비스 버전은 metrics JSON 안에 둔다
+            JSON.stringify({
+              ...((body.state.metrics as Record<string, unknown>) || {}),
+              version: (body.state.version as string) || '1.0.0',
+            })
           )
           .run();
       } catch (healthError) {

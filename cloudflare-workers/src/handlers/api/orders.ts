@@ -28,7 +28,7 @@ async function findOrder(db: D1Database, id: string, auth: OrderAuth): Promise<O
 }
 
 /** 주문번호. 기존 주문과 같은 모양(ORD-날짜-시각-끝자리)으로 만든다. */
-function orderNumber(nowIso: string, orderId: string): string {
+export function orderNumber(nowIso: string, orderId: string): string {
   const stamp = nowIso.replace(/[-:T]/g, '').slice(0, 14);
   return `ORD-${stamp.slice(0, 8)}-${stamp.slice(8)}-${orderId.slice(0, 4).toUpperCase()}`;
 }

@@ -433,24 +433,6 @@ permissions.post('/check-resource', requireAuth, async (c) => {
         break;
       }
 
-      case 'team': {
-        const membership = await db
-          .prepare('SELECT role FROM team_members WHERE team_id = ? AND user_id = ?')
-          .bind(resource_id, auth!.userId)
-          .first<{ role: string }>();
-
-        if (membership) {
-          if (action === 'read') {
-            allowed = true;
-            reason = 'team_member';
-          } else if (['owner', 'admin'].includes(membership.role)) {
-            allowed = true;
-            reason = 'team_admin';
-          }
-        }
-        break;
-      }
-
       case 'blog_post': {
         // 공개 게시물은 누구나 읽기 가능
         const post = await db

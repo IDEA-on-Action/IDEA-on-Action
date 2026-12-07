@@ -19,7 +19,6 @@ import email from './handlers/notifications/email';
 // API Handlers (Wave 2)
 import users from './handlers/api/users';
 import sessions from './handlers/api/sessions';
-import teams from './handlers/api/teams';
 import permissions from './handlers/api/permissions';
 
 // API Handlers (Frontend Migration)
@@ -133,7 +132,6 @@ app.route('/notifications/email', email);
 // API v1 (Wave 2)
 app.route('/api/v1/users', users);
 app.route('/api/v1/sessions', sessions);
-app.route('/api/v1/teams', teams);
 app.route('/api/v1/permissions', permissions);
 
 // API v1 (Frontend Migration)

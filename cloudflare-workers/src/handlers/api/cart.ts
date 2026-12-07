@@ -1,30 +1,101 @@
 /**
  * Cart API 핸들러
  * 장바구니 CRUD 관리
+ *
+ * 운영 표 구조: 사용자마다 carts 한 행(장바구니)이 있고, 담은 상품은 cart_items 에 한 행씩 들어간다.
+ * API 가 주고받는 항목 id 는 cart_items.id 다. carts.items(JSON) 열은 쓰지 않는다.
  */
 
 import { Hono } from 'hono';
 import { AppType } from '../../types';
+import { requireAuth } from '../../middleware/auth';
+import { orderNumber } from './orders';
 
 const cart = new Hono<AppType>();
 
-// 장바구니 항목 타입
-interface CartItem {
+// 장바구니 항목(cart_items) 행
+interface CartItemRow {
   id: string;
-  user_id: string;
-  service_id: string;
+  cart_id: string;
+  service_id: string | null;
   package_id: string | null;
   quantity: number;
+  price: number;
   created_at: string;
   updated_at: string;
 }
 
-// GET /api/v1/cart - 장바구니 조회
-cart.get('/', async (c) => {
-  const db = c.env.DB;
-  const user = c.get('user');
+/** 로그인한 사용자 ID. 없으면 null 이다. */
+function userIdOf(auth: { userId: string | null } | null | undefined): string | null {
+  return auth?.userId ?? null;
+}
 
-  if (!user) {
+/** 수량은 1 이상의 정수만 받는다. */
+function validQuantity(value: unknown): value is number {
+  return typeof value === 'number' && Number.isInteger(value) && value >= 1;
+}
+
+/** 사용자의 장바구니 id. 없으면 만든다. 예전 데이터처럼 여러 개면 가장 최근 것을 쓴다. */
+async function ensureCart(db: D1Database, userId: string, now: string): Promise<string> {
+  const existing = await db
+    .prepare('SELECT id FROM carts WHERE user_id = ? ORDER BY created_at DESC LIMIT 1')
+    .bind(userId)
+    .first<{ id: string }>();
+  if (existing) return existing.id;
+
+  const id = crypto.randomUUID();
+  await db
+    .prepare('INSERT INTO carts (id, user_id, created_at, updated_at) VALUES (?, ?, ?, ?)')
+    .bind(id, userId, now, now)
+    .run();
+  return id;
+}
+
+/** 사용자의 장바구니 합계 금액(carts.total_amount)을 항목에서 다시 계산한다. */
+function refreshTotals(db: D1Database, userId: string, now: string): D1PreparedStatement {
+  return db
+    .prepare(`
+      UPDATE carts
+      SET total_amount = (SELECT COALESCE(SUM(price * quantity), 0) FROM cart_items WHERE cart_id = carts.id),
+          updated_at = ?
+      WHERE user_id = ?
+    `)
+    .bind(now, userId);
+}
+
+/** 사용자 본인의 장바구니 항목 하나를 찾는다. */
+function findOwnItem(db: D1Database, itemId: string, userId: string): Promise<CartItemRow | null> {
+  return db
+    .prepare(`
+      SELECT ci.*
+      FROM cart_items ci
+      INNER JOIN carts c ON ci.cart_id = c.id
+      WHERE ci.id = ? AND c.user_id = ?
+    `)
+    .bind(itemId, userId)
+    .first<CartItemRow>();
+}
+
+/** 상품 단가. 패키지를 골랐으면 그 패키지 가격, 아니면 서비스 가격이다. 패키지가 그 서비스 것이 아니면 null 이다. */
+async function unitPrice(
+  db: D1Database,
+  service: { id: string; price: number },
+  packageId: string | null
+): Promise<number | null> {
+  if (!packageId) return service.price;
+  const pkg = await db
+    .prepare('SELECT price FROM service_packages WHERE id = ? AND service_id = ?')
+    .bind(packageId, service.id)
+    .first<{ price: number | null }>();
+  if (!pkg) return null;
+  return pkg.price ?? service.price;
+}
+
+// GET /api/v1/cart - 장바구니 조회
+cart.get('/', requireAuth, async (c) => {
+  const db = c.env.DB;
+  const userId = userIdOf(c.get('auth'));
+  if (!userId) {
     return c.json({ error: '인증이 필요합니다' }, 401);
   }
 
@@ -32,28 +103,29 @@ cart.get('/', async (c) => {
     const result = await db
       .prepare(`
         SELECT
-          c.*,
-          s.name as service_name,
-          s.name_ko as service_name_ko,
+          ci.id, ci.cart_id, ci.service_id, ci.package_id, ci.quantity, ci.price, ci.options,
+          ci.created_at, ci.updated_at,
+          s.title as service_name,
           s.slug as service_slug,
-          s.price as service_price,
           s.image_url as service_image,
-          s.description as service_description
-        FROM carts c
-        LEFT JOIN services s ON c.service_id = s.id
+          s.description as service_description,
+          s.status as service_status
+        FROM cart_items ci
+        INNER JOIN carts c ON ci.cart_id = c.id
+        LEFT JOIN services s ON ci.service_id = s.id
         WHERE c.user_id = ?
-        ORDER BY c.created_at DESC
+        ORDER BY ci.created_at DESC
       `)
-      .bind(user.id)
-      .all();
+      .bind(userId)
+      .all<CartItemRow & Record<string, unknown>>();
 
-    // 총 금액 계산
     let totalAmount = 0;
-    const items = (result.results || []).map((item: Record<string, unknown>) => {
-      const itemTotal = (item.service_price as number || 0) * (item.quantity as number || 1);
+    const items = (result.results || []).map((item) => {
+      const itemTotal = (item.price || 0) * (item.quantity || 1);
       totalAmount += itemTotal;
       return {
         ...item,
+        service_price: item.price,
         total_price: itemTotal,
       };
     });
@@ -72,69 +144,77 @@ cart.get('/', async (c) => {
 });
 
 // POST /api/v1/cart - 장바구니에 항목 추가
-cart.post('/', async (c) => {
+cart.post('/', requireAuth, async (c) => {
   const db = c.env.DB;
-  const user = c.get('user');
-
-  if (!user) {
+  const userId = userIdOf(c.get('auth'));
+  if (!userId) {
     return c.json({ error: '인증이 필요합니다' }, 401);
   }
 
   try {
     const body = await c.req.json();
-    const { service_id, package_id, quantity = 1 } = body;
+    const { service_id } = body;
+    const packageId: string | null = body.package_id || null;
+    const quantity = body.quantity ?? 1;
 
     if (!service_id) {
       return c.json({ error: '서비스 ID가 필요합니다' }, 400);
     }
+    if (!validQuantity(quantity)) {
+      return c.json({ error: '유효한 수량이 필요합니다' }, 400);
+    }
 
-    // 서비스 존재 확인
     const service = await db
-      .prepare('SELECT * FROM services WHERE id = ? AND status = ?')
+      .prepare('SELECT id, price FROM services WHERE id = ? AND status = ?')
       .bind(service_id, 'active')
-      .first();
-
+      .first<{ id: string; price: number }>();
     if (!service) {
       return c.json({ error: '서비스를 찾을 수 없습니다' }, 404);
     }
 
-    // 이미 장바구니에 있는지 확인
-    const existing = await db
-      .prepare('SELECT * FROM carts WHERE user_id = ? AND service_id = ? AND (package_id = ? OR (package_id IS NULL AND ? IS NULL))')
-      .bind(user.id, service_id, package_id || null, package_id || null)
-      .first<CartItem>();
+    const price = await unitPrice(db, service, packageId);
+    if (price === null) {
+      return c.json({ error: '패키지를 찾을 수 없습니다' }, 404);
+    }
 
     const now = new Date().toISOString();
+    const cartId = await ensureCart(db, userId, now);
+
+    // 같은 서비스·패키지가 이미 있으면 수량만 늘린다
+    const existing = await db
+      .prepare(`
+        SELECT ci.*
+        FROM cart_items ci
+        INNER JOIN carts c ON ci.cart_id = c.id
+        WHERE c.user_id = ? AND ci.service_id = ? AND ci.package_id IS ?
+      `)
+      .bind(userId, service.id, packageId)
+      .first<CartItemRow>();
 
     if (existing) {
-      // 수량 업데이트
       const newQuantity = existing.quantity + quantity;
-      await db
-        .prepare('UPDATE carts SET quantity = ?, updated_at = ? WHERE id = ?')
-        .bind(newQuantity, now, existing.id)
-        .run();
-
+      await db.batch([
+        db.prepare('UPDATE cart_items SET quantity = ?, updated_at = ? WHERE id = ?').bind(newQuantity, now, existing.id),
+        refreshTotals(db, userId, now),
+      ]);
       return c.json({
         data: { ...existing, quantity: newQuantity, updated_at: now },
         message: '수량이 업데이트되었습니다',
       });
     }
 
-    // 새 항목 추가
     const id = crypto.randomUUID();
-    await db
-      .prepare(`
-        INSERT INTO carts (id, user_id, service_id, package_id, quantity, created_at, updated_at)
-        VALUES (?, ?, ?, ?, ?, ?, ?)
-      `)
-      .bind(id, user.id, service_id, package_id || null, quantity, now, now)
-      .run();
+    await db.batch([
+      db
+        .prepare(`
+          INSERT INTO cart_items (id, cart_id, service_id, package_id, quantity, price, created_at, updated_at)
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+        `)
+        .bind(id, cartId, service.id, packageId, quantity, price, now, now),
+      refreshTotals(db, userId, now),
+    ]);
 
-    const item = await db
-      .prepare('SELECT * FROM carts WHERE id = ?')
-      .bind(id)
-      .first<CartItem>();
-
+    const item = await db.prepare('SELECT * FROM cart_items WHERE id = ?').bind(id).first<CartItemRow>();
     return c.json({ data: item }, 201);
   } catch (error) {
     console.error('[Cart API] 추가 오류:', error);
@@ -142,39 +222,115 @@ cart.post('/', async (c) => {
   }
 });
 
-// PATCH /api/v1/cart/:id - 장바구니 항목 수량 업데이트
-cart.patch('/:id', async (c) => {
+// POST /api/v1/cart/checkout - 장바구니 → 주문 변환 (결제는 하지 않는다)
+cart.post('/checkout', requireAuth, async (c) => {
   const db = c.env.DB;
-  const user = c.get('user');
-  const { id } = c.req.param();
-
-  if (!user) {
+  const userId = userIdOf(c.get('auth'));
+  if (!userId) {
     return c.json({ error: '인증이 필요합니다' }, 401);
   }
 
   try {
-    const body = await c.req.json();
-    const { quantity } = body;
+    // 판매 중인 서비스의 항목만 주문으로 옮긴다
+    const cartItems = await db
+      .prepare(`
+        SELECT ci.id, ci.service_id, ci.package_id, ci.quantity, s.price as service_price, s.title as service_title
+        FROM cart_items ci
+        INNER JOIN carts c ON ci.cart_id = c.id
+        INNER JOIN services s ON ci.service_id = s.id
+        WHERE c.user_id = ? AND s.status = 'active'
+        ORDER BY ci.created_at
+      `)
+      .bind(userId)
+      .all<{ id: string; service_id: string; package_id: string | null; quantity: number; service_price: number; service_title: string }>();
 
-    if (quantity === undefined || quantity < 1) {
+    const rows = cartItems.results || [];
+    if (rows.length === 0) {
+      return c.json({ error: '장바구니가 비어있습니다' }, 400);
+    }
+
+    const now = new Date().toISOString();
+    const orderId = crypto.randomUUID();
+
+    // 금액은 담을 때의 가격이 아니라 지금 가격으로 다시 계산한다(주문 생성 API 와 같은 기준)
+    let totalAmount = 0;
+    const orderItems = [];
+    for (const row of rows) {
+      const price = (await unitPrice(db, { id: row.service_id, price: row.service_price }, row.package_id)) ?? row.service_price;
+      const quantity = row.quantity || 1;
+      const itemTotal = price * quantity;
+      totalAmount += itemTotal;
+      orderItems.push({
+        id: crypto.randomUUID(),
+        order_id: orderId,
+        service_id: row.service_id,
+        package_id: row.package_id,
+        name: row.service_title,
+        quantity,
+        unit_price: price,
+        total_price: itemTotal,
+        created_at: now,
+      });
+    }
+
+    await db.batch([
+      db
+        .prepare(`
+          INSERT INTO orders (id, order_number, user_id, status, total_amount, final_amount, currency, created_at, updated_at)
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+        `)
+        .bind(orderId, orderNumber(now, orderId), userId, 'pending', totalAmount, totalAmount, 'KRW', now, now),
+      ...orderItems.map((item) =>
+        db
+          .prepare(`
+            INSERT INTO order_items (id, order_id, service_id, package_id, name, service_title, quantity, unit_price, total_price, created_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+          `)
+          .bind(item.id, item.order_id, item.service_id, item.package_id, item.name, item.name, item.quantity, item.unit_price, item.total_price, item.created_at)
+      ),
+      // 주문으로 옮긴 항목만 비운다
+      ...rows.map((row) => db.prepare('DELETE FROM cart_items WHERE id = ?').bind(row.id)),
+      refreshTotals(db, userId, now),
+    ]);
+
+    const order = await db.prepare('SELECT * FROM orders WHERE id = ?').bind(orderId).first();
+    return c.json({
+      data: {
+        ...order,
+        items: orderItems,
+      },
+    }, 201);
+  } catch (error) {
+    console.error('[Cart API] 체크아웃 오류:', error);
+    return c.json({ error: '주문을 생성할 수 없습니다' }, 500);
+  }
+});
+
+// PATCH /api/v1/cart/:id - 장바구니 항목 수량 업데이트
+cart.patch('/:id', requireAuth, async (c) => {
+  const db = c.env.DB;
+  const userId = userIdOf(c.get('auth'));
+  const { id } = c.req.param();
+  if (!userId) {
+    return c.json({ error: '인증이 필요합니다' }, 401);
+  }
+
+  try {
+    const { quantity } = await c.req.json();
+    if (!validQuantity(quantity)) {
       return c.json({ error: '유효한 수량이 필요합니다' }, 400);
     }
 
-    // 항목 확인
-    const item = await db
-      .prepare('SELECT * FROM carts WHERE id = ? AND user_id = ?')
-      .bind(id, user.id)
-      .first<CartItem>();
-
+    const item = await findOwnItem(db, id, userId);
     if (!item) {
       return c.json({ error: '장바구니 항목을 찾을 수 없습니다' }, 404);
     }
 
     const now = new Date().toISOString();
-    await db
-      .prepare('UPDATE carts SET quantity = ?, updated_at = ? WHERE id = ?')
-      .bind(quantity, now, id)
-      .run();
+    await db.batch([
+      db.prepare('UPDATE cart_items SET quantity = ?, updated_at = ? WHERE id = ?').bind(quantity, now, id),
+      refreshTotals(db, userId, now),
+    ]);
 
     return c.json({
       data: { ...item, quantity, updated_at: now },
@@ -186,26 +342,25 @@ cart.patch('/:id', async (c) => {
 });
 
 // DELETE /api/v1/cart/:id - 장바구니 항목 삭제
-cart.delete('/:id', async (c) => {
+cart.delete('/:id', requireAuth, async (c) => {
   const db = c.env.DB;
-  const user = c.get('user');
+  const userId = userIdOf(c.get('auth'));
   const { id } = c.req.param();
-
-  if (!user) {
+  if (!userId) {
     return c.json({ error: '인증이 필요합니다' }, 401);
   }
 
   try {
-    const item = await db
-      .prepare('SELECT * FROM carts WHERE id = ? AND user_id = ?')
-      .bind(id, user.id)
-      .first();
-
+    const item = await findOwnItem(db, id, userId);
     if (!item) {
       return c.json({ error: '장바구니 항목을 찾을 수 없습니다' }, 404);
     }
 
-    await db.prepare('DELETE FROM carts WHERE id = ?').bind(id).run();
+    const now = new Date().toISOString();
+    await db.batch([
+      db.prepare('DELETE FROM cart_items WHERE id = ?').bind(id),
+      refreshTotals(db, userId, now),
+    ]);
 
     return c.json({ success: true });
   } catch (error) {
@@ -215,118 +370,24 @@ cart.delete('/:id', async (c) => {
 });
 
 // DELETE /api/v1/cart - 장바구니 전체 비우기
-cart.delete('/', async (c) => {
+cart.delete('/', requireAuth, async (c) => {
   const db = c.env.DB;
-  const user = c.get('user');
-
-  if (!user) {
+  const userId = userIdOf(c.get('auth'));
+  if (!userId) {
     return c.json({ error: '인증이 필요합니다' }, 401);
   }
 
   try {
-    await db.prepare('DELETE FROM carts WHERE user_id = ?').bind(user.id).run();
+    const now = new Date().toISOString();
+    await db.batch([
+      db.prepare('DELETE FROM cart_items WHERE cart_id IN (SELECT id FROM carts WHERE user_id = ?)').bind(userId),
+      refreshTotals(db, userId, now),
+    ]);
 
     return c.json({ success: true, message: '장바구니가 비워졌습니다' });
   } catch (error) {
     console.error('[Cart API] 비우기 오류:', error);
     return c.json({ error: '장바구니를 비울 수 없습니다' }, 500);
-  }
-});
-
-// POST /api/v1/cart/checkout - 장바구니 → 주문 변환
-cart.post('/checkout', async (c) => {
-  const db = c.env.DB;
-  const user = c.get('user');
-
-  if (!user) {
-    return c.json({ error: '인증이 필요합니다' }, 401);
-  }
-
-  try {
-    // 장바구니 조회
-    const cartItems = await db
-      .prepare(`
-        SELECT c.*, s.price as service_price
-        FROM carts c
-        LEFT JOIN services s ON c.service_id = s.id
-        WHERE c.user_id = ? AND s.status = 'active'
-      `)
-      .bind(user.id)
-      .all();
-
-    if (!cartItems.results || cartItems.results.length === 0) {
-      return c.json({ error: '장바구니가 비어있습니다' }, 400);
-    }
-
-    const now = new Date().toISOString();
-    const orderId = crypto.randomUUID();
-
-    // 총 금액 계산
-    let totalAmount = 0;
-    const orderItems = cartItems.results.map((item: Record<string, unknown>) => {
-      const quantity = item.quantity as number || 1;
-      const unitPrice = item.service_price as number || 0;
-      const itemTotal = unitPrice * quantity;
-      totalAmount += itemTotal;
-
-      return {
-        id: crypto.randomUUID(),
-        order_id: orderId,
-        service_id: item.service_id,
-        package_id: item.package_id,
-        quantity,
-        unit_price: unitPrice,
-        total_price: itemTotal,
-        created_at: now,
-      };
-    });
-
-    // 주문 생성
-    await db
-      .prepare(`
-        INSERT INTO orders (id, user_id, status, total_amount, currency, created_at, updated_at)
-        VALUES (?, ?, ?, ?, ?, ?, ?)
-      `)
-      .bind(orderId, user.id, 'pending', totalAmount, 'KRW', now, now)
-      .run();
-
-    // 주문 항목 생성
-    for (const item of orderItems) {
-      await db
-        .prepare(`
-          INSERT INTO order_items (id, order_id, service_id, package_id, quantity, unit_price, total_price, created_at)
-          VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-        `)
-        .bind(
-          item.id,
-          item.order_id,
-          item.service_id,
-          item.package_id,
-          item.quantity,
-          item.unit_price,
-          item.total_price,
-          item.created_at
-        )
-        .run();
-    }
-
-    // 장바구니 비우기
-    await db.prepare('DELETE FROM carts WHERE user_id = ?').bind(user.id).run();
-
-    const order = await db
-      .prepare('SELECT * FROM orders WHERE id = ?')
-      .bind(orderId)
-      .first();
-
-    return c.json({
-      data: {
-        ...order,
-        items: orderItems,
-      },
-    }, 201);
-  } catch (error) {
-    console.error('[Cart API] 체크아웃 오류:', error);
-    return c.json({ error: '주문을 생성할 수 없습니다' }, 500);
   }
 });
 
