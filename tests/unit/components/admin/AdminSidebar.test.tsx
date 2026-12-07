@@ -81,6 +81,11 @@ describe('AdminSidebar', () => {
   beforeEach(async () => {
     vi.clearAllMocks();
 
+    // clearAllMocks 는 mockReturnValue 로 바꾼 값을 되돌리지 않는다.
+    // 최고 관리자 테스트의 설정이 다음 테스트로 새지 않게 매번 일반 관리자로 되돌린다
+    const useAdmins = await import('@/hooks/auth/useAdmins');
+    vi.mocked(useAdmins.useCurrentAdminRole).mockReturnValue({ data: 'admin', isLoading: false } as any);
+
     // Reset all mocks to default state
     const useRBAC = await import('@/hooks/auth/useRBAC');
     const authModule = await import('@/hooks/auth/useAuth');
