@@ -116,6 +116,30 @@ describe('주문 결제 취소', () => {
     expect((await db.prepare("SELECT refund_amount FROM payments WHERE id = 'p-a'").first())?.refund_amount).toBe(300);
     expect(await orderRow()).toMatchObject({ status: 'confirmed', payment_status: 'completed' });
   });
+
+  it('부분 취소 뒤 남은 금액을 다시 취소할 수 있고, 환불 금액은 토스가 알려 준 남은 금액으로 계산한다', async () => {
+    stubToss(true, { status: 'PARTIAL_CANCELED', balanceAmount: 700 });
+    expect((await pay('/cancel', 'u-a', 'POST', { paymentKey: 'pk-a', cancelReason: '일부', cancelAmount: 300 })).status).toBe(200);
+    expect(await db.prepare("SELECT status, refund_amount FROM payments WHERE id = 'p-a'").first()).toEqual({ status: 'completed', refund_amount: 300 });
+
+    // 남은 700 보다 큰 금액은 받지 않는다
+    expect((await pay('/cancel', 'u-a', 'POST', { paymentKey: 'pk-a', cancelReason: '나머지', cancelAmount: 701 })).status).toBe(400);
+
+    stubToss(true, { status: 'CANCELED', balanceAmount: 0 });
+    expect((await pay('/cancel', 'u-a', 'POST', { paymentKey: 'pk-a', cancelReason: '나머지', cancelAmount: 700 })).status).toBe(200);
+    expect(await db.prepare("SELECT status, refund_amount FROM payments WHERE id = 'p-a'").first()).toEqual({ status: 'refunded', refund_amount: 1000 });
+    expect(await orderRow()).toMatchObject({ status: 'refunded', payment_status: 'refunded' });
+  });
+
+  it('0, 음수, 소수, 결제 금액보다 큰 취소 금액은 토스에 보내기 전에 거절한다', async () => {
+    const fetchMock = stubToss(true, { status: 'CANCELED', balanceAmount: 0 });
+    for (const cancelAmount of [0, -100, 1.5, 1001, '500']) {
+      const res = await pay('/cancel', 'u-a', 'POST', { paymentKey: 'pk-a', cancelReason: '잘못된 금액', cancelAmount });
+      expect(res.status, String(cancelAmount)).toBe(400);
+    }
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(await db.prepare("SELECT status, refund_amount FROM payments WHERE id = 'p-a'").first()).toEqual({ status: 'completed', refund_amount: null });
+  });
 });
 
 describe('결제 인텐트', () => {
