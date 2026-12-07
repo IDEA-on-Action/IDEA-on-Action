@@ -10,6 +10,7 @@
 
 import { Hono } from 'hono';
 import { AppType } from '../../types';
+import { verifyJWT } from '../../lib/mcp/jwt';
 
 const sync = new Hono<AppType>();
 
@@ -63,34 +64,30 @@ function getCacheKey(serviceId: ServiceId, stateType?: StateType): string {
   return stateType ? `state:${serviceId}:${stateType}` : `state:${serviceId}`;
 }
 
-function verifyToken(token: string): { valid: boolean; service_id?: ServiceId; error?: string } {
-  try {
-    const parts = token.split('.');
-    if (parts.length !== 3) {
-      return { valid: false, error: 'invalid_token_format' };
-    }
-
-    const payloadBase64 = parts[1];
-    const payloadJson = atob(payloadBase64.replace(/-/g, '+').replace(/_/g, '/'));
-    const payload = JSON.parse(payloadJson);
-
-    if (payload.exp && payload.exp < Math.floor(Date.now() / 1000)) {
-      return { valid: false, error: 'token_expired' };
-    }
-
-    if (payload.iss !== 'mcp-auth') {
-      return { valid: false, error: 'invalid_issuer' };
-    }
-
-    const serviceId = payload.sub as ServiceId;
-    if (!VALID_SERVICE_IDS.includes(serviceId)) {
-      return { valid: false, error: 'invalid_service' };
-    }
-
-    return { valid: true, service_id: serviceId };
-  } catch {
+/**
+ * 토큰 검증. 다른 MCP 경로(router·events)와 같이 서명(MCP_JWT_SECRET)·발급자·대상·만료를
+ * 공용 verifyJWT 로 확인한 뒤, 토큰의 서비스(sub)가 이 경로에서 받는 서비스인지 본다.
+ * 예전에는 토큰 내용만 풀어 보고 서명을 확인하지 않아 위조한 토큰이 통과했다.
+ */
+async function verifyToken(
+  token: string,
+  secret: string | undefined
+): Promise<{ valid: boolean; service_id?: ServiceId; error?: string }> {
+  if (!secret) {
     return { valid: false, error: 'token_verification_failed' };
   }
+
+  const result = await verifyJWT(token, secret);
+  if (!result.valid || !result.payload) {
+    return { valid: false, error: result.errorCode || 'token_verification_failed' };
+  }
+
+  const serviceId = result.payload.sub as ServiceId;
+  if (!VALID_SERVICE_IDS.includes(serviceId)) {
+    return { valid: false, error: 'invalid_service' };
+  }
+
+  return { valid: true, service_id: serviceId };
 }
 
 // ============================================================================
@@ -109,7 +106,7 @@ sync.post('/state', async (c) => {
     return c.json({ error: { code: 'unauthorized', message: '인증 토큰이 필요합니다.' } }, 401);
   }
 
-  const tokenResult = verifyToken(token);
+  const tokenResult = await verifyToken(token, c.env.MCP_JWT_SECRET);
   if (!tokenResult.valid) {
     return c.json({ error: { code: tokenResult.error, message: '유효하지 않은 토큰입니다.' } }, 401);
   }
@@ -248,7 +245,7 @@ sync.get('/state/:serviceId', async (c) => {
     return c.json({ error: { code: 'unauthorized', message: '인증 토큰이 필요합니다.' } }, 401);
   }
 
-  const tokenResult = verifyToken(token);
+  const tokenResult = await verifyToken(token, c.env.MCP_JWT_SECRET);
   if (!tokenResult.valid) {
     return c.json({ error: { code: tokenResult.error, message: '유효하지 않은 토큰입니다.' } }, 401);
   }
@@ -382,7 +379,7 @@ sync.get('/state', async (c) => {
     return c.json({ error: { code: 'unauthorized', message: '인증 토큰이 필요합니다.' } }, 401);
   }
 
-  const tokenResult = verifyToken(token);
+  const tokenResult = await verifyToken(token, c.env.MCP_JWT_SECRET);
   if (!tokenResult.valid) {
     return c.json({ error: { code: tokenResult.error, message: '유효하지 않은 토큰입니다.' } }, 401);
   }
@@ -466,7 +463,7 @@ sync.post('/invalidate', async (c) => {
     return c.json({ error: { code: 'unauthorized', message: '인증 토큰이 필요합니다.' } }, 401);
   }
 
-  const tokenResult = verifyToken(token);
+  const tokenResult = await verifyToken(token, c.env.MCP_JWT_SECRET);
   if (!tokenResult.valid) {
     return c.json({ error: { code: tokenResult.error, message: '유효하지 않은 토큰입니다.' } }, 401);
   }

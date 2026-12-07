@@ -77,4 +77,40 @@ describe('MCP 상태 동기화', () => {
     expect(row?.status).toBe('degraded');
     expect(JSON.parse(row!.metrics)).toEqual({ cpu: 80, version: '2.1.0' });
   });
+
+  /** 서명 없이 내용만 그럴듯하게 적은 토큰. 예전 검사는 이것을 통과시켰다. */
+  function forgedToken() {
+    const b64 = (o: unknown) => btoa(JSON.stringify(o)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=/g, '');
+    const now = Math.floor(Date.now() / 1000);
+    const payload = { iss: 'mcp-auth', sub: 'minu-find', aud: 'central-hub', iat: now, exp: now + 3600, scope: ['events:write'] };
+    return `Bearer ${b64({ alg: 'HS256', typ: 'JWT' })}.${b64(payload)}.forged-signature`;
+  }
+
+  const routes: Array<[string, string, string?]> = [
+    ['POST', '/state', JSON.stringify({ service_id: 'minu-find', state_type: 'health', state: { status: 'unhealthy' } })],
+    ['GET', '/state/minu-find'],
+    ['GET', '/state'],
+    ['POST', '/invalidate', JSON.stringify({ service_id: 'minu-find' })],
+  ];
+  const call = (method: string, path: string, authorization: string, body?: string, e = env()) =>
+    sync.request(path, { method, headers: { Authorization: authorization, 'Content-Type': 'application/json' }, body }, e);
+
+  it('서명을 위조했거나 다른 비밀값으로 서명한 토큰은 4개 경로 모두에서 거절한다', async () => {
+    const otherSecret = `Bearer ${(await generateJWT('minu-find', 'minu-find-client', ['events:write'], 'other-secret')).token}`;
+    for (const [method, path, body] of routes) {
+      expect((await call(method, path, forgedToken(), body)).status, `${method} ${path} 위조`).toBe(401);
+      expect((await call(method, path, otherSecret, body)).status, `${method} ${path} 다른 비밀값`).toBe(401);
+    }
+    expect(await db.prepare('SELECT COUNT(*) AS n FROM service_health').first<{ n: number }>()).toEqual({ n: 0 });
+  });
+
+  it('정상 토큰은 4개 경로 모두 통과하고, 서버에 비밀값이 없으면 모두 거절한다', async () => {
+    for (const [method, path, body] of routes) {
+      expect((await call(method, path, await auth(), body)).status, `${method} ${path}`).not.toBe(401);
+    }
+    const noSecret = { DB: db, CACHE: cache } as never;
+    for (const [method, path, body] of routes) {
+      expect((await call(method, path, await auth(), body, noSecret)).status, `${method} ${path} 비밀값 없음`).toBe(401);
+    }
+  });
 });
