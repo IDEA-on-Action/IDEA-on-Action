@@ -18,15 +18,14 @@
   Cache-Control: public, max-age=0, must-revalidate
 
 # 정적 자산 (해시된 파일명) - 장기 캐시
+# 없는 파일은 functions/assets/[[path]].ts 가 404 + no-store 로 바꾼다(HTML 이 1년 캐시되는 것을 막는다).
+# 확장자 규칙(/*.js, /*.css)은 두지 않는다. 규칙이 겹치면 값이 합쳐져 Cache-Control 이 두 번 붙고,
+# 루트의 sw.js 에도 immutable 이 섞인다.
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
 
-# JavaScript 청크 - 장기 캐시
-/*.js
-  Cache-Control: public, max-age=31536000, immutable
-
-# CSS 파일 - 장기 캐시
-/*.css
+# Workbox 런타임 (루트에 있는 해시 파일)
+/workbox-*.js
   Cache-Control: public, max-age=31536000, immutable
 
 # 이미지 - 30일 캐시
