@@ -43,6 +43,32 @@ function toRows<T>(body: unknown): T[] {
   return Array.isArray(inner) ? (inner as T[]) : []
 }
 
+interface OrderRow {
+  id: string
+  status: string
+  total_amount: number
+  created_at: string
+}
+
+const ORDER_PAGE_SIZE = 100
+const ORDER_MAX_PAGES = 50
+
+/**
+ * 주문을 끝까지 받아 온다.
+ * 서버는 한 번에 기본 20건만 주므로, 첫 묶음만 쓰면 주문이 늘수록 통계가 실제와 벌어진다.
+ */
+async function fetchAllOrders(token: string): Promise<{ rows: OrderRow[]; error: string | null }> {
+  const rows: OrderRow[] = []
+  for (let page = 0; page < ORDER_MAX_PAGES; page++) {
+    const res = await ordersApi.list(token, { limit: ORDER_PAGE_SIZE, offset: page * ORDER_PAGE_SIZE })
+    if (res.error) return { rows, error: res.error }
+    const chunk = toRows<OrderRow>(res.data)
+    rows.push(...chunk)
+    if (chunk.length < ORDER_PAGE_SIZE) break
+  }
+  return { rows, error: null }
+}
+
 export default function Dashboard() {
   const { workersTokens } = useAuth()
   const accessToken = workersTokens?.accessToken
@@ -57,7 +83,7 @@ export default function Dashboard() {
       const [servicesRes, categoriesRes, ordersRes, paymentsRes] = await Promise.all([
         servicesApi.list(),
         servicesApi.getCategories(),
-        ordersApi.list(token),
+        fetchAllOrders(token),
         paymentsApi.history(token),
       ])
 
@@ -69,7 +95,7 @@ export default function Dashboard() {
 
       const services = toRows<{ id: string; status: string }>(servicesRes.data)
       const categories = toRows<{ id: string }>(categoriesRes.data)
-      const orders = toRows<{ id: string; status: string; total_amount: number; created_at: string }>(ordersRes.data)
+      const orders = ordersRes.rows
       // 결제 이력 응답은 { payments: [...], total } 이다
       const payments = toRows<{ id: string; amount: number; provider: string; status: string }>(
         (paymentsRes.data as { payments?: unknown } | null)?.payments ?? paymentsRes.data
@@ -82,12 +108,13 @@ export default function Dashboard() {
       // 주문 통계
       const totalOrders = orders.length
       const completedOrders = orders.filter((o) => o.status === 'completed').length
+      // 매출은 완료된 주문만 센다. 결제 전 주문을 더하면 실제 매출보다 크게 나온다
       const totalRevenue = orders
-        .filter((o) => o.status !== 'cancelled' && o.status !== 'refunded')
+        .filter((o) => o.status === 'completed')
         .reduce((sum, o) => sum + o.total_amount, 0)
 
-      // 평균 주문 금액
-      const averageOrderValue = totalOrders > 0 ? totalRevenue / totalOrders : 0
+      // 평균 주문 금액 (완료 주문 기준)
+      const averageOrderValue = completedOrders > 0 ? totalRevenue / completedOrders : 0
 
       // 일별 매출 (최근 7일)
       const last7Days = Array.from({ length: 7 }, (_, i) => {
@@ -101,7 +128,7 @@ export default function Dashboard() {
       })
 
       orders.forEach((order) => {
-        if (order.status === 'cancelled' || order.status === 'refunded') return
+        if (order.status !== 'completed') return
         const orderDate = startOfDay(new Date(order.created_at))
         const dayData = last7Days.find((d) => d.date.getTime() === orderDate.getTime())
         if (dayData) {
@@ -208,14 +235,14 @@ export default function Dashboard() {
             title="총 매출"
             value={formatKoreanCurrency(stats?.totalRevenue || 0)}
             icon={<DollarSign className="h-5 w-5 text-purple-600" />}
-            description="누적 매출"
+            description="완료 주문 기준"
             loading={isLoading}
           />
           <StatsCard
             title="평균 주문금액"
             value={formatKoreanCurrency(stats?.averageOrderValue || 0)}
             icon={<TrendingUp className="h-5 w-5 text-orange-600" />}
-            description="주문당"
+            description="완료 주문당"
             loading={isLoading}
           />
         </StatsCardGrid>
@@ -226,7 +253,7 @@ export default function Dashboard() {
           <Card>
             <CardHeader>
               <CardTitle>일별 매출 (최근 7일)</CardTitle>
-              <CardDescription>날짜별 매출 추이</CardDescription>
+              <CardDescription>날짜별 매출 추이 (완료 주문 기준)</CardDescription>
             </CardHeader>
             <CardContent>
               <Suspense fallback={<ChartSkeleton />}>
