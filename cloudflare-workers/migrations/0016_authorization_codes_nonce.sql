@@ -4,8 +4,8 @@
 -- 운영 표에 이 열이 없어 인가 코드 저장(/oauth/authorize)이 항상 실패했다.
 -- 기존 행에는 영향이 없다(NULL 로 채워진다).
 -- 적용은 사람이 실행한다. Workers 를 배포하기 전에 먼저 적용한다:
---   npx wrangler d1 migrations apply idea-on-action-db --remote
--- 적용 뒤 운영 표 구조 복사본을 갱신한다: npm run schema:snapshot
+--   (cloudflare-workers 에서) npx wrangler d1 migrations apply idea-on-action-db --remote
+-- 적용 뒤 운영 표 구조 복사본을 갱신한다: (저장소 루트에서) npm run schema:snapshot
 -- =============================================================================
 
 ALTER TABLE authorization_codes ADD COLUMN nonce TEXT;
