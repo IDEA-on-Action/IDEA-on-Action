@@ -1,6 +1,4 @@
 {
   "issue": 70,
-  "files": {
-    "src/handlers/oauth/authorize.ts": 2
-  }
+  "files": {}
 }
