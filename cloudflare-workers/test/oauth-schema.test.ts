@@ -1,6 +1,4 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { Hono } from 'hono';
 import { decodeJwt } from 'jose';
 import authorize from '../src/handlers/oauth/authorize';
@@ -15,13 +13,8 @@ import { JWT_SECRET, bearer } from './helpers/token';
 
 /**
  * OAuth 인가 코드·토큰 발급·갱신·폐기를 운영 표 구조 그대로 돌려 본다.
- * authorization_codes.nonce 는 마이그레이션 0016 으로 생기므로 그 파일까지 적용한 DB 를 쓴다.
+ * authorization_codes.nonce(마이그레이션 0016)는 운영에 적용돼 스냅샷에 들어 있다.
  */
-const NONCE_MIGRATION = readFileSync(join(__dirname, '..', 'migrations', '0016_authorization_codes_nonce.sql'), 'utf-8')
-  .split('\n')
-  .filter((line) => !line.startsWith('--'))
-  .join('\n')
-  .trim();
 
 const REDIRECT = 'https://find.example/auth/callback';
 const VERIFIER = 'verifier-0123456789-0123456789-0123456789-abcdef';
@@ -31,7 +24,7 @@ let db: D1Database;
 let dispose: () => Promise<void>;
 
 beforeAll(async () => {
-  ({ db, dispose } = await createRealDb([...schema.objects.map((o) => o.sql), NONCE_MIGRATION]));
+  ({ db, dispose } = await createRealDb(schema.objects.map((o) => o.sql)));
   const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(VERIFIER)));
   CHALLENGE = btoa(String.fromCharCode(...digest)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=/g, '');
 }, 60_000);
