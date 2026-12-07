@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { setUser as setSentryUser } from '@/lib/sentry';
 import { decodeJwtPayload } from '@/lib/jwt-payload';
+import { takePostLoginRedirect } from '@/lib/post-login-redirect';
 
 // Workers 인증 토큰 저장 키
 const WORKERS_TOKEN_KEY = 'workers_auth_tokens';
@@ -115,9 +116,10 @@ const AuthCallback = () => {
           setStatus('success');
           console.log('Workers OAuth 로그인 성공:', tokens.user.email);
 
-          // 홈으로 리다이렉트
+          // 로그인 전에 보던 화면(저장돼 있으면)으로, 없으면 홈으로 돌아간다
+          const returnPath = takePostLoginRedirect() ?? '/';
           setTimeout(() => {
-            navigate('/', { replace: true });
+            navigate(returnPath, { replace: true });
           }, 500);
         } catch (e) {
           console.error('토큰 저장 실패:', e);

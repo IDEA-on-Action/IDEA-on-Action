@@ -10,6 +10,7 @@ import { useState, useEffect } from 'react'
 import { useNavigate, useLocation, Link, useSearchParams } from 'react-router-dom'
 import { Helmet } from 'react-helmet-async'
 import { useAuth } from '@/hooks/auth/useAuth'
+import { returnPathFromState, savePostLoginRedirect } from '@/lib/post-login-redirect'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
@@ -54,7 +55,7 @@ export default function Login() {
   // 이미 로그인되어 있으면 리다이렉트
   useEffect(() => {
     if (user) {
-      const from = (location.state as { from?: { pathname: string } })?.from?.pathname || '/'
+      const from = returnPathFromState(location.state)
       navigate(from, { replace: true })
     }
   }, [user, location.state, navigate])
@@ -63,6 +64,9 @@ export default function Login() {
     try {
       setLoading(true)
       setError(null)
+
+      // 소셜 로그인은 다른 사이트를 거쳐 /auth/callback 으로 돌아오므로 돌아갈 주소를 저장해 둔다
+      savePostLoginRedirect(returnPathFromState(location.state))
 
       if (provider === 'google') {
         await signInWithGoogle()
@@ -91,7 +95,7 @@ export default function Login() {
       await signInWithEmail(loginEmail, password)
 
       // 성공 시 리다이렉트
-      const from = (location.state as { from?: { pathname: string } })?.from?.pathname || '/'
+      const from = returnPathFromState(location.state)
       navigate(from, { replace: true })
     } catch (err) {
       const message = err instanceof Error ? err.message : '로그인 중 오류가 발생했습니다.'
