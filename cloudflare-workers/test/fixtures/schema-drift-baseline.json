@@ -1,8 +1,6 @@
 {
   "issue": 70,
   "files": {
-    "src/handlers/oauth/authorize.ts": 2,
-    "src/handlers/oauth/revoke.ts": 4,
-    "src/handlers/oauth/token.ts": 6
+    "src/handlers/oauth/authorize.ts": 2
   }
 }

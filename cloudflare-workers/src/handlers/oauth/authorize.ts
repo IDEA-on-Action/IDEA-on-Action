@@ -234,6 +234,15 @@ authorize.post('/', authMiddleware, async (c) => {
     consent: boolean;
   }>();
 
+  // 클라이언트 검증. 동의 거부도 등록된 redirect_uri 로만 돌려보내도록 먼저 확인한다
+  const clientValidation = await validateClient(db, body.client_id, body.redirect_uri);
+  if (!clientValidation.valid) {
+    return c.json({
+      error: clientValidation.error,
+      error_description: '유효하지 않은 클라이언트입니다',
+    }, 400);
+  }
+
   if (!body.consent) {
     const redirectUrl = new URL(body.redirect_uri);
     redirectUrl.searchParams.set('error', 'access_denied');
@@ -244,21 +253,32 @@ authorize.post('/', authMiddleware, async (c) => {
     return c.json({ redirect: redirectUrl.toString() });
   }
 
-  // 클라이언트 검증
-  const clientValidation = await validateClient(db, body.client_id, body.redirect_uri);
-  if (!clientValidation.valid) {
+  const client = clientValidation.client!;
+
+  // PKCE 검증. GET 과 같은 조건을 적용한다(클라이언트가 PKCE 필수면 code_challenge 가 있어야 하고, S256 만 받는다)
+  if (client.require_pkce === 1 && !body.code_challenge) {
     return c.json({
-      error: clientValidation.error,
-      error_description: '유효하지 않은 클라이언트입니다',
+      error: 'invalid_request',
+      error_description: 'PKCE code_challenge가 필요합니다',
+    }, 400);
+  }
+  if (body.code_challenge && (body.code_challenge_method || 'S256') !== 'S256') {
+    return c.json({
+      error: 'invalid_request',
+      error_description: 'S256 code_challenge_method만 지원됩니다',
     }, 400);
   }
 
-  const client = clientValidation.client!;
-
   // 스코프 검증
-  const requestedScopes = body.scope.split(' ').filter(Boolean);
+  const requestedScopes = (body.scope || '').split(' ').filter(Boolean);
   const allowedScopes = JSON.parse(client.allowed_scopes) as string[];
   const scopeValidation = validateScopes(requestedScopes, allowedScopes);
+  if (!scopeValidation.valid) {
+    return c.json({
+      error: 'invalid_scope',
+      error_description: '유효하지 않은 스코프입니다',
+    }, 400);
+  }
 
   // 인가 코드 생성
   const code = await generateAuthorizationCode();
