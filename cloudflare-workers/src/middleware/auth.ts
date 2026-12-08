@@ -88,8 +88,16 @@ async function resolveToken(c: Context<AppType>, token: string): Promise<Verifie
   return verified;
 }
 
+/**
+ * authMiddleware 와 requireAuth 가 쓰는 판정. 자사 로그인이 낸 세션 토큰만 받는다.
+ *
+ * 외부 클라이언트용 토큰(aud 가 붙은 액세스·ID 토큰)을 받으면 그 앱이 허용받은 scope 와 무관하게
+ * 사용자 대신 주문·2단계 인증·연결 해제 같은 경로를 부를 수 있었다(2026-12-08 운영 실측: 앱 토큰으로
+ * POST /oauth/revoke/all 이 200). 앱용 경로가 필요해지면 scope 를 확인하는 별도 미들웨어로 연다.
+ */
 async function resolveAuth(c: Context<AppType>, token: string): Promise<AuthContext | null> {
-  return (await resolveToken(c, token))?.auth ?? null;
+  const verified = await resolveToken(c, token);
+  return verified?.session ? verified.auth : null;
 }
 
 /**
