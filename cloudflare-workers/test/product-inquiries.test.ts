@@ -111,6 +111,7 @@ async function token(isAdmin: boolean) {
   return new jose.SignJWT({ is_admin: isAdmin })
     .setProtectedHeader({ alg: 'HS256' })
     .setSubject('user-1')
+    .setIssuer('idea-on-action')
     .setExpirationTime('1h')
     .sign(new TextEncoder().encode(JWT_SECRET));
 }

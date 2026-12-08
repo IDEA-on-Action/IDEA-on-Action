@@ -86,19 +86,19 @@ describe('관리자 판정은 admins 표에서 읽는다', () => {
     const res = await call('/whoami', createState({ admins }), await bearer('u-admin'), false);
     expect(await res.json()).toEqual({ isAdmin: false });
   });
-  it('외부 클라이언트용 액세스 토큰은 관리자 본인의 것이어도 관리자 권한을 얻지 못한다', async () => {
+  it('외부 클라이언트용 액세스 토큰은 관리자 본인의 것이어도 인증되지 않는다', async () => {
     const state = createState({ admins });
     const res = await call('/admin-only', state, { Authorization: `Bearer ${await clientToken('u-admin')}` });
-    expect(res.status).toBe(403);
+    expect(res.status).toBe(401);
     expect(state.queries).toHaveLength(0);
   });
 
-  it('ID 토큰도 관리자 권한을 얻지 못한다', async () => {
+  it('ID 토큰도 인증되지 않는다', async () => {
     const res = await call('/admin-only', createState({ admins }), { Authorization: `Bearer ${await clientToken('u-admin', 'id')}` });
-    expect(res.status).toBe(403);
+    expect(res.status).toBe(401);
   });
 
-  it('발급자가 다른 토큰은 관리자 권한을 얻지 못한다', async () => {
+  it('발급자가 다른 토큰은 인증되지 않는다', async () => {
     const other = await new jose.SignJWT({ sub: 'u-admin', type: 'access' })
       .setProtectedHeader({ alg: 'HS256' })
       .setIssuedAt()
@@ -106,7 +106,7 @@ describe('관리자 판정은 admins 표에서 읽는다', () => {
       .setIssuer('someone-else')
       .sign(new TextEncoder().encode(JWT_SECRET));
     const res = await call('/admin-only', createState({ admins }), { Authorization: `Bearer ${other}` });
-    expect(res.status).toBe(403);
+    expect(res.status).toBe(401);
   });
 
   it('type 이 없는 이메일 로그인 토큰도 세션으로 본다', async () => {
@@ -118,5 +118,33 @@ describe('관리자 판정은 admins 표에서 읽는다', () => {
       .sign(new TextEncoder().encode(JWT_SECRET));
     const res = await call('/admin-only', createState({ admins }), { Authorization: `Bearer ${emailLogin}` });
     expect(res.status).toBe(200);
+  });
+});
+
+describe('외부 클라이언트용 토큰은 사용자 세션으로 쓰지 못한다', () => {
+  function app() {
+    const a = new Hono<AppType>();
+    a.use('*', authMiddleware);
+    a.post('/oauth/revoke/all', requireAuth, (c) => c.json({ userId: c.get('auth')?.userId }));
+    a.post('/auth/2fa/disable', (c) => c.json({ userId: c.get('auth')?.userId ?? null }));
+    return a;
+  }
+  const req = (path: string, headers: Record<string, string>) =>
+    app().request(path, { method: 'POST', headers }, { JWT_SECRET, DB: createFakeDb(createState({})) } as never);
+
+  it('requireAuth 경로는 앱 액세스 토큰을 401 로 막는다', async () => {
+    const res = await req('/oauth/revoke/all', { Authorization: `Bearer ${await clientToken('u-a')}` });
+    expect(res.status).toBe(401);
+  });
+
+  it('인증이 선택인 경로에서도 앱 토큰으로는 사용자가 채워지지 않는다', async () => {
+    const res = await req('/auth/2fa/disable', { Authorization: `Bearer ${await clientToken('u-a')}` });
+    expect(await res.json()).toEqual({ userId: null });
+  });
+
+  it('자사 로그인 토큰은 그대로 통과한다', async () => {
+    const res = await req('/oauth/revoke/all', await bearer('u-a'));
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ userId: 'u-a' });
   });
 });

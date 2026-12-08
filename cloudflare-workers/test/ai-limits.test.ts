@@ -81,6 +81,7 @@ async function token() {
   return new jose.SignJWT({})
     .setProtectedHeader({ alg: 'HS256' })
     .setSubject('user-1')
+    .setIssuer('idea-on-action')
     .setExpirationTime('1h')
     .sign(new TextEncoder().encode(JWT_SECRET));
 }
