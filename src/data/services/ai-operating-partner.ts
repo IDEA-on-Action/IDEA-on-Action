@@ -139,7 +139,7 @@ export const aiOperatingPartnerCopy = {
 
   inquiry: {
     title: '어떤 업무부터 시작할지 함께 정해 보시죠',
-    body: '업종과 고민하시는 업무를 적어 주시면 영업일 기준 2일 안에 답변드립니다.',
+    body: '업종과 고민하시는 업무를 적어 주시면 영업일 기준 1일 안에 답변드립니다.',
     button: '문의하기',
   },
 
