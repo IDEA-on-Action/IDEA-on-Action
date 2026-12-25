@@ -16,6 +16,9 @@ import {
   clampMaxTokens,
   kstDateKey,
   nextKstMidnight,
+  TRUNCATED_EMPTY_ERROR_CODE,
+  TRUNCATED_EMPTY_MESSAGE,
+  isTruncatedEmpty,
   resolveModel,
 } from '../../lib/ai-limits';
 
@@ -458,6 +461,21 @@ claudeAI.post('/chat', requireAuth, async (c) => {
 
     const latencyMs = Date.now() - startTime;
 
+    if (isTruncatedEmpty(content, data.stop_reason)) {
+      await logUsage(db, auth.userId!, requestId, '/ai/chat', false, {
+        inputTokens: data.usage.input_tokens,
+        outputTokens: data.usage.output_tokens,
+        model: data.model,
+        latencyMs,
+        errorCode: TRUNCATED_EMPTY_ERROR_CODE,
+        errorMessage: 'stop_reason=max_tokens, 텍스트 없음',
+      });
+      return c.json(
+        { success: false, error: TRUNCATED_EMPTY_MESSAGE, code: TRUNCATED_EMPTY_ERROR_CODE },
+        502
+      );
+    }
+
     // 로깅
     await logUsage(db, auth.userId!, requestId, '/ai/chat', true, {
       inputTokens: data.usage.input_tokens,
@@ -558,6 +576,8 @@ claudeAI.post('/chat/stream', requireAuth, async (c) => {
         const reader = response.body!.getReader();
         const decoder = new TextDecoder();
         let buffer = '';
+        let sentText = '';
+        let stopReason: string | null = null;
 
         while (true) {
           const { done, value } = await reader.read();
@@ -574,7 +594,11 @@ claudeAI.post('/chat/stream', requireAuth, async (c) => {
 
               try {
                 const parsed = JSON.parse(data);
+                if (parsed.type === 'message_delta' && parsed.delta?.stop_reason) {
+                  stopReason = parsed.delta.stop_reason;
+                }
                 if (parsed.type === 'content_block_delta' && parsed.delta?.text) {
+                  sentText += parsed.delta.text;
                   await writer.write(
                     encoder.encode(`data: ${JSON.stringify({ type: 'text', content: parsed.delta.text })}\n\n`)
                   );
@@ -587,6 +611,21 @@ claudeAI.post('/chat/stream', requireAuth, async (c) => {
               }
             }
           }
+        }
+
+        if (isTruncatedEmpty(sentText, stopReason)) {
+          await logUsage(db, auth.userId!, requestId, '/ai/chat/stream', false, {
+            model: resolveModel(body.model),
+            latencyMs: Date.now() - startTime,
+            errorCode: TRUNCATED_EMPTY_ERROR_CODE,
+            errorMessage: 'stop_reason=max_tokens, 텍스트 없음',
+          });
+          await writer.write(
+            encoder.encode(
+              `data: ${JSON.stringify({ type: 'error', error: TRUNCATED_EMPTY_MESSAGE, code: TRUNCATED_EMPTY_ERROR_CODE })}\n\n`
+            )
+          );
+          return;
         }
 
         await logUsage(db, auth.userId!, requestId, '/ai/chat/stream', true, {
@@ -679,6 +718,21 @@ claudeAI.post('/vision', requireAuth, async (c) => {
       .join('');
 
     const latencyMs = Date.now() - startTime;
+
+    if (isTruncatedEmpty(analysis, data.stop_reason)) {
+      await logUsage(db, auth.userId!, requestId, '/ai/vision', false, {
+        inputTokens: data.usage.input_tokens,
+        outputTokens: data.usage.output_tokens,
+        model: data.model,
+        latencyMs,
+        errorCode: TRUNCATED_EMPTY_ERROR_CODE,
+        errorMessage: 'stop_reason=max_tokens, 텍스트 없음',
+      });
+      return c.json(
+        { success: false, error: TRUNCATED_EMPTY_MESSAGE, code: TRUNCATED_EMPTY_ERROR_CODE },
+        502
+      );
+    }
 
     await logUsage(db, auth.userId!, requestId, '/ai/vision', true, {
       inputTokens: data.usage.input_tokens,
@@ -776,6 +830,8 @@ claudeAI.post('/vision/stream', requireAuth, async (c) => {
         const reader = response.body!.getReader();
         const decoder = new TextDecoder();
         let buffer = '';
+        let sentText = '';
+        let stopReason: string | null = null;
 
         while (true) {
           const { done, value } = await reader.read();
@@ -792,7 +848,11 @@ claudeAI.post('/vision/stream', requireAuth, async (c) => {
 
               try {
                 const parsed = JSON.parse(data);
+                if (parsed.type === 'message_delta' && parsed.delta?.stop_reason) {
+                  stopReason = parsed.delta.stop_reason;
+                }
                 if (parsed.type === 'content_block_delta' && parsed.delta?.text) {
+                  sentText += parsed.delta.text;
                   await writer.write(
                     encoder.encode(`data: ${JSON.stringify({ type: 'text', content: parsed.delta.text })}\n\n`)
                   );
@@ -802,6 +862,21 @@ claudeAI.post('/vision/stream', requireAuth, async (c) => {
               }
             }
           }
+        }
+
+        if (isTruncatedEmpty(sentText, stopReason)) {
+          await logUsage(db, auth.userId!, requestId, '/ai/vision/stream', false, {
+            model: resolveModel(body.model),
+            latencyMs: Date.now() - startTime,
+            errorCode: TRUNCATED_EMPTY_ERROR_CODE,
+            errorMessage: 'stop_reason=max_tokens, 텍스트 없음',
+          });
+          await writer.write(
+            encoder.encode(
+              `data: ${JSON.stringify({ type: 'error', error: TRUNCATED_EMPTY_MESSAGE, code: TRUNCATED_EMPTY_ERROR_CODE })}\n\n`
+            )
+          );
+          return;
         }
 
         await logUsage(db, auth.userId!, requestId, '/ai/vision/stream', true, {

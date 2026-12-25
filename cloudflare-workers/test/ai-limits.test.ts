@@ -6,6 +6,8 @@ import {
   DEFAULT_MODEL,
   MAX_TOKENS_CAP,
   clampMaxTokens,
+  TRUNCATED_EMPTY_ERROR_CODE,
+  isTruncatedEmpty,
   kstDateKey,
   nextKstMidnight,
   resolveModel,
@@ -22,6 +24,14 @@ describe('ai-limits 규칙', () => {
     expect(DEFAULT_MODEL).toBe('claude-sonnet-5-6');
     expect(resolveModel('claude-sonnet-5-6')).toBe('claude-sonnet-5-6');
     expect(resolveModel('claude-sonnet-5-5')).toBe('claude-sonnet-5-5');
+  });
+
+  it('길이 상한에 걸려 텍스트가 빈 응답만 잘린 빈 응답으로 본다', () => {
+    expect(isTruncatedEmpty('', 'max_tokens')).toBe(true);
+    expect(isTruncatedEmpty('  \n', 'max_tokens')).toBe(true);
+    expect(isTruncatedEmpty('부분 답변', 'max_tokens')).toBe(false);
+    expect(isTruncatedEmpty('', 'end_turn')).toBe(false);
+    expect(isTruncatedEmpty('', null)).toBe(false);
   });
 
   it('응답 길이는 상한을 넘지 않는다', () => {
@@ -184,5 +194,112 @@ describe('AI 채팅 비용 상한(실제 진입점)', () => {
     });
     expect((await chat({})).status).toBe(429);
     expect(sent).toHaveLength(0);
+  });
+
+  async function call(path: string, body: Record<string, unknown>) {
+    const env = {
+      ENVIRONMENT: 'test',
+      CORS_ORIGINS: 'https://www.ideaonaction.ai',
+      JWT_SECRET,
+      ANTHROPIC_API_KEY: 'sk-test',
+      RATE_LIMIT: kv,
+      DB: db,
+    } as unknown as Parameters<typeof worker.fetch>[1];
+    const ctx = { waitUntil: () => {}, passThroughOnException: () => {} } as unknown as ExecutionContext;
+    const req = new Request(`https://api.ideaonaction.ai/api/v1/ai${path}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${await token()}` },
+      body: JSON.stringify(body),
+    });
+    return worker.fetch(req, env, ctx);
+  }
+
+  it('thinking 에 상한을 다 써 텍스트 없이 끝나면 빈 답변 대신 502 오류를 준다', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () =>
+        new Response(
+          JSON.stringify({
+            id: 'msg_2',
+            model: DEFAULT_MODEL,
+            content: [{ type: 'thinking', thinking: '', signature: 'sig' }],
+            usage: { input_tokens: 10, output_tokens: MAX_TOKENS_CAP },
+            stop_reason: 'max_tokens',
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } },
+        ),
+      ),
+    );
+    const res = await call('/chat', { messages: [{ role: 'user', content: '안녕' }] });
+    expect(res.status).toBe(502);
+    const json = (await res.json()) as { success: boolean; code: string };
+    expect(json.success).toBe(false);
+    expect(json.code).toBe(TRUNCATED_EMPTY_ERROR_CODE);
+  });
+
+  it('상한에 걸렸어도 텍스트가 있으면 잘린 답변을 그대로 준다', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () =>
+        new Response(
+          JSON.stringify({
+            id: 'msg_3',
+            model: DEFAULT_MODEL,
+            content: [{ type: 'text', text: '앞부분' }],
+            usage: { input_tokens: 10, output_tokens: MAX_TOKENS_CAP },
+            stop_reason: 'max_tokens',
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } },
+        ),
+      ),
+    );
+    const res = await call('/chat', { messages: [{ role: 'user', content: '안녕' }] });
+    expect(res.status).toBe(200);
+    const json = (await res.json()) as { data: { content: string; stop_reason: string } };
+    expect(json.data.content).toBe('앞부분');
+    expect(json.data.stop_reason).toBe('max_tokens');
+  });
+
+  function sse(events: Array<Record<string, unknown>>) {
+    const text = events.map((e) => `event: ${e.type}\ndata: ${JSON.stringify(e)}\n\n`).join('');
+    return new Response(text, { status: 200, headers: { 'Content-Type': 'text/event-stream' } });
+  }
+
+  it('스트리밍에서 텍스트 없이 상한에 걸리면 done 대신 error 이벤트를 보낸다', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () =>
+        sse([
+          { type: 'message_start', message: { id: 'msg_4' } },
+          { type: 'content_block_start', index: 0, content_block: { type: 'thinking', thinking: '' } },
+          { type: 'content_block_stop', index: 0 },
+          { type: 'message_delta', delta: { stop_reason: 'max_tokens' }, usage: { output_tokens: MAX_TOKENS_CAP } },
+          { type: 'message_stop' },
+        ]),
+      ),
+    );
+    const res = await call('/chat/stream', { messages: [{ role: 'user', content: '안녕' }] });
+    const body = await res.text();
+    expect(body).toContain(`"code":"${TRUNCATED_EMPTY_ERROR_CODE}"`);
+    expect(body).not.toContain('"type":"done"');
+  });
+
+  it('스트리밍에서 텍스트가 오면 종전처럼 done 으로 끝난다', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () =>
+        sse([
+          { type: 'message_start', message: { id: 'msg_5' } },
+          { type: 'content_block_delta', index: 0, delta: { type: 'text_delta', text: '안녕하세요' } },
+          { type: 'message_delta', delta: { stop_reason: 'end_turn' }, usage: { output_tokens: 3 } },
+          { type: 'message_stop' },
+        ]),
+      ),
+    );
+    const res = await call('/chat/stream', { messages: [{ role: 'user', content: '안녕' }] });
+    const body = await res.text();
+    expect(body).toContain('안녕하세요');
+    expect(body).toContain('"type":"done"');
+    expect(body).not.toContain(TRUNCATED_EMPTY_ERROR_CODE);
   });
 });
