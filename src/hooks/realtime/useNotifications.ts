@@ -25,7 +25,7 @@ export interface Notification {
   created_at: string
 }
 
-export interface UseNotificationsReturn {
+interface UseNotificationsReturn {
   notifications: Notification[]
   unreadCount: number
   isLoading: boolean

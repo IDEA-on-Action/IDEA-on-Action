@@ -19,7 +19,7 @@ const lowlight = createLowlight(common)
 /**
  * Configure StarterKit extension
  */
-export function configureStarterKit() {
+function configureStarterKit() {
   return StarterKit.configure({
     // Disable default code block in favor of CodeBlockLowlight
     codeBlock: false,
@@ -37,7 +37,7 @@ export function configureStarterKit() {
 /**
  * Configure Link extension
  */
-export function configureLink() {
+function configureLink() {
   return Link.configure({
     openOnClick: false,
     autolink: true,
@@ -52,7 +52,7 @@ export function configureLink() {
 /**
  * Configure Image extension
  */
-export function configureImage() {
+function configureImage() {
   return Image.configure({
     inline: false,
     allowBase64: false,
@@ -65,7 +65,7 @@ export function configureImage() {
 /**
  * Configure Placeholder extension
  */
-export function configurePlaceholder(placeholder: string = 'Write something...') {
+function configurePlaceholder(placeholder: string = 'Write something...') {
   return Placeholder.configure({
     placeholder,
     emptyNodeClass: 'before:text-muted-foreground before:content-[attr(data-placeholder)] before:float-left before:h-0 before:pointer-events-none',
@@ -75,7 +75,7 @@ export function configurePlaceholder(placeholder: string = 'Write something...')
 /**
  * Configure CodeBlockLowlight extension
  */
-export function configureCodeBlock() {
+function configureCodeBlock() {
   return CodeBlockLowlight.configure({
     lowlight,
     defaultLanguage: 'plaintext',
@@ -108,8 +108,3 @@ export function getEditorExtensions(config?: EditorConfig) {
 
   return extensions
 }
-
-/**
- * Export lowlight for external use
- */
-export { lowlight }

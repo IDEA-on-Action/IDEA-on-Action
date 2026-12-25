@@ -12,7 +12,7 @@ import { useCallback } from "react";
 import { useTranslation } from "react-i18next";
 import { DEFAULT_LOCALE, isLocale, type Locale } from "@/lib/locale";
 
-export const SITE_TEXT_NAMESPACE = "site";
+const SITE_TEXT_NAMESPACE = "site";
 
 type Vars = Record<string, string | number>;
 

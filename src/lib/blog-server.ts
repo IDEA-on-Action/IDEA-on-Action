@@ -12,14 +12,13 @@
 
 import { formatBlogDate, toPublicBlogPost, toPublicBlogPosts, type PublicBlogPost } from './blog-public'
 
-export const SITE_URL = 'https://www.ideaonaction.ai'
-export const SITE_NAME = 'IDEA on Action'
-export const BLOG_TITLE = '생각과행동 블로그'
-export const DEFAULT_OG_IMAGE = `${SITE_URL}/og-image.png?v=2`
-export const RSS_ITEM_LIMIT = 20
+const SITE_URL = 'https://www.ideaonaction.ai'
+const SITE_NAME = 'IDEA on Action'
+const BLOG_TITLE = '생각과행동 블로그'
+const RSS_ITEM_LIMIT = 20
 
 /** HTML 과 XML 에 넣을 글자를 바꾼다 */
-export function escapeHtml(value: string): string {
+function escapeHtml(value: string): string {
   return value
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
@@ -196,11 +195,11 @@ export function parsePostListResponse(json: unknown): PublicBlogPost[] {
   return toPublicBlogPosts((json as Record<string, unknown>).data)
 }
 
-export function postUrl(slug: string, siteUrl: string = SITE_URL): string {
+function postUrl(slug: string, siteUrl: string = SITE_URL): string {
   return `${siteUrl}/blog/${encodeURIComponent(slug)}`
 }
 
-export interface PostHead {
+interface PostHead {
   title: string
   description: string
   url: string

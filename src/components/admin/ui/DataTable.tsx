@@ -53,7 +53,7 @@ import {
   Loader2,
 } from 'lucide-react';
 
-export interface DataTableProps<T> {
+interface DataTableProps<T> {
   columns: ColumnDef<T>[];
   data: T[];
   loading?: boolean;

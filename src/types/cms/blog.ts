@@ -11,12 +11,8 @@ export type BlogPostInsert = Database['public']['Tables']['blog_posts']['Insert'
 export type BlogPostUpdate = Database['public']['Tables']['blog_posts']['Update']
 
 export type PostCategory = Database['public']['Tables']['post_categories']['Row']
-export type PostCategoryInsert = Database['public']['Tables']['post_categories']['Insert']
 
 export type PostTag = Database['public']['Tables']['post_tags']['Row']
-export type PostTagInsert = Database['public']['Tables']['post_tags']['Insert']
-
-export type PostTagRelation = Database['public']['Tables']['post_tag_relations']['Row']
 
 // Post type enumeration
 export type BlogPostType = 'blog' | 'changelog' | 'devlog' | 'announcement'
@@ -30,21 +26,6 @@ export interface BlogPostWithRelations extends BlogPost {
   }
   category?: PostCategory
   tags?: PostTag[]
-}
-
-// Form data types
-export interface BlogPostFormData {
-  title: string
-  slug: string
-  excerpt?: string
-  content: string
-  featured_image?: string
-  category_id?: string
-  tag_ids?: string[]
-  status: 'draft' | 'published' | 'archived'
-  published_at?: string
-  meta_title?: string
-  meta_description?: string
 }
 
 // Filter/Sort types

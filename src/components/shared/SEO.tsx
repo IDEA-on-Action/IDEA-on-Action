@@ -40,7 +40,7 @@ const SITE_CONFIG = {
   }
 }
 
-export interface SEOProps {
+interface SEOProps {
   // 기본 메타
   title: string
   description: string

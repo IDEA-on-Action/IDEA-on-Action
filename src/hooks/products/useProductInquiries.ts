@@ -27,7 +27,7 @@ export interface ProductInquiry {
   created_at: string
 }
 
-export interface ProductInquirySubmission {
+interface ProductInquirySubmission {
   product_id: string
   company: string
   name: string

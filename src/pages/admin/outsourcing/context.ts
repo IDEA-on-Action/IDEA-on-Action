@@ -1,7 +1,7 @@
 import { createContext, useContext } from 'react';
 import type { Caps } from '@/lib/outsourcing/logic';
 
-export interface OutsourcingContextValue {
+interface OutsourcingContextValue {
   /** 「새로고침」을 누를 때마다 커진다. 화면은 이 값이 바뀌면 다시 읽는다 */
   reloadKey: number;
   /** scout-worker 가 알린 기능 목록. 확인 전이나 응답이 없으면 unavailable */

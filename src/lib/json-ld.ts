@@ -59,43 +59,10 @@ export function generateOrganizationSchema() {
 }
 
 /**
- * Person Schema (About Page)
- * Describes the founder/representative
- */
-export function generatePersonSchema() {
-  return {
-    '@context': 'https://schema.org',
-    '@type': 'Person',
-    name: '서민원',
-    alternateName: 'Sinclair Seo',
-    jobTitle: '대표',
-    worksFor: {
-      '@type': 'Organization',
-      name: 'IDEA on Action',
-      alternateName: '생각과행동',
-    },
-    email: 'sinclairseo@gmail.com',
-    url: 'https://www.ideaonaction.ai/about',
-    sameAs: [
-      'https://github.com/sinclair-seo',
-      'https://www.linkedin.com/in/sinclair-seo',
-    ],
-    knowsAbout: [
-      'Artificial Intelligence',
-      'Product Management',
-      'Software Development',
-      'React',
-      'TypeScript',
-    ],
-    description: 'AI 및 프로덕트 개발 전문가, IDEA on Action 대표',
-  };
-}
-
-/**
  * Article Schema (Blog Post)
  * Describes a blog post/article
  */
-export interface ArticleSchemaProps {
+interface ArticleSchemaProps {
   title: string;
   description: string;
   slug: string;
@@ -147,28 +114,6 @@ export function generateArticleSchema(props: ArticleSchemaProps) {
       '@type': 'WebPage',
       '@id': `https://www.ideaonaction.ai/blog/${slug}`,
     },
-  };
-}
-
-/**
- * BreadcrumbList Schema
- * Describes the breadcrumb navigation
- */
-export interface BreadcrumbItem {
-  name: string;
-  url: string;
-}
-
-export function generateBreadcrumbSchema(items: BreadcrumbItem[]) {
-  return {
-    '@context': 'https://schema.org',
-    '@type': 'BreadcrumbList',
-    itemListElement: items.map((item, index) => ({
-      '@type': 'ListItem',
-      position: index + 1,
-      name: item.name,
-      item: `https://www.ideaonaction.ai${item.url}`,
-    })),
   };
 }
 

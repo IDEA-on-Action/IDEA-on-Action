@@ -13,9 +13,9 @@ import { cn } from '@/lib/utils'
 // 타입 정의
 // ============================================
 
-export type TrendDirection = 'up' | 'down' | 'neutral'
+type TrendDirection = 'up' | 'down' | 'neutral'
 
-export interface StatsCardProps {
+interface StatsCardProps {
   /** 카드 제목 (예: "총 매출") */
   title: string
   /** 표시할 값 (예: "₩165,000" 또는 1234) */

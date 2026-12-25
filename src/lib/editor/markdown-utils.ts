@@ -219,28 +219,16 @@ function decodeHtmlEntities(text: string): string {
 }
 
 /**
- * Encode HTML entities for safety
- */
-export function encodeHtmlEntities(text: string): string {
-  return text
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;')
-}
-
-/**
  * Strip all HTML tags from content
  */
-export function stripHtml(html: string): string {
+function stripHtml(html: string): string {
   return html.replace(/<[^>]+>/g, '').trim()
 }
 
 /**
  * Get plain text content (strip HTML and decode entities)
  */
-export function getPlainText(html: string): string {
+function getPlainText(html: string): string {
   const stripped = stripHtml(html)
   return decodeHtmlEntities(stripped)
 }
@@ -264,14 +252,4 @@ export function countCharacters(html: string, excludeSpaces = false): number {
     return text.replace(/\s/g, '').length
   }
   return text.length
-}
-
-/**
- * Truncate HTML content to specified length
- */
-export function truncateHtml(html: string, maxLength: number, suffix = '...'): string {
-  const text = getPlainText(html)
-  if (text.length <= maxLength) return html
-  const truncated = text.slice(0, maxLength - suffix.length) + suffix
-  return `<p>${encodeHtmlEntities(truncated)}</p>`
 }

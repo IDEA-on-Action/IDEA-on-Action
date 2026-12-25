@@ -176,19 +176,3 @@ export function useDeleteNotice() {
     },
   })
 }
-
-// =====================================================
-// 6. INCREMENT VIEW COUNT - Workers API (상세 조회 시 자동 증가)
-// =====================================================
-export function useIncrementNoticeViewCount() {
-  return useMutation({
-    mutationFn: async (id: string) => {
-      // Workers API 상세 조회 시 view_count가 자동으로 증가됨
-      // 별도 API 호출 없이 상세 조회만 하면 됨
-      const response = await noticesApi.getById(id)
-      if (response.error) {
-        console.warn('[useIncrementNoticeViewCount] 조회수 증가 실패:', response.error)
-      }
-    },
-  })
-}

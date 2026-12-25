@@ -1,46 +1,4 @@
-/**
- * CMS Utility Functions
- * Common helpers for CMS admin panel
- */
 
-/**
- * Format file size from bytes to human-readable string
- * @param bytes File size in bytes
- * @returns Formatted string (e.g., "1.5 MB")
- */
-export const formatFileSize = (bytes: number): string => {
-  if (bytes === 0) return '0 Bytes';
-
-  const k = 1024;
-  const sizes = ['Bytes', 'KB', 'MB', 'GB'];
-  const i = Math.floor(Math.log(bytes) / Math.log(k));
-
-  return `${parseFloat((bytes / Math.pow(k, i)).toFixed(2))} ${sizes[i]}`;
-};
-
-/**
- * Validate file type against accept string
- * @param file File object
- * @param accept Accept string (e.g., "image/*,application/pdf")
- * @returns True if file type is valid
- */
-export const validateFileType = (file: File, accept: string): boolean => {
-  if (!accept) return true;
-
-  const acceptedTypes = accept.split(',').map(type => type.trim());
-  const fileType = file.type;
-
-  return acceptedTypes.some(acceptedType => {
-    // Wildcard support (e.g., "image/*")
-    if (acceptedType.endsWith('/*')) {
-      const category = acceptedType.split('/')[0];
-      return fileType.startsWith(`${category}/`);
-    }
-
-    // Exact match
-    return acceptedType === fileType;
-  });
-};
 
 /**
  * Generate URL-friendly slug from title
@@ -60,22 +18,11 @@ export const generateSlug = (title: string): string => {
 };
 
 /**
- * Truncate text to specified length
- * @param text Original text
- * @param length Maximum length
- * @returns Truncated text with ellipsis
- */
-export const truncateText = (text: string, length: number): string => {
-  if (text.length <= length) return text;
-  return `${text.slice(0, length).trim()}...`;
-};
-
-/**
  * Parse ISO date string to user-friendly format
  * @param dateString ISO date string
  * @returns Formatted date (e.g., "Jan 1, 2025")
  */
-export const formatDate = (dateString: string): string => {
+const formatDate = (dateString: string): string => {
   const date = new Date(dateString);
   return date.toLocaleDateString('en-US', {
     year: 'numeric',
@@ -125,24 +72,6 @@ export const copyToClipboard = async (text: string): Promise<void> => {
     document.execCommand('copy');
     document.body.removeChild(textarea);
   }
-};
-
-/**
- * Debounce function (for search inputs)
- * @param func Function to debounce
- * @param wait Wait time in milliseconds
- * @returns Debounced function
- */
-export const debounce = <T extends (...args: unknown[]) => unknown>(
-  func: T,
-  wait: number
-): ((...args: Parameters<T>) => void) => {
-  let timeout: NodeJS.Timeout | null = null;
-
-  return (...args: Parameters<T>) => {
-    if (timeout) clearTimeout(timeout);
-    timeout = setTimeout(() => func(...args), wait);
-  };
 };
 
 /**
