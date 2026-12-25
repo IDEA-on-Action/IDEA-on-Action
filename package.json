@@ -44,7 +44,6 @@
     "release:first": "standard-version --first-release",
     "release:auto": "npx tsx scripts/release/auto-release.ts",
     "generate:sitemap": "npx tsx scripts/deploy/generate-sitemap.ts",
-    "generate:rss": "npx tsx scripts/deploy/generate-rss.ts",
     "verify:gtm": "node scripts/analytics/verify-google-tags.js",
     "cancel:workflows": "node scripts/deploy/cancel-non-deployment-workflows.js",
     "docs:archive": "node scripts/deploy/archive-completed-todos.js",

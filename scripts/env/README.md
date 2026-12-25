@@ -9,9 +9,6 @@
 - `restore-env.js` - 인터랙티브 백업 복원 (GPG/타임스탬프/dotenv-vault)
 - `export-env-to-csv.js` - 1Password CSV 내보내기
 
-### 환경 설정
-- `create-env-local.ps1` - Windows 대화형 `.env.local` 생성 스크립트
-
 ## 🚀 사용법
 
 ### 백업 생성
@@ -33,11 +30,6 @@ node scripts/env/restore-env.js
 npm run env:export:csv
 # 또는
 node scripts/env/export-env-to-csv.js
-```
-
-### Windows에서 .env.local 생성
-```powershell
-.\scripts\env\create-env-local.ps1
 ```
 
 ## 🔐 보안
