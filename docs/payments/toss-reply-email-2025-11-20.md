@@ -70,7 +70,7 @@ https://www.ideaonaction.ai/refund
 ```
 로그인 URL: https://www.ideaonaction.ai/login
 이메일(ID): toss-review@ideaonaction.ai
-비밀번호(PW): TossReview2025!
+비밀번호(PW): <별도 전달>
 ```
 
 **테스트 플로우** (PPT 6~13페이지 참조):

@@ -199,35 +199,35 @@ INSERT INTO auth.users (
   (
     'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa',
     'test-free@ideaonaction.ai',
-    crypt('Test1234!', gen_salt('bf')),
+    crypt('<비밀번호>', gen_salt('bf')),
     NOW(),
     NOW()
   ),
   (
     'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb',
     'test-basic@ideaonaction.ai',
-    crypt('Test1234!', gen_salt('bf')),
+    crypt('<비밀번호>', gen_salt('bf')),
     NOW(),
     NOW()
   ),
   (
     'cccccccc-cccc-cccc-cccc-cccccccccccc',
     'test-pro@ideaonaction.ai',
-    crypt('Test1234!', gen_salt('bf')),
+    crypt('<비밀번호>', gen_salt('bf')),
     NOW(),
     NOW()
   ),
   (
     'dddddddd-dddd-dddd-dddd-dddddddddddd',
     'test-expired@ideaonaction.ai',
-    crypt('Test1234!', gen_salt('bf')),
+    crypt('<비밀번호>', gen_salt('bf')),
     NOW(),
     NOW()
   ),
   (
     'eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee',
     'test-enterprise@ideaonaction.ai',
-    crypt('Test1234!', gen_salt('bf')),
+    crypt('<비밀번호>', gen_salt('bf')),
     NOW(),
     NOW()
   );
@@ -376,7 +376,7 @@ test('OAuth Authorization Code Flow - Full Cycle', async ({ page }) => {
 
   // 4. 테스트 계정으로 로그인
   await page.fill('input[name="email"]', 'test-pro@ideaonaction.ai');
-  await page.fill('input[name="password"]', 'Test1234!');
+  await page.fill('input[name="password"]', '<비밀번호>');
   await page.click('button[type="submit"]');
 
   // 5. 동의 화면 (선택)
@@ -495,7 +495,7 @@ const testCases = [
 testCases.forEach(({ role, email, canRead, canWrite, canDelete }) => {
   test(`Permission Check - ${role} role`, async ({ request }) => {
     // 로그인 후 Access Token 획득
-    const token = await getAccessToken(email, 'Test1234!');
+    const token = await getAccessToken(email, '<비밀번호>');
 
     // READ 권한 테스트
     const readResponse = await request.get(
@@ -547,10 +547,10 @@ test('Session Management - Multiple Devices', async ({ request }) => {
   const email = 'test-pro@ideaonaction.ai';
 
   // 1. 첫 번째 기기에서 로그인
-  const token1 = await loginAndGetToken(email, 'Test1234!', 'Device-1');
+  const token1 = await loginAndGetToken(email, '<비밀번호>', 'Device-1');
 
   // 2. 두 번째 기기에서 로그인
-  const token2 = await loginAndGetToken(email, 'Test1234!', 'Device-2');
+  const token2 = await loginAndGetToken(email, '<비밀번호>', 'Device-2');
 
   // 3. 활성 세션 조회
   const sessionsResponse = await request.get(
@@ -593,7 +593,7 @@ test('Session Management - Multiple Devices', async ({ request }) => {
 import { test, expect } from '@playwright/test';
 
 test('Team Management - Create, Invite, Remove', async ({ request }) => {
-  const adminToken = await getAccessToken('test-enterprise@ideaonaction.ai', 'Test1234!');
+  const adminToken = await getAccessToken('test-enterprise@ideaonaction.ai', '<비밀번호>');
 
   // 1. 팀 생성
   const createTeamResponse = await request.post(
@@ -656,7 +656,7 @@ test('Team Management - Create, Invite, Remove', async ({ request }) => {
 import { test, expect } from '@playwright/test';
 
 test('Rate Limiting - Exceeding Request Limit', async ({ request }) => {
-  const token = await getAccessToken('test-pro@ideaonaction.ai', 'Test1234!');
+  const token = await getAccessToken('test-pro@ideaonaction.ai', '<비밀번호>');
 
   // OAuth Token 엔드포인트는 10 req/min 제한
   const promises = [];
@@ -696,7 +696,7 @@ test('Rate Limiting - Exceeding Request Limit', async ({ request }) => {
 import { test, expect } from '@playwright/test';
 
 test('Audit Log - Critical Actions Logged', async ({ request }) => {
-  const adminToken = await getAccessToken('test-enterprise@ideaonaction.ai', 'Test1234!');
+  const adminToken = await getAccessToken('test-enterprise@ideaonaction.ai', '<비밀번호>');
 
   // 1. 중요 작업 수행 (팀 생성)
   await request.post(
@@ -742,7 +742,7 @@ test('Audit Log - Critical Actions Logged', async ({ request }) => {
 import { test, expect } from '@playwright/test';
 
 test('Profile Sync - Update and Propagate', async ({ request }) => {
-  const token = await getAccessToken('test-pro@ideaonaction.ai', 'Test1234!');
+  const token = await getAccessToken('test-pro@ideaonaction.ai', '<비밀번호>');
 
   // 1. ideaonaction.ai에서 프로필 업데이트
   const updateResponse = await request.put(

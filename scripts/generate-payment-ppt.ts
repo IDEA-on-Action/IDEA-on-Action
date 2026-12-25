@@ -33,7 +33,7 @@ const MERCHANT_INFO = {
   phone: '010-4904-2671',
   email: 'sinclair.seo@ideaonaction.ai',
   testId: 'toss-review@ideaonaction.ai',
-  testPw: 'TossReview2025!',
+  testPw: process.env.TOSS_TEST_PASSWORD || '',
 }
 
 // 슬라이드 설정

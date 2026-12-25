@@ -33,7 +33,7 @@ const SANDBOX_REDIRECT_URI = `${MINU_FIND_SANDBOX}/callback`;
 const sandboxUsers = {
   free: {
     email: "test-free@ideaonaction.ai",
-    password: "Test1234!",
+    password: process.env.SANDBOX_TEST_PASSWORD || "",
     plan: "free",
     expectedLimits: {
       searchCount: 10,
@@ -44,7 +44,7 @@ const sandboxUsers = {
   },
   basic: {
     email: "test-basic@ideaonaction.ai",
-    password: "Test1234!",
+    password: process.env.SANDBOX_TEST_PASSWORD || "",
     plan: "basic",
     expectedLimits: {
       searchCount: 50,
@@ -55,7 +55,7 @@ const sandboxUsers = {
   },
   pro: {
     email: "test-pro@ideaonaction.ai",
-    password: "Test1234!",
+    password: process.env.SANDBOX_TEST_PASSWORD || "",
     plan: "pro",
     expectedLimits: {
       searchCount: 300,
@@ -66,13 +66,13 @@ const sandboxUsers = {
   },
   expired: {
     email: "test-expired@ideaonaction.ai",
-    password: "Test1234!",
+    password: process.env.SANDBOX_TEST_PASSWORD || "",
     plan: "basic",
     status: "expired",
   },
   enterprise: {
     email: "test-enterprise@ideaonaction.ai",
-    password: "Test1234!",
+    password: process.env.SANDBOX_TEST_PASSWORD || "",
     plan: "enterprise",
     expectedLimits: {
       searchCount: 999999,

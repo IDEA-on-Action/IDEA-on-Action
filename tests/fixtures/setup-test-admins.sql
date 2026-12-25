@@ -51,5 +51,5 @@ ORDER BY u.email;
 -- Step 4 (Optional): If test users don't exist in auth.users, create them first
 -- Note: This should be done via Supabase Dashboard "Authentication" > "Users" > "Add user"
 -- Or use supabase CLI:
--- supabase auth users create admin@ideaonaction.local --password demian00
--- supabase auth users create superadmin@ideaonaction.local --password SuperAdmin123!
+-- supabase auth users create admin@ideaonaction.local --password <비밀번호>
+-- supabase auth users create superadmin@ideaonaction.local --password <비밀번호>

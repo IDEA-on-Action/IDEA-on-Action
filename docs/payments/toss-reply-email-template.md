@@ -72,7 +72,7 @@
 
 - **로그인 URL**: https://www.ideaonaction.ai/login
 - **이메일**: `toss-review@ideaonaction.ai`
-- **비밀번호**: `TossReview2025!`
+- **비밀번호**: `<별도 전달>`
 - **테스트 플로우**:
   1. 로그인 → 서비스 페이지 → COMPASS Navigator 선택
   2. 구독하기 버튼 클릭

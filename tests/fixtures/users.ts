@@ -9,44 +9,48 @@
  * - E2E_ADMIN_EMAIL, E2E_ADMIN_PASSWORD
  * - E2E_EDITOR_EMAIL, E2E_EDITOR_PASSWORD
  * - E2E_USER_EMAIL, E2E_USER_PASSWORD
+ * - E2E_MINU_FREE_PASSWORD, E2E_MINU_BASIC_PASSWORD, E2E_MINU_PRO_PASSWORD,
+ *   E2E_MINU_EXPIRED_PASSWORD, E2E_MINU_ENTERPRISE_PASSWORD
+ *
+ * 비밀번호 기본값은 두지 않는다. 환경 변수가 없으면 빈 문자열이라 로그인이 실패한다.
  */
 
 // 환경 변수에서 테스트 계정 정보 읽기
 const env = typeof process !== 'undefined' ? process.env : {};
 
 export const testUsers = {
-  // super_admin 역할 - 환경 변수 또는 기본값 사용
+  // super_admin 역할 - 비밀번호는 환경 변수로만 받는다
   superAdmin: {
     email: env.E2E_SUPER_ADMIN_EMAIL || 'sinclairseo@gmail.com',
-    password: env.E2E_SUPER_ADMIN_PASSWORD || 'test1234!',
+    password: env.E2E_SUPER_ADMIN_PASSWORD || '',
     username: 'sinclairseo',
     role: 'super_admin'
   },
-  // admin 역할 - 환경 변수 또는 기본값 사용
+  // admin 역할 - 비밀번호는 환경 변수로만 받는다
   admin: {
     email: env.E2E_ADMIN_EMAIL || 'admin@ideaonaction.local',
-    password: env.E2E_ADMIN_PASSWORD || 'Admin123!',
+    password: env.E2E_ADMIN_PASSWORD || '',
     username: 'admin',
     role: 'admin'
   },
-  // editor 역할 - 환경 변수 또는 기본값 사용
+  // editor 역할 - 비밀번호는 환경 변수로만 받는다
   editor: {
     email: env.E2E_EDITOR_EMAIL || 'editor@ideaonaction.local',
-    password: env.E2E_EDITOR_PASSWORD || 'Editor123!',
+    password: env.E2E_EDITOR_PASSWORD || '',
     username: 'editor',
     role: 'editor'
   },
-  // 일반 사용자 - 환경 변수 또는 기본값 사용
+  // 일반 사용자 - 비밀번호는 환경 변수로만 받는다
   regularUser: {
     email: env.E2E_USER_EMAIL || 'test-user@ideaonaction.local',
-    password: env.E2E_USER_PASSWORD || 'TestUser123!',
+    password: env.E2E_USER_PASSWORD || '',
     username: 'test-user',
     role: 'user'
   },
   // Minu OAuth 테스트 계정
   minuFree: {
     email: 'test-free@example.com',
-    password: 'TestFree123!',
+    password: env.E2E_MINU_FREE_PASSWORD || '',
     username: 'test-free',
     role: 'user',
     plan: 'Free',
@@ -54,7 +58,7 @@ export const testUsers = {
   },
   minuBasic: {
     email: 'test-basic@example.com',
-    password: 'TestBasic123!',
+    password: env.E2E_MINU_BASIC_PASSWORD || '',
     username: 'test-basic',
     role: 'user',
     plan: 'Basic',
@@ -62,7 +66,7 @@ export const testUsers = {
   },
   minuPro: {
     email: 'test-pro@example.com',
-    password: 'TestPro123!',
+    password: env.E2E_MINU_PRO_PASSWORD || '',
     username: 'test-pro',
     role: 'user',
     plan: 'Pro',
@@ -70,7 +74,7 @@ export const testUsers = {
   },
   minuExpired: {
     email: 'test-expired@example.com',
-    password: 'TestExpired123!',
+    password: env.E2E_MINU_EXPIRED_PASSWORD || '',
     username: 'test-expired',
     role: 'user',
     plan: 'Basic',
@@ -78,7 +82,7 @@ export const testUsers = {
   },
   minuEnterprise: {
     email: 'test-admin@example.com',
-    password: 'TestAdmin123!',
+    password: env.E2E_MINU_ENTERPRISE_PASSWORD || '',
     username: 'test-admin',
     role: 'admin',
     plan: 'Enterprise',

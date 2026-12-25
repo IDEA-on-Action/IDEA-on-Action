@@ -22,7 +22,7 @@ test.describe("Minu Test Accounts - Free Plan", () => {
   const BASE_URL = process.env.VITE_APP_URL || "http://localhost:8080";
   const FREE_USER = {
     email: "test-free@example.com",
-    password: "TestFree123!",
+    password: process.env.E2E_MINU_FREE_PASSWORD || "",
   };
 
   test("Free 플랜 사용자 - 기본 기능만 접근 가능", async ({ page }) => {
@@ -135,7 +135,7 @@ test.describe("Minu Test Accounts - Basic Plan", () => {
   const BASE_URL = process.env.VITE_APP_URL || "http://localhost:8080";
   const BASIC_USER = {
     email: "test-basic@example.com",
-    password: "TestBasic123!",
+    password: process.env.E2E_MINU_BASIC_PASSWORD || "",
   };
 
   test("Basic 플랜 사용자 - 기본 + 추가 기능", async ({ page, request }) => {
@@ -202,7 +202,7 @@ test.describe("Minu Test Accounts - Pro Plan", () => {
   const BASE_URL = process.env.VITE_APP_URL || "http://localhost:8080";
   const PRO_USER = {
     email: "test-pro@example.com",
-    password: "TestPro123!",
+    password: process.env.E2E_MINU_PRO_PASSWORD || "",
   };
 
   test("Pro 플랜 사용자 - 대부분 기능 접근", async ({ page, request }) => {
@@ -310,7 +310,7 @@ test.describe("Minu Test Accounts - Expired Subscription", () => {
   const BASE_URL = process.env.VITE_APP_URL || "http://localhost:8080";
   const EXPIRED_USER = {
     email: "test-expired@example.com",
-    password: "TestExpired123!",
+    password: process.env.E2E_MINU_EXPIRED_PASSWORD || "",
   };
 
   test("만료된 플랜 - 접근 거부 및 갱신 안내", async ({ page, request }) => {
@@ -421,7 +421,7 @@ test.describe("Minu Test Accounts - Enterprise Plan", () => {
   const BASE_URL = process.env.VITE_APP_URL || "http://localhost:8080";
   const ADMIN_USER = {
     email: "test-admin@example.com",
-    password: "TestAdmin123!",
+    password: process.env.E2E_MINU_ENTERPRISE_PASSWORD || "",
   };
 
   test("Enterprise 플랜 - 모든 기능 접근", async ({ page, request }) => {
