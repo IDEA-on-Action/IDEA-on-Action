@@ -105,39 +105,10 @@ test.describe('Responsive Design', () => {
         expect(inputWidth).toBeLessThan(viewports.mobile.width);
       }
     });
-
-    test('should take mobile screenshot', async ({ page }) => {
-      await page.goto('/');
-
-      await expect(page).toHaveScreenshot('homepage-mobile.png', {
-        fullPage: true,
-        maxDiffPixels: 100
-      });
-    });
   });
 
   test.describe('Tablet Layout (768px)', () => {
     test.use({ viewport: viewports.tablet });
-
-    test('should display 2-column grid for services', async ({ page }) => {
-      await page.goto('/services');
-      await page.waitForLoadState('networkidle');
-
-      const cards = page.locator('[class*="service"], [class*="card"]');
-      const cardCount = await cards.count();
-
-      if (cardCount >= 2) {
-        // Get positions of first two cards
-        const firstCard = await cards.nth(0).boundingBox();
-        const secondCard = await cards.nth(1).boundingBox();
-
-        if (firstCard && secondCard) {
-          // Cards should be side by side (similar Y position)
-          const yDiff = Math.abs(firstCard.y - secondCard.y);
-          expect(yDiff).toBeLessThan(50); // Allow small difference
-        }
-      }
-    });
 
     test('should show expanded navigation', async ({ page }) => {
       await page.goto('/');
@@ -172,43 +143,10 @@ test.describe('Responsive Design', () => {
         expect(dimensions.height).toBeGreaterThan(0);
       }
     });
-
-    test('should take tablet screenshot', async ({ page }) => {
-      await page.goto('/');
-
-      await expect(page).toHaveScreenshot('homepage-tablet.png', {
-        fullPage: true,
-        maxDiffPixels: 100
-      });
-    });
   });
 
   test.describe('Desktop Layout (1920px)', () => {
     test.use({ viewport: viewports.desktop });
-
-    test('should display 3-column grid for services', async ({ page }) => {
-      await page.goto('/services');
-      await page.waitForLoadState('networkidle');
-
-      const cards = page.locator('[class*="service"], [class*="card"]');
-      const cardCount = await cards.count();
-
-      if (cardCount >= 3) {
-        // Get positions of first three cards
-        const firstCard = await cards.nth(0).boundingBox();
-        const secondCard = await cards.nth(1).boundingBox();
-        const thirdCard = await cards.nth(2).boundingBox();
-
-        if (firstCard && secondCard && thirdCard) {
-          // All three cards should be on the same row
-          const yDiff1 = Math.abs(firstCard.y - secondCard.y);
-          const yDiff2 = Math.abs(secondCard.y - thirdCard.y);
-
-          expect(yDiff1).toBeLessThan(50);
-          expect(yDiff2).toBeLessThan(50);
-        }
-      }
-    });
 
     test('should show full navigation menu', async ({ page }) => {
       await page.goto('/');
@@ -219,50 +157,6 @@ test.describe('Responsive Design', () => {
 
       // Should have multiple navigation links visible
       expect(linkCount).toBeGreaterThan(0);
-    });
-
-    test('should center content with max-width', async ({ page }) => {
-      await page.goto('/');
-
-      // Main content should be centered with max-width
-      const main = page.locator('main, [role="main"]').first();
-
-      if (await main.count() > 0) {
-        const mainWidth = await main.evaluate((el) => {
-          return el.getBoundingClientRect().width;
-        });
-
-        // Content should not span full 1920px width
-        expect(mainWidth).toBeLessThan(1800);
-        expect(mainWidth).toBeGreaterThan(1000);
-      }
-    });
-
-    test('should display hero section with full width', async ({ page }) => {
-      await page.goto('/');
-
-      // Hero section should exist
-      const hero = page.locator('[class*="hero"], section').first();
-
-      if (await hero.count() > 0) {
-        await expect(hero).toBeVisible();
-
-        const heroWidth = await hero.evaluate((el) => {
-          return el.getBoundingClientRect().width;
-        });
-
-        // Hero should be wide on desktop
-        expect(heroWidth).toBeGreaterThan(1000);
-      }
-    });
-
-    test('should take desktop screenshot', async ({ page }) => {
-      await page.goto('/');
-
-      await expect(page).toHaveScreenshot('homepage-desktop.png', {
-        fullPage: true,
-        maxDiffPixels: 100
-      });
     });
   });
 

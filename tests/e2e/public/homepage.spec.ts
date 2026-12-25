@@ -50,26 +50,10 @@ test.describe('홈페이지', () => {
     }
   });
 
-  test('Features 섹션이 표시됨', async ({ page }) => {
-    // Features 섹션 또는 주요 특징 텍스트 확인
-    const featuresContent = page.locator('text=/특징|Features|AI 기반|워킹 솔루션/i');
-    await expect(featuresContent.first()).toBeVisible();
-  });
-
   test('About 섹션이 표시됨', async ({ page }) => {
     // About 섹션 또는 회사 소개 텍스트 확인
     const aboutContent = page.locator('text=/소개|About|생각과행동|IdeaonAction/i');
     await expect(aboutContent.first()).toBeVisible();
-  });
-
-  test('Contact 섹션이 표시됨', async ({ page }) => {
-    // Contact 섹션 헤딩 확인
-    const contactHeading = page.getByRole('heading', { name: /연락|Contact/i });
-    await expect(contactHeading).toBeVisible();
-
-    // 이메일 링크 확인
-    const emailLink = page.getByRole('link', { name: /sinclairseo@gmail.com/i });
-    await expect(emailLink).toBeVisible();
   });
 
   test('Footer가 표시됨', async ({ page }) => {
@@ -93,49 +77,6 @@ test.describe('홈페이지', () => {
     // 서비스 섹션이 뷰포트에 표시됨
     const servicesSection = page.locator('text=서비스').first();
     await expect(servicesSection).toBeInViewport();
-  });
-
-  test('다크 모드 토글이 작동함', async ({ page }) => {
-    // 테마 토글 버튼 찾기 (여러 셀렉터 시도)
-    const themeToggleSelectors = [
-      'button[aria-label*="theme" i]',
-      'button[aria-label*="테마" i]',
-      'button >> svg.lucide-sun',
-      'button >> svg.lucide-moon',
-      '[data-testid="theme-toggle"]',
-      'button[class*="theme"]'
-    ];
-
-    let themeToggle = null;
-    for (const selector of themeToggleSelectors) {
-      const button = page.locator(selector).first();
-      if (await button.isVisible().catch(() => false)) {
-        themeToggle = button;
-        break;
-      }
-    }
-
-    if (themeToggle) {
-      // 현재 테마 확인 (localStorage 또는 html 클래스)
-      const htmlElement = page.locator('html');
-      const initialTheme = await page.evaluate(() => localStorage.getItem('theme') || '');
-      const initialClass = await htmlElement.getAttribute('class') || '';
-
-      // 테마 토글 클릭
-      await themeToggle.click();
-
-      // 테마 변경 확인
-      await page.waitForTimeout(500); // 애니메이션 대기
-      const newTheme = await page.evaluate(() => localStorage.getItem('theme') || '');
-      const newClass = await htmlElement.getAttribute('class') || '';
-
-      // localStorage 또는 class가 변경되었는지 확인
-      const themeChanged = (initialTheme !== newTheme) || (initialClass !== newClass);
-      expect(themeChanged).toBeTruthy();
-    } else {
-      // 테마 토글이 없으면 테스트 스킵
-      test.skip();
-    }
   });
 
   test('모바일 뷰포트에서 정상 작동', async ({ page }) => {

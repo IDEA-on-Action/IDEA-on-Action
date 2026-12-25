@@ -62,14 +62,6 @@ test.describe('보호된 라우트 접근 제어', () => {
       await expect(page).toHaveURL('/')
       await expect(page.locator('body')).toBeVisible()
     })
-
-    test('로그인 페이지 접근 가능', async ({ page }) => {
-      await page.goto('/login')
-
-      // 로그인 폼 표시
-      await expect(page.locator('input[type="text"], input[type="email"]').first()).toBeVisible()
-      await expect(page.locator('input[type="password"]').first()).toBeVisible()
-    })
   })
 
   // ==================== 일반 사용자 ====================

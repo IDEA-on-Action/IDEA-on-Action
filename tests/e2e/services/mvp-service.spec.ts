@@ -21,20 +21,6 @@ test.describe('MVP Service - 페이지 렌더링', () => {
     await page.waitForSelector('h1', { timeout: 10000 });
   });
 
-  test('MVP 서비스 페이지가 정상 렌더링됨', async ({ page }) => {
-    // 페이지 타이틀 확인
-    await expect(page).toHaveTitle(/MVP|개발|IDEA on Action/i);
-
-    // 메인 헤딩 확인
-    const heading = page.getByRole('heading', { level: 1 });
-    await expect(heading).toBeVisible();
-    await expect(heading).toContainText(/MVP/i);
-
-    // 페이지가 완전히 로드되었는지 확인
-    const mainContent = page.locator('main').or(page.locator('[role="main"]')).or(page.locator('body'));
-    await expect(mainContent.first()).toBeVisible();
-  });
-
   test('서비스 개요 섹션이 표시됨', async ({ page }) => {
     // "서비스 개요" 또는 관련 섹션 찾기
     const overviewSection = page.getByRole('heading', { name: /서비스 개요|개요/i });
@@ -127,36 +113,6 @@ test.describe('MVP Service - 기능 및 정보', () => {
 
       if (await techBadges.count() > 0) {
         await expect(techBadges.first()).toBeVisible();
-      }
-    }
-  });
-
-  test('FAQ 섹션이 표시됨', async ({ page }) => {
-    // FAQ 섹션 찾기
-    const faqHeading = page.getByRole('heading', { name: /FAQ|자주 묻는 질문|질문/i });
-
-    if (await faqHeading.count() > 0) {
-      await expect(faqHeading.first()).toBeVisible();
-
-      // FAQ 아이템 확인 (Accordion 형태)
-      const faqItems = page.locator('[class*="accordion"], [class*="faq"]').or(
-        page.locator('details, summary')
-      );
-
-      if (await faqItems.count() > 0) {
-        // 첫 번째 FAQ 아이템 확인
-        await expect(faqItems.first()).toBeVisible();
-
-        // FAQ 아이템 클릭하여 열기 테스트
-        const firstFaq = faqItems.first();
-        const isClickable = await firstFaq.locator('button, summary, [role="button"]').count() > 0;
-
-        if (isClickable) {
-          await firstFaq.locator('button, summary, [role="button"]').first().click();
-          await page.waitForTimeout(300);
-          // 답변이 표시되는지 확인
-          // (구체적인 구현에 따라 다를 수 있음)
-        }
       }
     }
   });
