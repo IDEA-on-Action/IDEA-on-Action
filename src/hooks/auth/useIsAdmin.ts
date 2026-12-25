@@ -1,6 +1,5 @@
 /**
  * useIsAdmin Hook
- * @migration Supabase -> Cloudflare Workers (완전 마이그레이션 완료)
  *
  * 현재 사용자가 관리자인지 확인
  * - Workers API를 통해 관리자 역할 조회

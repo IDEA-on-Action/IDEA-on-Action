@@ -1,6 +1,5 @@
 /**
  * use2FA Hook
- * @migration Supabase -> Cloudflare Workers (완전 마이그레이션 완료)
  *
  * 2단계 인증(2FA) 관리 훅
  * - 2FA 설정 조회

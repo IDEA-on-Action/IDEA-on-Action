@@ -3,7 +3,6 @@
  *
  * React Query를 사용한 주문 서버 상태 관리
  *
- * @migration Supabase → Cloudflare Workers
  */
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
