@@ -15,7 +15,7 @@ import { cn } from '@/lib/utils'
 /**
  * Props for FormRichTextEditor
  */
-export interface FormRichTextEditorProps<TFieldValues extends FieldValues> {
+interface FormRichTextEditorProps<TFieldValues extends FieldValues> {
   /** Field name for react-hook-form */
   name: Path<TFieldValues>
   /** React Hook Form control */

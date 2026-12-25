@@ -16,7 +16,7 @@ import { Button } from '@/components/ui/button';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Loader2, AlertCircle } from 'lucide-react';
 
-export interface FormModalProps {
+interface FormModalProps {
   isOpen: boolean;
   onClose: () => void;
   title: string;

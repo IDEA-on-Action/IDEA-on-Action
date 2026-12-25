@@ -57,7 +57,7 @@ export interface BaseEntity {
 /**
  * CRUD hook options
  */
-export interface UseCRUDOptions<T extends BaseEntity> {
+interface UseCRUDOptions<T extends BaseEntity> {
   /** API endpoint base (e.g., 'portfolio_items' -> /api/v1/portfolio-items) */
   table: string;
 
@@ -90,7 +90,7 @@ export interface UseCRUDOptions<T extends BaseEntity> {
 /**
  * List query parameters
  */
-export interface ListParams {
+interface ListParams {
   /** Page number (1-indexed) */
   page?: number;
 
@@ -113,7 +113,7 @@ export interface ListParams {
 /**
  * Paginated list response
  */
-export interface PaginatedResponse<T> {
+interface PaginatedResponse<T> {
   data: T[];
   count: number;
   page: number;
@@ -124,12 +124,12 @@ export interface PaginatedResponse<T> {
 /**
  * Create operation variables
  */
-export type CreateVariables<T extends BaseEntity> = Omit<T, 'id' | 'created_at' | 'updated_at'>;
+type CreateVariables<T extends BaseEntity> = Omit<T, 'id' | 'created_at' | 'updated_at'>;
 
 /**
  * Update operation variables
  */
-export interface UpdateVariables<T extends BaseEntity> {
+interface UpdateVariables<T extends BaseEntity> {
   id: string;
   values: Partial<Omit<T, 'id' | 'created_at' | 'updated_at'>>;
 }
@@ -137,7 +137,7 @@ export interface UpdateVariables<T extends BaseEntity> {
 /**
  * Bulk update operation variables
  */
-export interface BulkUpdateVariables<T extends BaseEntity> {
+interface BulkUpdateVariables<T extends BaseEntity> {
   ids: string[];
   data: Partial<Omit<T, 'id' | 'created_at' | 'updated_at'>>;
 }
@@ -145,12 +145,12 @@ export interface BulkUpdateVariables<T extends BaseEntity> {
 /**
  * Export format options
  */
-export type ExportFormat = 'csv' | 'json';
+type ExportFormat = 'csv' | 'json';
 
 /**
  * Export operation parameters
  */
-export interface ExportParams {
+interface ExportParams {
   format: ExportFormat;
   columns?: string[];
   filters?: Record<string, unknown>;
@@ -159,7 +159,7 @@ export interface ExportParams {
 /**
  * Import operation result
  */
-export interface ImportResult {
+interface ImportResult {
   success: number;
   failed: number;
   errors: Array<{ row: number; error: string }>;
@@ -834,27 +834,6 @@ export function useCRUD<T extends BaseEntity>(options: UseCRUDOptions<T>) {
     useExport,
     useImport,
     useCount,
-  };
-}
-
-// ===================================================================
-// Query Key Factory
-// ===================================================================
-
-/**
- * Create query keys for CRUD operations
- *
- * @param baseKey - Base query key (usually table name)
- * @returns Query key factory functions
- */
-export function createCRUDKeys(baseKey: string) {
-  return {
-    all: [baseKey] as const,
-    lists: () => [baseKey, 'list'] as const,
-    list: (params?: ListParams) =>
-      params ? [baseKey, 'list', params] as const : [baseKey, 'list'] as const,
-    details: () => [baseKey, 'detail'] as const,
-    detail: (id: string) => [baseKey, 'detail', id] as const,
   };
 }
 

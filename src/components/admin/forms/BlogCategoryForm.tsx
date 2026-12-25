@@ -65,7 +65,7 @@ type BlogCategoryFormValues = z.infer<typeof blogCategorySchema>;
 // COMPONENT PROPS
 // =====================================================
 
-export interface BlogCategoryFormProps {
+interface BlogCategoryFormProps {
   isOpen: boolean;
   onClose: () => void;
   editingItem: BlogCategory | null;

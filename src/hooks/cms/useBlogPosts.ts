@@ -224,21 +224,6 @@ export function useDeleteBlogPost() {
 }
 
 // =====================================================
-// 7. INCREMENT VIEW COUNT - Workers API (상세 조회 시 자동 증가)
-// =====================================================
-export function useIncrementViewCount() {
-  return useMutation({
-    mutationFn: async (slug: string) => {
-      // Workers API 상세 조회 시 view_count가 자동으로 증가됨
-      const response = await blogApi.getPost(slug)
-      if (response.error) {
-        console.warn('[useIncrementViewCount] 조회수 증가 실패:', response.error)
-      }
-    },
-  })
-}
-
-// =====================================================
 // 8. FETCH CATEGORIES - Workers API
 // =====================================================
 export function useCategories() {

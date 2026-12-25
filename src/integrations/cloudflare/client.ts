@@ -133,7 +133,7 @@ export const authApi = {
 /**
  * 사용자 API
  */
-export const usersApi = {
+const usersApi = {
   getMe: async (token: string) => {
     return callWorkersApi('/api/v1/users/me', { token });
   },
@@ -158,7 +158,7 @@ export const usersApi = {
 /**
  * 세션 API
  */
-export const sessionsApi = {
+const sessionsApi = {
   list: async (token: string) => {
     return callWorkersApi('/api/v1/sessions', { token });
   },
@@ -330,7 +330,7 @@ export const storageApi = {
 /**
  * 미디어 라이브러리 API
  */
-export const mediaApi = {
+const mediaApi = {
   // 미디어 목록 조회
   list: async (token: string, params?: {
     search?: string;
@@ -448,7 +448,7 @@ export const realtimeApi = {
 /**
  * 헬스 체크
  */
-export const healthApi = {
+const healthApi = {
   check: async () => {
     return callWorkersApi<{
       status: string;
@@ -744,7 +744,7 @@ export const portfolioApi = {
 /**
  * 로드맵 API (D1 스키마 매칭)
  */
-export const roadmapApi = {
+const roadmapApi = {
   list: async (params?: {
     category?: string;
     status?: 'planned' | 'in_progress' | 'completed' | 'cancelled';
@@ -920,7 +920,7 @@ export const subscriptionsApi = {
 /**
  * 뉴스레터 API
  */
-export const newsletterApi = {
+const newsletterApi = {
   // 구독 신청 (공개)
   subscribe: async (email: string, metadata?: Record<string, unknown>) => {
     return callWorkersApi<{
@@ -1131,7 +1131,7 @@ export const newsletterApi = {
 /**
  * 프로젝트 API
  */
-export const projectsApi = {
+const projectsApi = {
   list: async (params?: { status?: string; category?: string; limit?: number; offset?: number }) => {
     const query = new URLSearchParams();
     if (params?.status) query.set('status', params.status);
@@ -1177,7 +1177,7 @@ export const projectsApi = {
 /**
  * 프로젝트 타입 API
  */
-export const projectTypesApi = {
+const projectTypesApi = {
   list: async () => {
     return callWorkersApi('/api/v1/project-types');
   },
@@ -1214,7 +1214,7 @@ export const projectTypesApi = {
 /**
  * 제안 API
  */
-export const proposalsApi = {
+const proposalsApi = {
   list: async (token: string, params?: { status?: string; limit?: number; offset?: number }) => {
     const query = new URLSearchParams();
     if (params?.status) query.set('status', params.status);
@@ -1255,7 +1255,7 @@ export const proposalsApi = {
 /**
  * 바운티 API
  */
-export const bountiesApi = {
+const bountiesApi = {
   list: async (params?: { status?: string; limit?: number; offset?: number }) => {
     const query = new URLSearchParams();
     if (params?.status) query.set('status', params.status);
@@ -1311,7 +1311,7 @@ export const bountiesApi = {
 /**
  * 서비스 이벤트 API
  */
-export const serviceEventsApi = {
+const serviceEventsApi = {
   list: async (params?: {
     service_id?: string;
     event_type?: string;
@@ -1352,7 +1352,7 @@ export const serviceEventsApi = {
 /**
  * 서비스 헬스 API
  */
-export const serviceHealthApi = {
+const serviceHealthApi = {
   list: async () => {
     return callWorkersApi('/api/v1/service-health');
   },
@@ -1365,7 +1365,7 @@ export const serviceHealthApi = {
 /**
  * 서비스 이슈 API
  */
-export const serviceIssuesApi = {
+const serviceIssuesApi = {
   list: async (params?: {
     service_id?: string;
     severity?: string;

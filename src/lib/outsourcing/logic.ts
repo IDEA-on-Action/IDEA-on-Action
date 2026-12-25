@@ -112,14 +112,14 @@ export function formatRate(rate: number | null): string {
   return `${(rate * 100).toFixed(rate * 100 >= 10 ? 0 : 1)}%`;
 }
 
-export interface CountsRow {
+interface CountsRow {
   bucket: string;
   channel: string;
   stage: string;
   n: number;
 }
 
-export interface PivotRow {
+interface PivotRow {
   bucket: string;
   channel: string;
   cells: Record<string, number>;

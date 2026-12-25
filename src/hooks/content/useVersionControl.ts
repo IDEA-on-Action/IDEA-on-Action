@@ -132,37 +132,6 @@ export function useVersionCount(
 }
 
 // =====================================================
-// 3. useVersion - Fetch a specific version
-// =====================================================
-
-export function useVersion(
-  content_type: ContentVersionType,
-  content_id: string,
-  version_number: number
-) {
-  const { workersTokens } = useAuth();
-
-  return useQuery({
-    queryKey: VERSION_KEYS.version(content_type, content_id, version_number),
-    queryFn: async () => {
-      const response = await callWorkersApi<ContentVersion>(
-        `/api/v1/version-control/${content_type}/${content_id}/versions/${version_number}`,
-        { token: workersTokens?.accessToken }
-      );
-
-      if (response.error) {
-        console.error('[useVersion] Error:', response.error);
-        throw new Error(response.error);
-      }
-
-      return response.data as ContentVersion | null;
-    },
-    enabled: !!content_id && version_number > 0,
-    staleTime: 1000 * 60 * 10, // 10 minutes (versions are immutable)
-  });
-}
-
-// =====================================================
 // 4. useLatestVersion - Fetch the latest version
 // =====================================================
 
@@ -559,21 +528,6 @@ function calculateDiff(
   }
 
   return changes;
-}
-
-// =====================================================
-// UTILITY HOOKS
-// =====================================================
-
-/**
- * Hook to track if content has unsaved changes
- */
-export function useUnsavedChanges(
-  currentContent: Record<string, unknown> | null,
-  savedContent: Record<string, unknown> | null
-): boolean {
-  if (!currentContent || !savedContent) return false;
-  return JSON.stringify(currentContent) !== JSON.stringify(savedContent);
 }
 
 /**

@@ -59,25 +59,3 @@ export interface NoticeFilters {
 
 export type NoticeSortBy = 'published_at' | 'created_at' | 'updated_at' | 'view_count'
 export type NoticeSortOrder = 'asc' | 'desc'
-
-// Helper function to check if notice is expired
-export function isNoticeExpired(notice: Notice): boolean {
-  if (!notice.expires_at) return false
-  return new Date(notice.expires_at) < new Date()
-}
-
-// Helper function to get notice badge color
-export function getNoticeTypeColor(type: Notice['type']): string {
-  switch (type) {
-    case 'info':
-      return 'bg-blue-500'
-    case 'warning':
-      return 'bg-yellow-500'
-    case 'urgent':
-      return 'bg-red-500'
-    case 'maintenance':
-      return 'bg-purple-500'
-    default:
-      return 'bg-gray-500'
-  }
-}

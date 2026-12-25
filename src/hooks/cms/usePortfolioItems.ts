@@ -10,7 +10,7 @@ import { portfolioApi } from '@/integrations/cloudflare/client'
 import type { PortfolioItem, PortfolioProjectType } from '@/types/cms/cms.types'
 
 /** 서버가 돌려주는 포트폴리오 항목 (운영 응답 기준) */
-export interface PortfolioRow {
+interface PortfolioRow {
   id: string
   slug: string
   title: string
@@ -30,7 +30,7 @@ export interface PortfolioRow {
   updated_at?: string | null
 }
 
-export type AdminPortfolioItem = PortfolioItem & { status: string }
+type AdminPortfolioItem = PortfolioItem & { status: string }
 
 const PORTFOLIO_STATUSES = ['published', 'draft', 'archived'] as const
 

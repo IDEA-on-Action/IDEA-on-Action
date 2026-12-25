@@ -76,15 +76,6 @@ export interface VersionHistoryParams {
   include_auto_saves?: boolean;
 }
 
-/**
- * Paginated version history response
- */
-export interface VersionHistoryResponse {
-  versions: ContentVersionWithCreator[];
-  total_count: number;
-  has_more: boolean;
-}
-
 // =====================================================
 // DIFF TYPES
 // =====================================================
@@ -109,16 +100,6 @@ export interface VersionDiff {
   summary: string;
 }
 
-/**
- * Parameters for comparing versions
- */
-export interface VersionCompareParams {
-  content_type: ContentVersionType;
-  content_id: string;
-  from_version: number;
-  to_version: number;
-}
-
 // =====================================================
 // AUTO-SAVE TYPES
 // =====================================================
@@ -134,29 +115,6 @@ export interface AutoSaveConfig {
 }
 
 /**
- * Auto-save state
- */
-export interface AutoSaveState {
-  status: AutoSaveStatus;
-  last_saved_at: string | null;
-  pending_changes: boolean;
-  error_message?: string;
-}
-
-// =====================================================
-// RESTORE TYPES
-// =====================================================
-
-/**
- * Parameters for restoring a version
- */
-export interface RestoreVersionParams {
-  content_type: ContentVersionType;
-  content_id: string;
-  version_number: number;
-}
-
-/**
  * Result of a restore operation
  */
 export interface RestoreResult {
@@ -164,115 +122,6 @@ export interface RestoreResult {
   restored_version: number;
   new_version_created: number;
   restored_content: Record<string, unknown>;
-}
-
-// =====================================================
-// HOOK RETURN TYPES
-// =====================================================
-
-/**
- * Return type for useVersionHistory hook
- */
-export interface UseVersionHistoryReturn {
-  versions: ContentVersionWithCreator[];
-  isLoading: boolean;
-  error: Error | null;
-  hasMore: boolean;
-  loadMore: () => void;
-  refresh: () => void;
-}
-
-/**
- * Return type for useCreateVersion hook
- */
-export interface UseCreateVersionReturn {
-  createVersion: (params: ContentVersionInsert) => Promise<ContentVersion>;
-  isCreating: boolean;
-  error: Error | null;
-}
-
-/**
- * Return type for useRestoreVersion hook
- */
-export interface UseRestoreVersionReturn {
-  restoreVersion: (params: RestoreVersionParams) => Promise<RestoreResult>;
-  isRestoring: boolean;
-  error: Error | null;
-}
-
-/**
- * Return type for useVersionDiff hook
- */
-export interface UseVersionDiffReturn {
-  diff: VersionDiff | null;
-  isLoading: boolean;
-  error: Error | null;
-  compare: (from: number, to: number) => void;
-}
-
-/**
- * Return type for useAutoSave hook
- */
-export interface UseAutoSaveReturn {
-  status: AutoSaveStatus;
-  lastSavedAt: string | null;
-  save: (content: Record<string, unknown>) => void;
-  cancel: () => void;
-}
-
-// =====================================================
-// UI COMPONENT PROPS
-// =====================================================
-
-/**
- * Props for VersionHistory component
- */
-export interface VersionHistoryProps {
-  contentType: ContentVersionType;
-  contentId: string;
-  onRestore?: (version: ContentVersion) => void;
-  onCompare?: (fromVersion: number, toVersion: number) => void;
-  className?: string;
-}
-
-/**
- * Props for VersionItem component
- */
-export interface VersionItemProps {
-  version: ContentVersionWithCreator;
-  isSelected?: boolean;
-  isCurrent?: boolean;
-  onSelect?: () => void;
-  onRestore?: () => void;
-  onCompare?: () => void;
-}
-
-/**
- * Props for VersionDiff component
- */
-export interface VersionDiffProps {
-  diff: VersionDiff;
-  className?: string;
-}
-
-/**
- * Props for VersionRestoreDialog component
- */
-export interface VersionRestoreDialogProps {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  version: ContentVersion | null;
-  onConfirm: () => void;
-  isRestoring: boolean;
-}
-
-/**
- * Props for AutoSaveIndicator component
- */
-export interface AutoSaveIndicatorProps {
-  status: AutoSaveStatus;
-  lastSavedAt: string | null;
-  className?: string;
 }
 
 // =====================================================
@@ -305,46 +154,6 @@ export interface NoticeSnapshot {
   status: 'draft' | 'published' | 'archived';
   is_pinned: boolean;
   expires_at?: string;
-}
-
-/**
- * Generic content snapshot type
- */
-export type ContentSnapshot = BlogPostSnapshot | NoticeSnapshot | Record<string, unknown>;
-
-// =====================================================
-// HELPER FUNCTIONS - Type Guards
-// =====================================================
-
-/**
- * Type guard to check if snapshot is a BlogPostSnapshot
- */
-export function isBlogPostSnapshot(
-  snapshot: ContentSnapshot
-): snapshot is BlogPostSnapshot {
-  return (
-    typeof snapshot === 'object' &&
-    snapshot !== null &&
-    'title' in snapshot &&
-    'slug' in snapshot &&
-    'content' in snapshot
-  );
-}
-
-/**
- * Type guard to check if snapshot is a NoticeSnapshot
- */
-export function isNoticeSnapshot(
-  snapshot: ContentSnapshot
-): snapshot is NoticeSnapshot {
-  return (
-    typeof snapshot === 'object' &&
-    snapshot !== null &&
-    'title' in snapshot &&
-    'content' in snapshot &&
-    'type' in snapshot &&
-    ('is_pinned' in snapshot || snapshot.type === 'info' || snapshot.type === 'warning')
-  );
 }
 
 // =====================================================

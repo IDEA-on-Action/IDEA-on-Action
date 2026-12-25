@@ -18,7 +18,7 @@
  * Feature item with optional icon
  * Used in: service_packages.features, subscription_plans.features
  */
-export interface Feature {
+interface Feature {
   /** Lucide icon name (optional) */
   icon?: string;
   /** Feature description text */
@@ -33,7 +33,7 @@ export interface Feature {
  * Individual pricing tier/package
  * Used in: services.pricing_data array
  */
-export interface PricingTier {
+interface PricingTier {
   /** Package name (e.g., "스탠다드", "프로", "엔터프라이즈") */
   name: string;
   /** Price in KRW (e.g., 8000000 for ₩8M) */
@@ -54,7 +54,7 @@ export interface PricingTier {
  * Deliverable item (what customer receives)
  * Used in: services.deliverables array
  */
-export interface Deliverable {
+interface Deliverable {
   /** Lucide icon name (optional) */
   icon?: string;
   /** Deliverable title */
@@ -71,7 +71,7 @@ export interface Deliverable {
  * Project process step
  * Used in: services.process_steps array
  */
-export interface ProcessStep {
+interface ProcessStep {
   /** Step number (1-indexed) */
   step: number;
   /** Step title (e.g., "요구사항 분석", "디자인", "개발") */
@@ -90,7 +90,7 @@ export interface ProcessStep {
  * Frequently Asked Question
  * Used in: services.faq array
  */
-export interface FAQ {
+interface FAQ {
   /** Question text */
   question: string;
   /** Answer text (may contain markdown) */
@@ -105,7 +105,7 @@ export interface FAQ {
  * One-time project package (e.g., MVP Standard, MVP Pro)
  * Table: service_packages
  */
-export interface ServicePackage {
+interface ServicePackage {
   /** UUID primary key */
   id: string;
   /** Foreign key to services.id */
@@ -124,29 +124,6 @@ export interface ServicePackage {
   created_at: string;
   /** Last update timestamp */
   updated_at: string;
-}
-
-/**
- * Insert payload for creating a service package
- */
-export interface ServicePackageInsert {
-  service_id: string;
-  name: string;
-  price: number;
-  features?: Feature[];
-  is_popular?: boolean;
-  display_order?: number;
-}
-
-/**
- * Update payload for modifying a service package
- */
-export interface ServicePackageUpdate {
-  name?: string;
-  price?: number;
-  features?: Feature[];
-  is_popular?: boolean;
-  display_order?: number;
 }
 
 // ============================================================================
@@ -218,7 +195,7 @@ export interface SubscriptionPlanUpdate {
  * Service with extended content data
  * Extends the base Service type with new JSONB columns
  */
-export interface ServiceWithContent {
+interface ServiceWithContent {
   /** UUID primary key */
   id: string;
   /** Service title (e.g., "MVP 개발", "풀스택 개발") */
@@ -249,82 +226,6 @@ export interface ServiceWithContent {
   process_steps: ProcessStep[] | null;
   /** FAQs for this service */
   faq: FAQ[] | null;
-}
-
-/**
- * Complete service detail with packages and plans
- * Used in: ServiceDetail page, useServiceDetail hook
- */
-export interface ServiceDetail extends ServiceWithContent {
-  /** One-time project packages for this service */
-  packages: ServicePackage[];
-  /** Recurring subscription plans for this service */
-  plans: SubscriptionPlan[];
-}
-
-/**
- * Service detail query result (for React Query)
- */
-export interface ServiceDetailQueryResult {
-  service: ServiceWithContent | null;
-  packages: ServicePackage[];
-  plans: SubscriptionPlan[];
-}
-
-// ============================================================================
-// UI Component Props Types
-// ============================================================================
-
-/**
- * Props for PricingCard component
- */
-export interface PricingCardProps {
-  /** Package or plan data */
-  item: ServicePackage | SubscriptionPlan;
-  /** Whether this is a one-time package (true) or subscription (false) */
-  isPackage: boolean;
-  /** Click handler for selection */
-  onSelect: (item: ServicePackage | SubscriptionPlan) => void;
-}
-
-/**
- * Props for ServiceHero component
- */
-export interface ServiceHeroProps {
-  /** Service title */
-  title: string;
-  /** Service description (markdown) */
-  description: string;
-  /** Hero image URL */
-  image_url: string | null;
-  /** Service category */
-  category: string | null;
-  /** Service tags */
-  tags: string[] | null;
-}
-
-/**
- * Props for ProcessTimeline component
- */
-export interface ProcessTimelineProps {
-  /** Process steps to display */
-  steps: ProcessStep[];
-}
-
-/**
- * Props for DeliverablesGrid component
- */
-export interface DeliverablesGridProps {
-  /** Deliverables to display */
-  deliverables: Deliverable[];
-}
-
-/**
- * Props for FAQSection component
- */
-export interface FAQSectionProps {
-  /** FAQs to display */
-  faqs: FAQ[];
 }
 
 // ============================================================================
@@ -362,32 +263,9 @@ export interface AddToCartPayload {
   type: 'package' | 'plan';
 }
 
-// ============================================================================
-// Type Guards
-// ============================================================================
-
-/**
- * Type guard to check if item is ServicePackage
- */
-export function isServicePackage(item: ServicePackage | SubscriptionPlan): item is ServicePackage {
-  return !('billing_cycle' in item);
-}
-
 /**
  * Type guard to check if item is SubscriptionPlan
  */
 export function isSubscriptionPlan(item: ServicePackage | SubscriptionPlan): item is SubscriptionPlan {
   return 'billing_cycle' in item;
-}
-
-/**
- * Type guard to check if service has content data
- */
-export function hasContentData(service: ServiceWithContent): boolean {
-  return !!(
-    service.pricing_data?.length ||
-    service.deliverables?.length ||
-    service.process_steps?.length ||
-    service.faq?.length
-  );
 }

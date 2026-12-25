@@ -11,7 +11,7 @@ import { Input } from '@/components/ui/input';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { isValidHexColor, getContrastColor, copyToClipboard } from '@/lib/cms-utils';
 
-export interface ColorPickerProps {
+interface ColorPickerProps {
   value: string;
   onChange: (color: string) => void;
   presets?: string[];

@@ -11,7 +11,7 @@
 import type { Locale } from "@/lib/locale";
 import type { CaseStudy } from "./case-studies";
 
-export interface CaseStudyTranslation {
+interface CaseStudyTranslation {
   title: string;
   stageNote: string;
   role: string;

@@ -104,13 +104,3 @@ export function setUser(user: { id: string; email?: string; username?: string })
 export function clearUser() {
   Sentry.setUser(null);
 }
-
-// 커스텀 이벤트 추적
-export function trackEvent(eventName: string, data?: Record<string, unknown>) {
-  Sentry.captureMessage(eventName, {
-    level: "info",
-    contexts: {
-      event: data,
-    },
-  });
-}

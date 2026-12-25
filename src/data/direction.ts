@@ -13,7 +13,7 @@ import type { PostProduct } from "@/lib/site-content";
 export const DIRECTION_PATH = "/direction";
 export const LINKS_PATH = "/links";
 
-export interface DirectionProduct {
+interface DirectionProduct {
   id: PostProduct;
   name: string;
   path: string;

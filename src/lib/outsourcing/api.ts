@@ -66,7 +66,7 @@ export function recordUsage(via: "link" | "direct"): Promise<ApiState<undefined>
   });
 }
 
-export interface Health {
+interface Health {
   api_version: number;
   methods: string[];
 }

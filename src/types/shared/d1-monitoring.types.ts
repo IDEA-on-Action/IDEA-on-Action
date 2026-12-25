@@ -106,16 +106,6 @@ export interface D1Metrics {
 }
 
 // ============================================
-// API 응답
-// ============================================
-
-export interface D1MonitoringResponse {
-  success: boolean
-  data?: D1Metrics
-  error?: string
-}
-
-// ============================================
 // 유틸리티 함수
 // ============================================
 
@@ -139,22 +129,6 @@ export function formatDuration(ms: number): string {
   if (ms < 1) return `${(ms * 1000).toFixed(0)}μs`
   if (ms < 1000) return `${ms.toFixed(1)}ms`
   return `${(ms / 1000).toFixed(2)}s`
-}
-
-/**
- * 상태에 따른 색상 클래스 반환
- */
-export function getStatusColor(status: D1HealthStatus): string {
-  switch (status) {
-    case 'healthy':
-      return 'text-green-500'
-    case 'degraded':
-      return 'text-yellow-500'
-    case 'unhealthy':
-      return 'text-red-500'
-    default:
-      return 'text-gray-500'
-  }
 }
 
 /**

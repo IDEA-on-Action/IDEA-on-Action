@@ -47,78 +47,6 @@ export interface EditorConfig {
 }
 
 /**
- * Toolbar button configuration
- */
-export interface ToolbarButton {
-  /** Unique identifier */
-  id: string
-  /** Display label */
-  label: string
-  /** Icon component or name */
-  icon: React.ComponentType<{ className?: string }>
-  /** Action to perform when clicked */
-  action: (editor: Editor) => void
-  /** Check if button should be active */
-  isActive?: (editor: Editor) => boolean
-  /** Check if button should be disabled */
-  isDisabled?: (editor: Editor) => boolean
-  /** Tooltip text */
-  tooltip?: string
-  /** Keyboard shortcut */
-  shortcut?: string
-}
-
-/**
- * Toolbar group - groups related buttons
- */
-export interface ToolbarGroup {
-  /** Group identifier */
-  id: string
-  /** Buttons in this group */
-  buttons: ToolbarButton[]
-}
-
-/**
- * Link insert dialog data
- */
-export interface LinkData {
-  /** URL */
-  href: string
-  /** Link text */
-  text?: string
-  /** Open in new tab */
-  target?: '_blank' | '_self'
-  /** Rel attribute */
-  rel?: string
-}
-
-/**
- * Image insert dialog data
- */
-export interface ImageData {
-  /** Image URL */
-  src: string
-  /** Alt text */
-  alt?: string
-  /** Image title */
-  title?: string
-  /** Width */
-  width?: number
-  /** Height */
-  height?: number
-}
-
-/**
- * Code block options
- */
-export interface CodeBlockData {
-  /** Programming language */
-  language?: string
-  /** Code content */
-  content: string
-}
-
-/**
  * Rich text editor props
  */
 export interface RichTextEditorProps {
@@ -156,32 +84,6 @@ export interface EditorToolbarProps {
   onModeChange?: (mode: EditorMode) => void
   /** Show mode toggle button */
   showModeToggle?: boolean
-  /** Disabled state */
-  disabled?: boolean
-  /** Custom class name */
-  className?: string
-}
-
-/**
- * Markdown toggle props
- */
-export interface MarkdownToggleProps {
-  /** Current mode */
-  mode: EditorMode
-  /** Mode change handler */
-  onModeChange: (mode: EditorMode) => void
-  /** Disabled state */
-  disabled?: boolean
-  /** Custom class name */
-  className?: string
-}
-
-/**
- * Editor menu bar props
- */
-export interface EditorMenuBarProps {
-  /** Tiptap editor instance */
-  editor: Editor | null
   /** Disabled state */
   disabled?: boolean
   /** Custom class name */
@@ -260,8 +162,6 @@ export const SUPPORTED_LANGUAGES = [
   'dockerfile',
   'graphql',
 ] as const
-
-export type SupportedLanguage = typeof SUPPORTED_LANGUAGES[number]
 
 /**
  * Default editor configuration

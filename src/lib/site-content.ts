@@ -10,10 +10,10 @@
 import { type PublicBlogPost, DEFAULT_BLOG_AUTHOR } from './blog-public'
 
 /** 에이전트가 검사를 통과하면 승인 없이 공개해도 되는 분류 (2026-12-25 대표 결정) */
-export const AUTO_PUBLISH_CATEGORIES = ['기술 동향', '개발 소식'] as const
+const AUTO_PUBLISH_CATEGORIES = ['기술 동향', '개발 소식'] as const
 
 /** 저장소 글에 쓰는 분류. 새 분류는 여기에 더한 뒤 쓴다 */
-export const POST_CATEGORIES = [...AUTO_PUBLISH_CATEGORIES, '운영 기록', '제품 설계', '개념 설명', '검증'] as const
+const POST_CATEGORIES = [...AUTO_PUBLISH_CATEGORIES, '운영 기록', '제품 설계', '개념 설명', '검증'] as const
 
 export const POST_PRODUCTS = ['fde-platform', 'ardp', 'ai-operating-partner'] as const
 export type PostProduct = (typeof POST_PRODUCTS)[number]
@@ -178,7 +178,7 @@ export function mergePosts(sitePosts: PublicBlogPost[], apiPosts: PublicBlogPost
 }
 
 /** 게시물 ID(예: 202652-LI-01)의 채널 코드 */
-export const SOCIAL_CHANNELS: Record<string, { source: string; label: string }> = {
+const SOCIAL_CHANNELS: Record<string, { source: string; label: string }> = {
   LI: { source: 'linkedin', label: '링크드인' },
   LP: { source: 'linkedin-page', label: '링크드인 회사 페이지' },
   IG: { source: 'instagram', label: '인스타그램' },

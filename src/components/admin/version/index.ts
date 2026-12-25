@@ -7,7 +7,4 @@
 
 export { AutoSaveIndicator } from './AutoSaveIndicator';
 export { VersionHistory } from './VersionHistory';
-export { VersionItem } from './VersionItem';
-export { VersionDiff } from './VersionDiff';
-export { VersionRestoreDialog } from './VersionRestoreDialog';
 export { VersionCompareDialog } from './VersionCompareDialog';
