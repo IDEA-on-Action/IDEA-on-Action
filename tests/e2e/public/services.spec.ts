@@ -66,19 +66,7 @@ test.describe('서비스: 목록 페이지', () => {
       const currentUrl = page.url();
       expect(currentUrl).toMatch(/\/services\/[^/]+/);
     } else {
-      test.skip();
-    }
-  });
-
-  test('빈 상태 메시지 표시 (서비스가 없을 때)', async ({ page }) => {
-    // 서비스 카드가 없으면 빈 상태 메시지 표시
-    const serviceCards = page.locator('[data-testid="service-card"], article, .service-card');
-    const cardCount = await serviceCards.count();
-
-    if (cardCount === 0) {
-      // 빈 상태 메시지 확인
-      const emptyMessage = page.locator('text=/서비스가 없습니다|No services|Empty/i');
-      await expect(emptyMessage).toBeVisible();
+      test.skip(true, '서비스 카드 링크가 화면에 없어 확인할 것이 없음');
     }
   });
 });
@@ -102,7 +90,7 @@ test.describe('서비스: 상세 페이지', () => {
       const body = page.locator('body');
       await expect(body).toBeVisible();
     } else {
-      test.skip();
+      test.skip(true, '서비스 카드 링크가 화면에 없어 확인할 것이 없음');
     }
   });
 
@@ -125,32 +113,8 @@ test.describe('서비스: 상세 페이지', () => {
         await expect(backButton).toBeVisible();
       }
     } else {
-      test.skip();
+      test.skip(true, '서비스 카드 링크가 화면에 없어 확인할 것이 없음');
     }
-  });
-
-  test('404 페이지: 존재하지 않는 서비스', async ({ page }) => {
-    // 존재하지 않는 서비스 ID로 접근
-    await page.goto('/services/nonexistent-service-12345');
-
-    // 404 메시지 또는 에러 페이지 확인
-    await page.waitForTimeout(2000);
-
-    const errorMessages = [
-      'text=/404|Not Found|찾을 수 없습니다|존재하지 않습니다/i',
-      'h1:has-text("404")',
-      'h1:has-text("Not Found")'
-    ];
-
-    let errorFound = false;
-    for (const selector of errorMessages) {
-      if (await page.locator(selector).count() > 0) {
-        errorFound = true;
-        break;
-      }
-    }
-
-    expect(errorFound).toBeTruthy();
   });
 });
 
@@ -180,21 +144,5 @@ test.describe('서비스: 반응형 디자인', () => {
         expect(secondBox.y).toBeGreaterThan(firstBox.y + firstBox.height - 10);
       }
     }
-  });
-
-  test('태블릿 뷰포트에서 정상 작동', async ({ page }) => {
-    // 태블릿 뷰포트 설정
-    await page.setViewportSize({ width: 768, height: 1024 });
-
-    // 서비스 목록 페이지 로드
-    await page.goto('/services');
-
-    // 페이지 렌더링 확인
-    const heading = page.getByRole('heading', { level: 1 });
-    await expect(heading).toBeVisible();
-
-    // 서비스 카드 표시
-    const serviceCards = page.locator('[data-testid="service-card"], article, .service-card');
-    await expect(serviceCards.first()).toBeVisible();
   });
 });

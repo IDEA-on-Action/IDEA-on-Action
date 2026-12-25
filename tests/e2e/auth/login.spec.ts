@@ -140,8 +140,7 @@ test.describe('인증: 로그아웃', () => {
         await expect(page.getByRole('link', { name: /로그인|Login/i })).toBeVisible();
       }
     } else {
-      // 이미 로그아웃 상태
-      test.skip();
+      test.skip(true, '로그아웃 버튼이 없는 상태(이미 로그아웃됨)라 확인할 것이 없음');
     }
   });
 });
