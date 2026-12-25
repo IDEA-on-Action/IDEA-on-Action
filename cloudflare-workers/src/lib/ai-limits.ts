@@ -38,3 +38,16 @@ export function nextKstMidnight(nowMs: number): number {
   const midnightKstAsUtc = Date.UTC(kst.getUTCFullYear(), kst.getUTCMonth(), kst.getUTCDate() + 1);
   return midnightKstAsUtc - KST_OFFSET_MS;
 }
+
+/**
+ * 응답 길이 상한(max_tokens)에 걸려 텍스트 없이 끝난 응답인가.
+ * thinking 분량도 max_tokens 에 들어가므로, 상한을 thinking 에 다 쓰면 텍스트가 비어 온다.
+ * 이때 빈 답변을 성공으로 돌려주지 않고 오류로 알린다.
+ */
+export function isTruncatedEmpty(text: string, stopReason: string | null | undefined): boolean {
+  return stopReason === 'max_tokens' && text.trim() === '';
+}
+
+export const TRUNCATED_EMPTY_ERROR_CODE = 'output_truncated';
+export const TRUNCATED_EMPTY_MESSAGE =
+  '응답이 길이 제한에 걸려 내용 없이 끝났습니다. 질문을 나누거나 짧게 바꿔 다시 시도해 주세요.';
