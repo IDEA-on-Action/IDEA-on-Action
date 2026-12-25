@@ -93,6 +93,8 @@ const CaseStudies = lazy(() => import("./pages/CaseStudies"));
 const CaseStudyDetail = lazy(() => import("./pages/CaseStudyDetail"));
 const InquiryRoute = lazy(() => import("./pages/connect/InquiryRoute"));
 const AdminProductInquiries = lazy(() => import("./pages/admin/AdminProductInquiries"));
+const Direction = lazy(() => import("./pages/Direction"));
+const Links = lazy(() => import("./pages/Links"));
 const AiOperatingPartnerPage = lazy(() => import("./pages/services-platform/AiOperatingPartnerPage"));
 const ArdpPage = lazy(() => import("./pages/services-platform/ArdpPage"));
 const FdePlatformPage = lazy(() => import("./pages/services-platform/FdePlatformPage"));
@@ -201,6 +203,9 @@ const App = () => (
                 <Route path="/blog" element={<Blog />} />
                 <Route path="/blog/:slug" element={<BlogPost />} />
                 <Route path="/about" element={<About />} />
+                <Route path="/direction" element={<Direction />} />
+                {/* SNS 에서 들어오는 안내 화면. 짧은 주소 /s/<게시물 ID> 는 functions/s 가 처리한다 */}
+                <Route path="/links" element={<Links />} />
                 <Route path="/connect/inquiry" element={<InquiryRoute />} />
 
                 {/* 법적 고지 */}

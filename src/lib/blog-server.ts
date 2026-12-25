@@ -81,10 +81,24 @@ function inlineMarkdown(raw: string): string {
   return out + escapeHtml(raw.slice(last))
 }
 
+const tableCells = (row: string): string[] =>
+  row.trim().replace(/^\||\|$/g, '').split('|').map((cell) => cell.trim())
+
+/** 표의 첫 줄인지 본다: `|` 로 시작하고 다음 줄이 구분선(|---|---|)이다 */
+function isTableStart(lines: string[], index: number): boolean {
+  return lines[index].trim().startsWith('|') && /^\|(?:\s*:?-{3,}:?\s*\|)+$/.test((lines[index + 1] ?? '').trim())
+}
+
+function renderTable(header: string, rows: string[]): string {
+  const line = (row: string, tag: 'th' | 'td') =>
+    `<tr>${tableCells(row).map((cell) => `<${tag}>${inlineMarkdown(cell)}</${tag}>`).join('')}</tr>`
+  return `<table><thead>${line(header, 'th')}</thead><tbody>${rows.map((row) => line(row, 'td')).join('')}</tbody></table>`
+}
+
 /**
  * Markdown 본문을 검색 엔진이 읽을 수 있는 단순한 HTML 로 바꾼다.
  *
- * 화면이 뜨면 React 가 같은 글을 다시 그리므로, 여기서는 제목, 문단, 목록, 인용, 코드만 다룬다.
+ * 화면이 뜨면 React 가 같은 글을 다시 그리므로, 여기서는 제목, 문단, 목록, 표, 인용, 코드만 다룬다.
  * 본문에 적힌 HTML 태그는 실행되지 않게 모두 글자로 바꾼다.
  */
 export function markdownToHtml(markdown: string): string {
@@ -103,7 +117,8 @@ export function markdownToHtml(markdown: string): string {
     list = null
   }
 
-  for (const line of lines) {
+  for (let index = 0; index < lines.length; index += 1) {
+    const line = lines[index]
     if (code) {
       if (/^\s*```/.test(line)) {
         out.push(`<pre><code>${escapeHtml(code.join('\n'))}</code></pre>`)
@@ -145,6 +160,14 @@ export function markdownToHtml(markdown: string): string {
       continue
     }
     flushList()
+    if (isTableStart(lines, index)) {
+      flushParagraph()
+      let end = index + 2
+      while (end < lines.length && lines[end].trim().startsWith('|')) end += 1
+      out.push(renderTable(lines[index], lines.slice(index + 2, end)))
+      index = end - 1
+      continue
+    }
     if (trimmed.startsWith('>')) {
       flushParagraph()
       out.push(`<blockquote>${inlineMarkdown(trimmed.replace(/^>\s?/, ''))}</blockquote>`)
@@ -294,18 +317,24 @@ export function buildRssXml(posts: PublicBlogPost[], siteUrl: string = SITE_URL)
 /**
  * 빌드할 때 만든 사이트맵에 지금 공개된 글 주소를 넣는다.
  * 빌드 때 들어간 글 주소(/blog/...)는 지우고 현재 목록으로 바꾼다. 글 목록(/blog) 주소는 그대로 둔다.
+ * 현재 목록이 일부뿐이면 keepBuiltPosts 로, 목록에 없는 글의 주소를 남긴다.
  * 사이트맵 모양을 읽지 못하면 원문을 그대로 돌려준다.
  */
-export function mergeSitemap(staticXml: string, posts: PublicBlogPost[], siteUrl: string = SITE_URL): string {
+export function mergeSitemap(
+  staticXml: string,
+  posts: PublicBlogPost[],
+  { siteUrl = SITE_URL, keepBuiltPosts = false }: { siteUrl?: string; keepBuiltPosts?: boolean } = {},
+): string {
   const closing = staticXml.lastIndexOf('</urlset>')
   if (closing < 0) return staticXml
 
   const blogPrefix = `${siteUrl}/blog/`
+  const current = new Set(posts.map((post) => escapeHtml(postUrl(post.slug, siteUrl))))
   const head = staticXml
     .slice(0, closing)
     .replace(/\s*<url>(?:(?!<\/url>)[\s\S])*?<\/url>/g, (block) => {
       const loc = /<loc>([^<]*)<\/loc>/.exec(block)?.[1]?.trim() ?? ''
-      return loc.startsWith(blogPrefix) ? '' : block
+      return current.has(loc) || (loc.startsWith(blogPrefix) && !keepBuiltPosts) ? '' : block
     })
     .replace(/\s+$/, '')
 

@@ -1,19 +1,26 @@
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { HelmetProvider } from 'react-helmet-async'
 import Blog from '@/pages/Blog'
 import BlogPost from '@/pages/BlogPost'
+import type { SitePost } from '@/lib/site-content'
 
 const state = vi.hoisted(() => ({
   list: [] as unknown[],
   listError: false,
   post: null as unknown,
+  sitePosts: [] as SitePost[],
 }))
 
 vi.mock('@/hooks/cms/useBlogPosts', () => ({
   useBlogPosts: () => ({ data: state.list, isLoading: false, isError: state.listError }),
   useBlogPostBySlug: () => ({ data: state.post, isLoading: false }),
+}))
+
+vi.mock('@/lib/site-posts', () => ({
+  getSitePosts: () => state.sitePosts,
+  getSitePost: (slug: string) => state.sitePosts.find((item) => item.slug === slug) ?? null,
 }))
 
 vi.mock('@/components/Header', () => ({ default: () => <header>Mock Header</header> }))
@@ -34,6 +41,22 @@ const post = {
   tags: [{ id: 't1', name: 'AI' }],
 }
 
+const sitePost: SitePost = {
+  id: 'site-repo-post',
+  slug: 'repo-post',
+  title: '저장소 글',
+  excerpt: '저장소 글 요약',
+  content: '저장소 글 본문입니다.',
+  featuredImage: null,
+  publishedAt: '2026-12-02T00:00:00.000Z',
+  updatedAt: '2026-12-02T00:00:00.000Z',
+  categoryName: '기술 동향',
+  tags: [],
+  authorName: '생각과행동',
+  product: 'ardp',
+  sources: [],
+}
+
 const renderAt = (url: string) =>
   render(
     <HelmetProvider>
@@ -51,6 +74,7 @@ describe('블로그 목록', () => {
     state.list = []
     state.listError = false
     state.post = null
+    state.sitePosts = []
   })
 
   it('게시한 글이 없으면 안내 문구를 보여 준다', () => {
@@ -76,9 +100,33 @@ describe('블로그 목록', () => {
   })
 })
 
+describe('저장소 글', () => {
+  beforeEach(() => {
+    state.list = []
+    state.listError = true
+    state.post = null
+    state.sitePosts = [sitePost, { ...sitePost, id: 'site-other', slug: 'other', title: '다른 글', categoryName: '검증' }]
+  })
+
+  it('글 관리 API 를 읽지 못해도 목록에 보이고 분류로 고를 수 있다', () => {
+    renderAt('/blog?category=기술 동향')
+    expect(screen.queryByText(/글을 불러오지 못했습니다/)).not.toBeInTheDocument()
+    expect(screen.getAllByTestId('blog-card')).toHaveLength(1)
+    fireEvent.click(screen.getByRole('button', { name: '전체' }))
+    expect(screen.getAllByTestId('blog-card')).toHaveLength(2)
+  })
+
+  it('본문과 관련 제품 링크를 보여 준다', () => {
+    renderAt('/blog/repo-post')
+    expect(screen.getByText('저장소 글 본문입니다.')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: '관련 제품 보기' })).toHaveAttribute('href', '/services/ardp')
+  })
+})
+
 describe('블로그 글', () => {
   beforeEach(() => {
     state.post = null
+    state.sitePosts = []
   })
 
   it('게시한 글의 제목과 본문을 보여 준다', () => {

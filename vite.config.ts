@@ -3,6 +3,7 @@ import react from "@vitejs/plugin-react-swc";
 import path from "path";
 import { componentTagger } from "lovable-tagger";
 import { VitePWA } from "vite-plugin-pwa";
+import { siteContentPlugin } from "./scripts/build/site-content-plugin";
 
 // https://vitejs.dev/config/
 // Force build cache invalidation - 2025-11-16
@@ -13,6 +14,7 @@ export default defineConfig(({ mode }) => ({
   },
   plugins: [
     react(),
+    siteContentPlugin(),
     mode === "development" && componentTagger(),
     VitePWA({
       registerType: "autoUpdate",
@@ -109,7 +111,7 @@ export default defineConfig(({ mode }) => ({
 
         // Offline fallback configuration
         navigateFallback: "/index.html",
-        navigateFallbackDenylist: [/^\/api/, /^\/auth/, /^\/rss\.xml$/, /^\/sitemap\.xml$/],
+        navigateFallbackDenylist: [/^\/api/, /^\/auth/, /^\/rss\.xml$/, /^\/sitemap\.xml$/, /^\/s\//],
 
         // Exclude admin pages and lazy-loaded components from precache
         // Phase 3: PWA Precache 최적화 - 번들 크기 목표 < 600 KB

@@ -95,6 +95,8 @@ async function generateSitemap() {
     { url: '/services/ardp', changefreq: 'monthly', priority: '0.9' },
     { url: '/blog', changefreq: 'weekly', priority: '0.7' },
     { url: '/about', changefreq: 'monthly', priority: '0.6' },
+    { url: '/direction', changefreq: 'weekly', priority: '0.7' },
+    { url: '/links', changefreq: 'weekly', priority: '0.5' },
     { url: '/connect/inquiry', changefreq: 'monthly', priority: '0.8' },
     { url: '/terms', changefreq: 'yearly', priority: '0.3' },
     { url: '/privacy', changefreq: 'yearly', priority: '0.3' },

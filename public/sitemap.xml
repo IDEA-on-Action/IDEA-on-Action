@@ -64,6 +64,16 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://www.ideaonaction.ai/direction</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.ideaonaction.ai/links</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
     <loc>https://www.ideaonaction.ai/connect/inquiry</loc>
     <xhtml:link rel="alternate" hreflang="ko" href="https://www.ideaonaction.ai/connect/inquiry"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ideaonaction.ai/en/connect/inquiry"/>

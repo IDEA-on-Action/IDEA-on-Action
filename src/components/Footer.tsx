@@ -3,6 +3,7 @@ import { Link, useLocation } from "react-router-dom";
 import logoSymbol from "@/assets/logo-symbol.webp";
 import { useSiteText } from "@/lib/site-text";
 import { features } from "@/config/features";
+import { DIRECTION_PATH, LINKS_PATH } from "@/data/direction";
 import { ARDP_PATH } from "@/data/products/ardp";
 import { FDE_PLATFORM_PATH } from "@/data/products/fde-platform";
 import { AI_OPERATING_PARTNER_PATH } from "@/data/services/ai-operating-partner";
@@ -59,7 +60,7 @@ const SOCIAL_LINKS: SocialLink[] = [
   }
 ];
 
-// ARDP 와 AI 운영 파트너는 소개 페이지가 한국어 화면만 있어서 한국어 화면에서만 보인다
+// ARDP, AI 운영 파트너, 진행 방향, 채널 안내는 한국어 화면만 있어서 한국어 화면에서만 보인다
 const getFooterSections = (locale: string): FooterSection[] => [
   {
     title: "제품·서비스",
@@ -78,9 +79,11 @@ const getFooterSections = (locale: string): FooterSection[] => [
     title: "회사",
     links: [
       { label: "회사 소개", href: "/about" },
+      ...(locale === "ko" ? [{ label: "비전과 진행 방향", href: DIRECTION_PATH }] : []),
       { label: "블로그", href: "/blog" },
       // RSS 는 화면이 아니라 서버가 만드는 문서라서 바깥 링크로 연다
       { label: "블로그 RSS", href: "/rss.xml", isExternal: true },
+      ...(locale === "ko" ? [{ label: "채널 안내", href: LINKS_PATH }] : []),
       { label: "문의하기", href: "/connect/inquiry" },
       {
         label: "GitHub",

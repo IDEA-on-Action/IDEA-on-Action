@@ -149,6 +149,9 @@ export default {
   },
   plugins: [
     // eslint-disable-next-line @typescript-eslint/no-require-imports
-    require("tailwindcss-animate")
+    require("tailwindcss-animate"),
+    // 블로그 본문과 약관 화면의 prose 클래스에 서식을 준다
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    require("@tailwindcss/typography"),
   ],
 } satisfies Config;
