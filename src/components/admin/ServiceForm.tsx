@@ -3,7 +3,7 @@
  *
  * 서비스 등록/수정 폼
  * - React Hook Form + Zod 검증
- * - 이미지 업로드 (Supabase Storage)
+ * - 이미지 업로드 (R2 저장소, storageApi)
  * - 동적 필드 (features, metrics)
  */
 
