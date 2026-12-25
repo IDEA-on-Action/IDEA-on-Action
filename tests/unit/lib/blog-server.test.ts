@@ -48,7 +48,7 @@ describe('markdownToHtml', () => {
   // 만든 HTML 을 브라우저처럼 읽어, 허용한 태그와 속성만 남았는지 본다
   const ALLOWED: Record<string, string[]> = {
     p: [], h2: [], h3: [], h4: [], h5: [], h6: [], ul: [], ol: [], li: [], blockquote: [],
-    pre: [], code: [], strong: [], a: ['href'], img: ['src', 'alt', 'loading'],
+    pre: [], code: [], strong: [], table: [], thead: [], tbody: [], tr: [], th: [], td: [], a: ['href'], img: ['src', 'alt', 'loading'],
   }
   const unexpected = (html: string): string[] => {
     const root = document.createElement('div')
@@ -79,6 +79,7 @@ describe('markdownToHtml', () => {
       '![a**](https://x/) **b](https://y/onerror=alert//)',
       '`[a](https://x/`) b](https://y/onerror=alert//)',
       '**[a](https://x/**) b](https://y/onerror=alert//)',
+      '| <img src=x onerror=alert(1)> | [a](javascript:alert) |\n|---|---|\n| **b** | `c` |',
     ]
     for (const md of inputs) {
       expect(unexpected(markdownToHtml(md)), md).toEqual([])
@@ -93,6 +94,13 @@ describe('markdownToHtml', () => {
     expect(markdownToHtml('[**굵게** `코드`](/blog)')).toBe('<p><a href="/blog"><strong>굵게</strong> <code>코드</code></a></p>')
     expect(markdownToHtml('**[링크](/a)**')).toBe('<p><strong><a href="/a">링크</a></strong></p>')
     expect(markdownToHtml('`[글자](/a) **그대로**`')).toBe('<p><code>[글자](/a) **그대로**</code></p>')
+  })
+
+  it('표를 바꾸고, 구분선이 없으면 문단으로 둔다', () => {
+    expect(markdownToHtml('| 가 | 나 |\n|---|:---:|\n| **1** | 2 |\n\n뒤 문단')).toMatch(
+      /<table><thead><tr><th>가<\/th><th>나<\/th><\/tr><\/thead><tbody><tr><td><strong>1<\/strong><\/td><td>2<\/td><\/tr><\/tbody><\/table>\s*<p>뒤 문단<\/p>/,
+    )
+    expect(markdownToHtml('| 표가 아닌 줄')).toBe('<p>| 표가 아닌 줄</p>')
   })
 
   it('코드 구역 안은 바꾸지 않고 글자로만 넣는다', () => {

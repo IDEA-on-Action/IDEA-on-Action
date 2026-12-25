@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { Suspense, lazy, useEffect } from "react";
 import { Helmet } from "react-helmet-async";
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
@@ -19,13 +19,15 @@ import { analytics } from "@/lib/analytics";
 import { generateOrganizationSchema, generateWebSiteSchema, injectJsonLd } from "@/lib/json-ld";
 import { useSiteText } from "@/lib/site-text";
 
+const LatestPosts = lazy(() => import("@/components/home/LatestPosts"));
+
 // 홈에 보여 주는 수행 사례 수
 const HOME_CASE_COUNT = 3;
 
 /**
  * 홈
  *
- * 두 축(FDE Platform, AI 운영 파트너) 소개, 수행 사례 일부, 문의 안내로 구성한다.
+ * 두 축(FDE Platform, AI 운영 파트너) 소개, 수행 사례 일부, 최근 소식, 문의 안내로 구성한다.
  */
 const Index = () => {
   const { tx, locale } = useSiteText();
@@ -120,8 +122,15 @@ const Index = () => {
           </div>
         </section>
 
+        {/* 최근 소식: 글이 한국어만 있어서 한국어 화면에서만 보인다 */}
+        {locale === "ko" && (
+          <Suspense fallback={null}>
+            <LatestPosts />
+          </Suspense>
+        )}
+
         {/* 문의 안내 */}
-        <section className="py-20 px-4" aria-labelledby="home-inquiry-title">
+        <section className="py-20 px-4 bg-muted/30" aria-labelledby="home-inquiry-title">
           <div className="container mx-auto max-w-3xl text-center space-y-6">
             <h2 id="home-inquiry-title" className="text-3xl md:text-4xl font-bold">
               {tx("문의하기")}

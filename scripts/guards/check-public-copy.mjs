@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * 공개 문구 검사 (FDE Platform 소개 페이지)
+ * 공개 문구 검사 (제품 소개, 진행 방향, 채널 안내 페이지와 저장소 글)
  *
  * 검사 항목
  *   1. 긴 줄표(U+2014, U+2015)가 공개 문구에 없는지
@@ -36,9 +36,26 @@ export const TARGET_FILES = [
   'src/pages/services-platform/ArdpPage.tsx',
   'src/data/services/ai-operating-partner.ts',
   'src/pages/services-platform/AiOperatingPartnerPage.tsx',
+  'src/data/direction.ts',
+  'src/pages/Direction.tsx',
+  'src/pages/Links.tsx',
+  'src/components/home/LatestPosts.tsx',
+  'content/social.json',
 ];
 
+/** 저장소 글이 있는 폴더. 글은 파일 목록에 더하지 않아도 검사한다. */
+const POSTS_DIR = 'content/posts';
+
+function listPosts() {
+  return fs.readdirSync(path.join(ROOT, POSTS_DIR)).filter((name) => name.endsWith('.md')).map((name) => `${POSTS_DIR}/${name}`);
+}
+
 const LONG_DASHES = ['—', '―'];
+
+/** 글(md)은 빈 줄이 아닌 모든 줄을, 그 밖의 파일은 문자열과 JSX 글자를 검사 대상 문구로 삼는다. */
+function textsOf(file, source) {
+  return file.endsWith('.md') ? source.split('\n').filter((line) => line.trim()) : extractTexts(source);
+}
 
 /** 소스 파일에서 문자열 리터럴과 JSX 글자를 뽑아 검사 대상 문구로 삼는다. */
 export function extractTexts(source) {
@@ -109,16 +126,16 @@ function summarize(lines, env) {
   }
 }
 
-export function run({ argv = [], env = {}, readFile = (file) => fs.readFileSync(path.join(ROOT, file), 'utf-8') } = {}) {
+export function run({ argv = [], env = {}, readFile = (file) => fs.readFileSync(path.join(ROOT, file), 'utf-8'), files = [...TARGET_FILES, ...listPosts()] } = {}) {
   const strict = argv.includes('--strict');
   const lines = [];
-  const texts = TARGET_FILES.flatMap((file) => extractTexts(readFile(file)));
+  const texts = files.flatMap((file) => textsOf(file, readFile(file)));
 
   if (texts.length === 0) {
     lines.push('미측정: 검사 대상 문구가 0건입니다. 검사 대상 파일 목록을 확인해야 합니다.');
     return { code: 2, lines };
   }
-  lines.push(`검사 대상 문구: ${texts.length}건 (${TARGET_FILES.join(', ')})`);
+  lines.push(`검사 대상 문구: ${texts.length}건 (${files.join(', ')})`);
 
   let code = 0;
 

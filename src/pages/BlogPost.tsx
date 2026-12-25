@@ -1,7 +1,7 @@
 /**
  * 블로그 글
  *
- * 사이트의 글 관리 기능으로 게시한 글 한 건을 보여 준다.
+ * 저장소 글이나 글 관리 기능으로 게시한 글 한 건을 보여 준다.
  * 게시 상태가 아닌 글과 없는 주소는 「글을 찾을 수 없습니다」 화면으로 처리한다.
  */
 
@@ -18,15 +18,20 @@ import { MarkdownRenderer } from '@/components/blog/MarkdownRenderer'
 import { devError } from '@/lib/errors'
 import { generateArticleSchema, injectJsonLd } from '@/lib/json-ld'
 import { formatBlogDate, toPublicBlogPost } from '@/lib/blog-public'
+import { getSitePost } from '@/lib/site-posts'
+import { directionProducts } from '@/data/direction'
+import { features } from '@/config/features'
 import { toast } from 'sonner'
 import { useSiteText } from '@/lib/site-text'
 
 export default function BlogPost() {
   const { slug } = useParams<{ slug: string }>()
   const { tx } = useSiteText()
-  const { data, isLoading } = useBlogPostBySlug(slug)
+  // 저장소 글이면 글 관리 API 를 부르지 않는다
+  const sitePost = getSitePost(slug)
+  const { data, isLoading } = useBlogPostBySlug(sitePost ? undefined : slug)
 
-  if (isLoading) {
+  if (!sitePost && isLoading) {
     return (
       <PageLayout>
         <LoadingState message={tx("글을 불러오는 중입니다.")} />
@@ -34,7 +39,7 @@ export default function BlogPost() {
     )
   }
 
-  const post = toPublicBlogPost(data)
+  const post = sitePost ?? toPublicBlogPost(data)
 
   if (!post) {
     return (
@@ -62,6 +67,9 @@ export default function BlogPost() {
 
   const pageUrl = `https://www.ideaonaction.ai/blog/${post.slug}`
   const description = post.excerpt || post.title
+  const product = directionProducts.find(
+    ({ id }) => id === sitePost?.product && (id !== 'fde-platform' || features.fdePlatform),
+  )
 
   const handleShare = async () => {
     if (navigator.share) {
@@ -121,10 +129,10 @@ export default function BlogPost() {
             <Badge variant="outline" className="mb-4">{post.categoryName}</Badge>
           )}
 
-          <h1 className="text-4xl md:text-5xl font-bold mb-4 leading-tight">{post.title}</h1>
+          <h1 className="text-4xl md:text-5xl font-bold mb-4 leading-tight break-keep">{post.title}</h1>
 
           {post.excerpt && (
-            <p className="text-xl text-muted-foreground mb-6">{post.excerpt}</p>
+            <p className="text-xl text-muted-foreground mb-6 break-keep">{post.excerpt}</p>
           )}
 
           <div className="flex flex-wrap items-center gap-4 text-sm text-muted-foreground mb-6">
@@ -167,8 +175,16 @@ export default function BlogPost() {
 
           <Separator className="my-8" />
 
-          <div className="text-center">
-            <Button asChild>
+          <div className="flex flex-wrap justify-center gap-3">
+            {product && (
+              <Button asChild>
+                <Link to={product.path}>{tx("관련 제품 보기")}</Link>
+              </Button>
+            )}
+            <Button asChild variant="outline">
+              <Link to="/connect/inquiry">{tx("문의하기")}</Link>
+            </Button>
+            <Button asChild variant="outline">
               <Link to="/blog">
                 <ArrowLeft className="w-4 h-4 mr-2" aria-hidden="true" />
                 {tx("블로그 목록으로")}

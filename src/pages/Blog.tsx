@@ -1,36 +1,47 @@
 /**
  * 블로그 목록
  *
- * 사이트의 글 관리 기능(/admin/blog, /api/v1/blog)으로 게시한 글을 보여 준다.
- * 게시 상태인 글만 내보낸다.
+ * 저장소 글(content/posts)과 글 관리 기능(/admin/blog)으로 게시한 글을 함께 보여 준다.
+ * 게시 상태인 글만 내보낸다. 분류는 주소의 category 값으로 고른다.
  */
 
 import { useMemo, useState } from 'react'
 import { Helmet } from 'react-helmet-async'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { Search } from 'lucide-react'
-import { useBlogPosts } from '@/hooks/cms/useBlogPosts'
+import { usePublicPosts } from '@/hooks/usePublicPosts'
+import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Badge } from '@/components/ui/badge'
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
 import Header from '@/components/Header'
 import Footer from '@/components/Footer'
-import { formatBlogDate, matchesBlogSearch, toPublicBlogPosts } from '@/lib/blog-public'
+import { formatBlogDate, matchesBlogSearch } from '@/lib/blog-public'
 import { useSiteText } from '@/lib/site-text'
-
-const BLOG_LIST_LIMIT = 100
 
 export default function Blog() {
   const { tx } = useSiteText()
   const [search, setSearch] = useState('')
 
-  const { data, isLoading, isError } = useBlogPosts({
-    filters: { status: 'published' },
-    limit: BLOG_LIST_LIMIT,
-  })
+  const [searchParams, setSearchParams] = useSearchParams()
+  const category = searchParams.get('category')
 
-  const posts = useMemo(() => toPublicBlogPosts(data), [data])
-  const visible = useMemo(() => posts.filter((post) => matchesBlogSearch(post, search)), [posts, search])
+  const { posts, isLoading, isError } = usePublicPosts()
+  const categories = useMemo(
+    () => [...new Set(posts.flatMap((post) => post.categoryName ?? []))],
+    [posts],
+  )
+  const visible = useMemo(
+    () => posts.filter((post) => (!category || post.categoryName === category) && matchesBlogSearch(post, search)),
+    [posts, category, search],
+  )
+
+  const selectCategory = (name: string | null) => {
+    const next = new URLSearchParams(searchParams)
+    if (name) next.set('category', name)
+    else next.delete('category')
+    setSearchParams(next, { replace: true })
+  }
 
   return (
     <>
@@ -58,8 +69,8 @@ export default function Blog() {
 
         {posts.length > 0 && (
           <section className="py-6 border-y bg-card/50">
-            <div className="container mx-auto px-4">
-              <div className="relative max-w-md">
+            <div className="container mx-auto px-4 flex flex-wrap items-center justify-between gap-4">
+              <div className="relative w-full max-w-md">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" aria-hidden="true" />
                 <Input
                   placeholder={tx("글 검색")}
@@ -69,20 +80,35 @@ export default function Blog() {
                   className="pl-10"
                 />
               </div>
+              {categories.length > 1 && (
+                <div className="flex flex-wrap gap-2" role="group" aria-label={tx("글 분류")}>
+                  {[null, ...categories].map((name) => (
+                    <Button
+                      key={name ?? 'all'}
+                      size="sm"
+                      variant={name === category ? 'secondary' : 'ghost'}
+                      aria-pressed={name === category}
+                      onClick={() => selectCategory(name)}
+                    >
+                      {name ?? tx("전체")}
+                    </Button>
+                  ))}
+                </div>
+              )}
             </div>
           </section>
         )}
 
         <section className="py-16">
           <div className="container mx-auto px-4">
-            {isLoading && (
+            {isLoading && posts.length === 0 && (
               <div className="text-center py-12" role="status">
                 <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-primary" aria-hidden="true"></div>
                 <p className="mt-4 text-muted-foreground">{tx("글을 불러오는 중입니다.")}</p>
               </div>
             )}
 
-            {!isLoading && isError && (
+            {!isLoading && isError && posts.length === 0 && (
               <div className="text-center py-12">
                 <p className="text-destructive">{tx("글을 불러오지 못했습니다. 잠시 뒤에 다시 시도해 주세요.")}</p>
               </div>
@@ -94,7 +120,7 @@ export default function Blog() {
               </div>
             )}
 
-            {!isLoading && !isError && posts.length > 0 && visible.length === 0 && (
+            {posts.length > 0 && visible.length === 0 && (
               <div className="text-center py-12">
                 <p className="text-muted-foreground">{tx("검색어에 맞는 글이 없습니다.")}</p>
               </div>

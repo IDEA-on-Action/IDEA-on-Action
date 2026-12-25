@@ -8,6 +8,8 @@
 export interface FunctionEnv {
   /** 글 관리 API 주소. 없으면 운영 주소를 쓴다 */
   WORKERS_API_URL?: string
+  /** 빌드 결과 파일. Pages 가 넣어 준다 */
+  ASSETS?: { fetch(input: URL | string): Promise<Response> }
 }
 
 export interface FunctionContext {

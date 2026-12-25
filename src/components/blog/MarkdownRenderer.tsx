@@ -20,7 +20,7 @@ export function MarkdownRenderer({ content, className }: MarkdownRendererProps) 
   return (
     <div
       className={cn(
-        'prose prose-slate dark:prose-invert max-w-none',
+        'prose prose-slate dark:prose-invert max-w-none break-keep',
         // Headings
         'prose-headings:font-bold prose-headings:tracking-tight',
         'prose-h1:text-4xl prose-h1:mt-8 prose-h1:mb-4',
@@ -29,8 +29,8 @@ export function MarkdownRenderer({ content, className }: MarkdownRendererProps) 
         // Paragraphs
         'prose-p:leading-7 prose-p:mb-4',
         // Links
-        'prose-a:text-primary prose-a:no-underline prose-a:font-medium',
-        'hover:prose-a:underline',
+        'prose-a:text-primary prose-a:underline prose-a:underline-offset-4 prose-a:font-medium',
+        'hover:prose-a:no-underline',
         // Lists
         'prose-ul:my-4 prose-ul:list-disc prose-ul:pl-6',
         'prose-ol:my-4 prose-ol:list-decimal prose-ol:pl-6',
