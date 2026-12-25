@@ -1,6 +1,5 @@
 /**
  * useNotifications Hook
- * @migration Supabase -> Cloudflare Workers (완전 마이그레이션 완료)
  *
  * 알림 관리 훅
  * - 알림 목록 조회

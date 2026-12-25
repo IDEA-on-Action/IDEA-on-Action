@@ -1,6 +1,5 @@
 /**
  * Generic CRUD Hook with React Query
- * @migration Supabase -> Cloudflare Workers (완전 마이그레이션 완료)
  *
  * Provides type-safe, reusable CRUD operations for any Cloudflare Workers API endpoint.
  *

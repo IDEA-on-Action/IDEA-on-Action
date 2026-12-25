@@ -1,6 +1,5 @@
 /**
  * Cloudflare Workers API 클라이언트
- * Supabase Edge Functions에서 마이그레이션
  */
 
 // API 엔드포인트 설정

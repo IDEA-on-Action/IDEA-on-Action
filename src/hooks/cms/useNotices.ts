@@ -4,7 +4,6 @@
  *
  * Provides CRUD operations for notices
  *
- * @migration Supabase → Cloudflare Workers (완전 마이그레이션 완료)
  */
 
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'

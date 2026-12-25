@@ -5,7 +5,7 @@
 
 import type { Database } from '../shared/database-schema.types'
 
-// Extract types from Supabase schema
+// DB 스키마 타입에서 가져온다
 export type BlogPost = Database['public']['Tables']['blog_posts']['Row']
 export type BlogPostInsert = Database['public']['Tables']['blog_posts']['Insert']
 export type BlogPostUpdate = Database['public']['Tables']['blog_posts']['Update']
