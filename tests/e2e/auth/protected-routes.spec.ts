@@ -33,8 +33,8 @@ test.describe('보호된 라우트 접근 제어', () => {
       expect(page.url()).toContain('/login')
     })
 
-    test('비로그인 시 /admin/users 접근 → /login 리다이렉트', async ({ page }) => {
-      await page.goto('/admin/users')
+    test('비로그인 시 /admin/roles 접근 → /login 리다이렉트', async ({ page }) => {
+      await page.goto('/admin/roles')
 
       // 로그인 페이지로 리다이렉트
       await page.waitForURL(/\/login/, { timeout: 10000 })
@@ -83,10 +83,10 @@ test.describe('보호된 라우트 접근 제어', () => {
       expect(isForbiddenOrHome).toBe(true)
     })
 
-    test('일반 사용자가 /admin/users 접근 → 접근 거부', async ({ page }) => {
+    test('일반 사용자가 /admin/roles 접근 → 접근 거부', async ({ page }) => {
       await loginAsRegularUser(page)
 
-      await page.goto('/admin/users')
+      await page.goto('/admin/roles')
       await page.waitForTimeout(2000)
 
       const currentUrl = page.url()
@@ -151,20 +151,6 @@ test.describe('보호된 라우트 접근 제어', () => {
       expect(onBlogPage || hasBlogContent).toBe(true)
     })
 
-    test('admin 역할이 /admin/users 접근 → 권한 없음 메시지', async ({ page }) => {
-      await loginAsAdmin(page)
-
-      await page.goto('/admin/users')
-      await page.waitForTimeout(2000)
-
-      // super_admin만 접근 가능하므로 권한 없음 표시
-      const accessDenied = await page.locator('text=권한이 없습니다').count()
-      const superAdminOnly = await page.locator('text=Super Admin만').count()
-      const forbidden = page.url().includes('/forbidden')
-
-      expect(accessDenied > 0 || superAdminOnly > 0 || forbidden).toBe(true)
-    })
-
     test('admin 역할이 /admin/roles 접근 → 권한 없음', async ({ page }) => {
       await loginAsAdmin(page)
 
@@ -194,22 +180,6 @@ test.describe('보호된 라우트 접근 제어', () => {
       expect(page.url()).toContain('/admin')
     })
 
-    test('super_admin 역할이 /admin/users 접근 → 관리자 관리 페이지 표시', async ({ page }) => {
-      await loginAsSuperAdmin(page)
-
-      await page.goto('/admin/users')
-      await page.waitForTimeout(2000)
-
-      // 관리자 관리 페이지 표시
-      const pageTitle = page.locator('h1:has-text("관리자 관리")')
-      const newAdminButton = page.locator('button:has-text("새 관리자")')
-
-      const hasTitle = await pageTitle.count() > 0
-      const hasButton = await newAdminButton.count() > 0
-
-      expect(hasTitle || hasButton || page.url().includes('/admin/users')).toBe(true)
-    })
-
     test('super_admin 역할이 /admin/roles 접근 → 역할 관리 페이지 표시', async ({ page }) => {
       await loginAsSuperAdmin(page)
 
@@ -227,7 +197,6 @@ test.describe('보호된 라우트 접근 제어', () => {
       const adminPages = [
         '/admin',
         '/admin/blog',
-        '/admin/users',
         '/admin/services',
         '/admin/portfolio',
       ]
@@ -239,20 +208,6 @@ test.describe('보호된 라우트 접근 제어', () => {
         // 각 페이지가 정상 로드됨 (리다이렉트 없음)
         expect(page.url()).toContain(pagePath.replace('/admin/', '/admin'))
       }
-    })
-
-    test('super_admin이 시스템 설정 페이지 접근', async ({ page }) => {
-      await loginAsSuperAdmin(page)
-
-      // 연동 관리
-      await page.goto('/admin/integrations')
-      await page.waitForTimeout(1000)
-
-      // 접근 가능
-      const isOnPage = page.url().includes('/admin/integrations')
-      const hasForbidden = await page.locator('text=권한').count() === 0
-
-      expect(isOnPage && hasForbidden).toBe(true)
     })
   })
 
@@ -282,9 +237,9 @@ test.describe('보호된 라우트 접근 제어', () => {
       await loginAsSuperAdmin(page)
 
       // 관리자 페이지 접근 확인
-      await page.goto('/admin/users')
+      await page.goto('/admin/roles')
       await page.waitForTimeout(1000)
-      expect(page.url()).toContain('/admin/users')
+      expect(page.url()).toContain('/admin/roles')
 
       // 로그아웃
       await logout(page)
@@ -338,7 +293,7 @@ test.describe('보호된 라우트 접근 제어', () => {
       await loginAsAdmin(page)
 
       // super_admin 전용 페이지 접근
-      await page.goto('/admin/users')
+      await page.goto('/admin/roles')
       await page.waitForTimeout(2000)
 
       // 에러 메시지 또는 리다이렉트
@@ -384,7 +339,7 @@ test.describe('보호된 라우트 접근 제어', () => {
 
       const startTime = Date.now()
 
-      await page.goto('/admin/users')
+      await page.goto('/admin/roles')
       await page.waitForSelector('h1', { timeout: 10000 })
 
       const endTime = Date.now()

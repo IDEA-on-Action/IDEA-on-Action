@@ -116,23 +116,9 @@ const AdminNotices = lazy(() => import("./pages/admin/AdminNotices"));
 const CreateNotice = lazy(() => import("./pages/admin/CreateNotice"));
 const EditNotice = lazy(() => import("./pages/admin/EditNotice"));
 const AdminRoles = lazy(() => import("./pages/admin/AdminRoles"));
-const AuditLogs = lazy(() => import("./pages/admin/AuditLogs"));
 const AdminOrders = lazy(() => import("./pages/admin/Orders"));
-const AdminRoadmap = lazy(() => import("./pages/admin/AdminRoadmap"));
 const AdminPortfolio = lazy(() => import("./pages/admin/AdminPortfolio"));
-const AdminLab = lazy(() => import("./pages/admin/AdminLab"));
-const AdminTeam = lazy(() => import("./pages/admin/AdminTeam"));
 const AdminBlogCategories = lazy(() => import("./pages/admin/AdminBlogCategories"));
-const AdminTags = lazy(() => import("./pages/admin/AdminTags"));
-const AdminUsers = lazy(() => import("./pages/admin/AdminUsers"));
-const AdminNewsletter = lazy(() => import("./pages/admin/AdminNewsletter"));
-const Analytics = lazy(() => import("./pages/admin/Analytics"));
-const Revenue = lazy(() => import("./pages/admin/Revenue"));
-const RealtimeDashboard = lazy(() => import("./pages/admin/RealtimeDashboard"));
-const AdminMedia = lazy(() => import("./pages/admin/AdminMedia"));
-const AdminIntegrations = lazy(() => import("./pages/admin/AdminIntegrations"));
-const CentralHubDashboard = lazy(() => import("./pages/admin/CentralHubDashboard"));
-const AdminPromptTemplates = lazy(() => import("./pages/admin/AdminPromptTemplates"));
 const D1Dashboard = lazy(() => import("./pages/admin/D1Dashboard"));
 const OutsourcingLayout = lazy(() => import("./pages/admin/outsourcing/OutsourcingLayout"));
 const OutsourcingActionLane = lazy(() => import("./pages/admin/outsourcing/ActionLane"));
@@ -282,25 +268,11 @@ const App = () => (
                   <Route path="notices/new" element={<CreateNotice />} />
                   <Route path="notices/:id/edit" element={<EditNotice />} />
                   <Route path="roles" element={<AdminRoles />} />
-                  <Route path="audit-logs" element={<AuditLogs />} />
                   <Route path="orders" element={<AdminOrders />} />
                   <Route path="blog/categories" element={<AdminBlogCategories />} />
-                  <Route path="prompt-templates" element={<AdminPromptTemplates />} />
-                  <Route path="lab" element={<AdminLab />} />
                   <Route path="portfolio" element={<AdminPortfolio />} />
-                  <Route path="roadmap" element={<AdminRoadmap />} />
-                  <Route path="tags" element={<AdminTags />} />
-                  <Route path="team" element={<AdminTeam />} />
-                  <Route path="users" element={<AdminUsers />} />
-                  <Route path="newsletter" element={<AdminNewsletter />} />
                   <Route path="product-inquiries" element={<AdminProductInquiries />} />
-                  <Route path="analytics" element={<Analytics />} />
-                  <Route path="revenue" element={<Revenue />} />
-                  <Route path="realtime" element={<RealtimeDashboard />} />
                   <Route path="d1" element={<D1Dashboard />} />
-                  <Route path="media" element={<AdminMedia />} />
-                  <Route path="integrations" element={<AdminIntegrations />} />
-                  <Route path="central-hub" element={<CentralHubDashboard />} />
                   {/* 외주 지원(위시켓, 크몽). 자료는 scout-worker 에 있고 /admin/outsourcing/api 로 읽는다 */}
                   <Route path="outsourcing" element={<OutsourcingLayout />}>
                     <Route index element={<OutsourcingActionLane />} />

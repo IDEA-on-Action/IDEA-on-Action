@@ -158,15 +158,12 @@ describe('AdminSidebar', () => {
       await waitFor(() => {
         expect(screen.getByText('대시보드')).toBeInTheDocument();
         expect(screen.getByText('Portfolio')).toBeInTheDocument();
-        expect(screen.getByText('Lab')).toBeInTheDocument();
-        expect(screen.getByText('Team')).toBeInTheDocument();
-        expect(screen.getByText('Roadmap')).toBeInTheDocument();
+        expect(screen.getByText('공지사항')).toBeInTheDocument();
         expect(screen.getByText('Posts')).toBeInTheDocument();
         expect(screen.getByText('Categories')).toBeInTheDocument();
-        expect(screen.getByText('Tags')).toBeInTheDocument();
-        expect(screen.getByText('Media Library')).toBeInTheDocument();
-        expect(screen.getByText('Newsletter')).toBeInTheDocument();
-        expect(screen.getByText('Activity Logs')).toBeInTheDocument();
+        expect(screen.getByText('D1 모니터링')).toBeInTheDocument();
+        expect(screen.getByText('역할 관리')).toBeInTheDocument();
+        expect(screen.getByText('제품 문의')).toBeInTheDocument();
         // 'Settings' 메뉴는 현재 AdminSidebar에 존재하지 않음
       });
     });
@@ -237,13 +234,13 @@ describe('AdminSidebar', () => {
     });
 
     it('권한 없는 메뉴 아이템은 숨겨져야 함', async () => {
-      // Setup - system:manage 권한 없음 (Activity Logs 숨겨짐)
+      // Setup - system:manage 권한 없음 (D1 모니터링 숨겨짐)
       const useRBAC = await import('@/hooks/auth/useRBAC');
       vi.mocked(useRBAC.useUserPermissions).mockReturnValue({
         data: [
           { permission_name: 'blog:read' },
           { permission_name: 'system:read' },
-          // system:manage 없음 → Activity Logs, Settings 숨겨짐
+          // system:manage 없음 → D1 모니터링 숨겨짐
         ],
         isLoading: false,
       } as any);
@@ -253,9 +250,8 @@ describe('AdminSidebar', () => {
 
       // Assert
       await waitFor(() => {
-        // Activity Logs는 표시되지 않아야 함 (system:manage 필요)
-        expect(screen.queryByText('Activity Logs')).not.toBeInTheDocument();
-        expect(screen.queryByText('연동 관리')).not.toBeInTheDocument();
+        // D1 모니터링은 표시되지 않아야 함 (system:manage 필요)
+        expect(screen.queryByText('D1 모니터링')).not.toBeInTheDocument();
 
         // 다른 메뉴는 표시되어야 함
         expect(screen.getByText('대시보드')).toBeInTheDocument();
@@ -558,25 +554,6 @@ describe('AdminSidebar', () => {
     });
   });
 
-  describe('준비 중 표시', () => {
-    it('서버 기능이 없는 메뉴에만 준비 중 표시가 붙는다', async () => {
-      const useRBAC = await import('@/hooks/auth/useRBAC');
-      vi.mocked(useRBAC.useUserPermissions).mockReturnValue({
-        data: [
-          { permission_name: 'system:read' },
-          { permission_name: 'service:read' },
-        ],
-        isLoading: false,
-      } as any);
-
-      render(<AdminSidebar />, { wrapper: createWrapper() });
-
-      expect((await screen.findAllByRole('button', { name: 'Media Library (준비 중)' })).length).toBeGreaterThan(0);
-      expect(screen.getAllByRole('button', { name: '서비스 관리' }).length).toBeGreaterThan(0);
-      expect(screen.queryAllByRole('button', { name: '서비스 관리 (준비 중)' })).toHaveLength(0);
-    });
-  });
-
   describe('최고 관리자', () => {
     it('역할 배정이 없어도 모든 메뉴를 본다', async () => {
       const useRBAC = await import('@/hooks/auth/useRBAC');
@@ -588,7 +565,7 @@ describe('AdminSidebar', () => {
 
       expect((await screen.findAllByRole('button', { name: '서비스 관리' })).length).toBeGreaterThan(0);
       expect(screen.getAllByRole('button', { name: '역할 관리' }).length).toBeGreaterThan(0);
-      expect(screen.getAllByRole('button', { name: 'Media Library (준비 중)' }).length).toBeGreaterThan(0);
+      expect(screen.getAllByRole('button', { name: 'D1 모니터링' }).length).toBeGreaterThan(0);
     });
 
     it('일반 관리자는 역할 배정이 없으면 권한이 필요한 메뉴를 보지 못한다', async () => {

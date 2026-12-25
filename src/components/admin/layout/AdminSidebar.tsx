@@ -25,14 +25,8 @@ import { Skeleton } from '@/components/ui/skeleton';
 import {
   BarChart3,
   Briefcase,
-  FlaskConical,
-  Users,
-  Map,
   FileText,
   FolderTree,
-  Tag,
-  Image,
-  History,
   Settings,
   Home,
   LogOut,
@@ -44,15 +38,10 @@ import {
   Package,
   ShoppingCart,
   Shield,
-  Activity,
-  DollarSign,
-  Plug,
-  MessageSquare,
   Database,
 } from 'lucide-react';
 import logoSymbol from '@/assets/logo-symbol.webp';
 import { cn } from '@/lib/utils';
-import { getAdminPendingPage } from '@/config/admin-pending-pages';
 import type { LucideIcon } from 'lucide-react';
 
 interface AdminMenuItem {
@@ -84,9 +73,6 @@ const MENU_SECTIONS: { title: string; items: AdminMenuItem[] }[] = [
     items: [
       { label: '공지사항', path: '/admin/notices', icon: Bell, permission: 'notice:read' },
       { label: 'Portfolio', path: '/admin/portfolio', icon: Briefcase, permission: 'service:read' },
-      { label: 'Lab', path: '/admin/lab', icon: FlaskConical, permission: 'service:read' },
-      { label: 'Team', path: '/admin/team', icon: Users, permission: 'user:read' },
-      { label: 'Roadmap', path: '/admin/roadmap', icon: Map, permission: 'service:read' },
     ],
   },
   {
@@ -94,29 +80,19 @@ const MENU_SECTIONS: { title: string; items: AdminMenuItem[] }[] = [
     items: [
       { label: 'Posts', path: '/admin/blog', icon: FileText, permission: 'blog:read' },
       { label: 'Categories', path: '/admin/blog/categories', icon: FolderTree, permission: 'blog:manage' },
-      { label: 'Tags', path: '/admin/tags', icon: Tag, permission: 'blog:manage' },
     ],
   },
   {
     title: 'Analytics',
     items: [
-      { label: '분석', path: '/admin/analytics', icon: Activity, permission: 'system:read' },
-      { label: '매출', path: '/admin/revenue', icon: DollarSign, permission: 'order:read' },
-      { label: '실시간', path: '/admin/realtime', icon: BarChart3, permission: 'system:read' },
       { label: 'D1 모니터링', path: '/admin/d1', icon: Database, permission: 'system:manage' },
     ],
   },
   {
     title: 'System',
     items: [
-      { label: '사용자 관리', path: '/admin/users', icon: Users, permission: 'user:manage' },
       { label: '역할 관리', path: '/admin/roles', icon: Shield, permission: 'user:manage' },
-      { label: 'Media Library', path: '/admin/media', icon: Image, permission: 'system:read' },
-      { label: 'Newsletter', path: '/admin/newsletter', icon: Mail, permission: 'system:read' },
       { label: '제품 문의', path: '/admin/product-inquiries', icon: Mail, permission: 'system:read' },
-      { label: '연동 관리', path: '/admin/integrations', icon: Plug, permission: 'system:manage' },
-      { label: '프롬프트 템플릿', path: '/admin/prompt-templates', icon: MessageSquare, permission: 'system:manage' },
-      { label: 'Activity Logs', path: '/admin/audit-logs', icon: History, permission: 'system:manage' },
     ],
   },
 ];
@@ -230,8 +206,6 @@ export function AdminSidebar({ isMobileOpen = false, onMobileClose }: AdminSideb
                   {section.items.map((item) => {
                     const Icon = item.icon;
                     const isActive = isActiveRoute(item.path);
-                    // 서버 기능이 아직 없는 화면은 메뉴에 표시해 둔다
-                    const isPending = !!getAdminPendingPage(item.path);
 
                     return (
                       <Link
@@ -247,18 +221,13 @@ export function AdminSidebar({ isMobileOpen = false, onMobileClose }: AdminSideb
                             !isOpen && 'px-2'
                           )}
                           size={isOpen ? 'default' : 'icon'}
-                          aria-label={isPending ? `${item.label} (준비 중)` : item.label}
+                          aria-label={item.label}
                           aria-current={isActive ? 'page' : undefined}
                         >
                           <Icon className={cn('h-4 w-4', isOpen && 'mr-2')} />
                           {isOpen && (
                             <>
                               <span className="flex-1 text-left">{item.label}</span>
-                              {isPending && (
-                                <Badge variant="outline" className="ml-auto text-[10px] font-normal">
-                                  준비 중
-                                </Badge>
-                              )}
                               {item.badge && (
                                 <Badge variant="secondary" className="ml-auto">
                                   {item.badge}
