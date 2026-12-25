@@ -87,6 +87,29 @@ jobs:
           # 타입 오류 기준선 변경 검사가 이전 커밋의 기준선과 커밋 메시지를 읽는다
           fetch-depth: 0
 
+      # 비밀값 검사. 저장소가 공개라 한 번 올라간 값은 이력에 남는다(2026-12-25 이력 검사에서 90건).
+      # 이번 범위의 커밋만 검사하므로 과거 이력의 기존 검출은 다시 걸리지 않는다.
+      # 테스트용 가짜 값이 걸리면 그 줄 끝에 `gitleaks:allow` 주석을 단다.
+      # 도구는 버전과 체크섬을 고정해 받는다. 버전을 올릴 때는 릴리스의 checksums.txt 값으로 함께 바꾼다.
+      - name: 비밀값 검사 (gitleaks, 이번 범위의 커밋)
+        env:
+          BASE_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
+          GITLEAKS_VERSION: '8.30.1'
+          GITLEAKS_SHA256: '551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb'
+        run: |
+          curl -sSfL -o "$RUNNER_TEMP/gitleaks.tar.gz" \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          echo "${GITLEAKS_SHA256}  $RUNNER_TEMP/gitleaks.tar.gz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/gitleaks.tar.gz" -C "$RUNNER_TEMP" gitleaks
+          # 새 브랜치의 첫 push 는 이전 커밋이 0 으로만 채워져 온다. 그때는 마지막 커밋만 본다.
+          if [ -n "$BASE_SHA" ] && git cat-file -e "${BASE_SHA}^{commit}" 2>/dev/null; then
+            RANGE="${BASE_SHA}..HEAD"
+          else
+            RANGE="HEAD~1..HEAD"
+          fi
+          echo "검사 범위: $RANGE ($(git rev-list --count "$RANGE") 커밋)"
+          "$RUNNER_TEMP/gitleaks" git . --log-opts="$RANGE" --redact --no-banner
+
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
