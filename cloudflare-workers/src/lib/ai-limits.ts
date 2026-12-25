@@ -9,8 +9,9 @@
  * 분당 제한(RATE_LIMIT_MAX_REQUESTS)은 claude.ts 에 따로 있다.
  */
 
-export const DEFAULT_MODEL = 'claude-sonnet-5-5';
-export const ALLOWED_MODELS: readonly string[] = ['claude-sonnet-5-5', 'claude-haiku-5-5'];
+export const DEFAULT_MODEL = 'claude-sonnet-5-6';
+// 이전 기본 모델(claude-sonnet-5-5)은 이미 그 이름을 지정해 보내는 호출이 기본값으로 바뀌지 않도록 남겨 둔다.
+export const ALLOWED_MODELS: readonly string[] = ['claude-sonnet-5-6', 'claude-sonnet-5-5', 'claude-haiku-5-5'];
 export const MAX_TOKENS_CAP = 2048;
 export const DAILY_LIMIT_PER_USER = 50;
 

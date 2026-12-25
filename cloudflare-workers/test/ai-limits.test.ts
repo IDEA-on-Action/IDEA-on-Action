@@ -20,6 +20,12 @@ describe('ai-limits 규칙', () => {
     expect(resolveModel(undefined)).toBe(DEFAULT_MODEL);
   });
 
+  it('기본 모델은 claude-sonnet-5-6 이고, 이전 기본 모델 claude-sonnet-5-5 도 계속 허용한다', () => {
+    expect(DEFAULT_MODEL).toBe('claude-sonnet-5-6');
+    expect(resolveModel('claude-sonnet-5-6')).toBe('claude-sonnet-5-6');
+    expect(resolveModel('claude-sonnet-5-5')).toBe('claude-sonnet-5-5');
+  });
+
   it('길이 상한에 걸려 텍스트가 빈 응답만 잘린 빈 응답으로 본다', () => {
     expect(isTruncatedEmpty('', 'max_tokens')).toBe(true);
     expect(isTruncatedEmpty('  \n', 'max_tokens')).toBe(true);

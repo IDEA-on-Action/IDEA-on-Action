@@ -31,7 +31,7 @@ const claudeAI = new Hono<AppType>();
 const CLAUDE_API_URL = 'https://api.anthropic.com/v1/messages';
 const CLAUDE_API_VERSION = '2023-06-01';
 // 모델 허용 목록·기본 모델·응답 길이 상한·하루 호출 상한은 lib/ai-limits.ts 에 있다.
-// temperature 는 Anthropic 으로 보내지 않는다. Claude 4.7 이후 모델(claude-sonnet-5-5 포함)은
+// temperature 는 Anthropic 으로 보내지 않는다. Claude 4.7 이후 모델(claude-sonnet-5-6 포함)은
 // 기본값이 아닌 temperature 를 400 으로 거부한다. 클라이언트가 보낸 값은 받기만 하고 무시한다.
 
 // Rate Limit 설정
