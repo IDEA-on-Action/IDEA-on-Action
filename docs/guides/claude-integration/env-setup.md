@@ -308,7 +308,6 @@ supabase functions logs claude-chat --project-ref <project-ref>
 - [Claude API 공식 문서](https://docs.anthropic.com/claude/reference/messages)
 - [Supabase Edge Functions 가이드](https://supabase.com/docs/guides/functions)
 - [프로젝트 보안 가이드](/docs/guides/security/README.md)
-- [MCP 배포 체크리스트](/docs/guides/mcp-deployment-checklist.md)
 
 ---
 
