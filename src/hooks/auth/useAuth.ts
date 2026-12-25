@@ -1,6 +1,5 @@
 /**
  * useAuth Hook
- * @migration Supabase -> Cloudflare Workers (완전 마이그레이션 완료)
  *
  * Workers Auth 전용 인증 (Cloudflare Workers + D1)
  * - OAuth 로그인 (Google, GitHub, Kakao, Microsoft, Apple) -> Workers

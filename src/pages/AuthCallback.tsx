@@ -47,7 +47,7 @@ function parseJwtPayload(token: string): JwtPayload | null {
 
 /**
  * OAuth 콜백 처리 페이지
- * Workers OAuth 및 Supabase OAuth 인증 후 리다이렉트되는 페이지
+ * Workers OAuth 인증 후 리다이렉트되는 페이지
  */
 const AuthCallback = () => {
   const navigate = useNavigate();
@@ -133,7 +133,6 @@ const AuthCallback = () => {
       }
 
       // Workers OAuth 토큰이 없으면 로그인 페이지로
-      // (Supabase OAuth 폴백 제거 - Workers 전용)
       console.log('Workers OAuth 토큰이 없음, 로그인 페이지로 이동');
       navigate('/login', { replace: true });
     };

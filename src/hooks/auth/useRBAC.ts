@@ -1,6 +1,5 @@
 /**
  * useRBAC Hook - Phase 10 Week 3
- * @migration Supabase -> Cloudflare Workers (완전 마이그레이션 완료)
  */
 
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'

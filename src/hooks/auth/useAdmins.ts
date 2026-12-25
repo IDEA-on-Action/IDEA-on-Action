@@ -1,6 +1,5 @@
 /**
  * useAdmins Hook
- * @migration Supabase -> Cloudflare Workers (완전 마이그레이션 완료)
  *
  * CMS Phase 1: Admin 사용자 관리를 위한 React Query 훅
  * - 관리자 목록 조회 (이메일 포함)
