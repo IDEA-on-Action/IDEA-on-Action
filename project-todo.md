@@ -14,7 +14,7 @@
 
 | 항목 | 유형 | 우선순위 | 이슈 | 상태 |
 |------|------|----------|------|------|
-| 시스템 정리: 저장소 전체 점검과 리팩토링 ([점검 결과](spec/system-cleanup/requirements.md), [설계](plan/system-cleanup/implementation-strategy.md)) | Improvement | P2 | - | 설계 완료, 실행 대기 (0단계 계정 정보 제거부터) |
+| 시스템 정리: 저장소 전체 점검과 리팩토링 ([점검 결과](spec/system-cleanup/requirements.md), [설계](plan/system-cleanup/implementation-strategy.md)) | Improvement | P2 | - | 0단계(계정 정보 제거, 이력 검사, gitleaks CI) 완료 2026-12-25 (#113, #114). 1단계 대기 |
 
 ## ✅ 완료: v3.2.2 GitHub Releases 자동 동기화 (2026-01-04)
 
