@@ -69,15 +69,23 @@ function memoryKV() {
 }
 
 // D1 흉내: ai_usage_daily 의 INSERT ... RETURNING 은 한 번의 호출 안에서 올리고 돌려준다(원자적).
+// claude_usage_logs 에 넣는 값은 logs 에 모아 둔다(bind 순서: id, user_id, request_id, endpoint, status_code, success, ..., error_code).
 function memoryDB() {
   const daily = new Map<string, number>();
+  const logs: Array<{ endpoint: unknown; statusCode: unknown; success: unknown; errorCode: unknown }> = [];
   return {
     daily,
+    logs,
     prepare(sql: string) {
       return {
         bind(...args: unknown[]) {
           return {
-            run: async () => ({}),
+            run: async () => {
+              if (sql.includes('claude_usage_logs')) {
+                logs.push({ endpoint: args[3], statusCode: args[4], success: args[5], errorCode: args[11] });
+              }
+              return {};
+            },
             first: async () => {
               if (!sql.includes('ai_usage_daily')) return null;
               await Promise.resolve(); // 다른 요청이 끼어들 수 있는 지점을 일부러 둔다
@@ -235,6 +243,10 @@ describe('AI 채팅 비용 상한(실제 진입점)', () => {
     const json = (await res.json()) as { success: boolean; code: string };
     expect(json.success).toBe(false);
     expect(json.code).toBe(TRUNCATED_EMPTY_ERROR_CODE);
+    // 사용 기록에는 클라이언트가 받은 상태(502)를 그대로 남긴다
+    expect(db.logs).toEqual([
+      { endpoint: '/ai/chat', statusCode: 502, success: 0, errorCode: TRUNCATED_EMPTY_ERROR_CODE },
+    ]);
   });
 
   it('상한에 걸렸어도 텍스트가 있으면 잘린 답변을 그대로 준다', async () => {
@@ -258,6 +270,19 @@ describe('AI 채팅 비용 상한(실제 진입점)', () => {
     const json = (await res.json()) as { data: { content: string; stop_reason: string } };
     expect(json.data.content).toBe('앞부분');
     expect(json.data.stop_reason).toBe('max_tokens');
+    expect(db.logs).toEqual([{ endpoint: '/ai/chat', statusCode: 200, success: 1, errorCode: null }]);
+  });
+
+  it('Anthropic 호출이 실패하면 500 으로 응답하고 사용 기록에도 500 을 남긴다', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => {
+        throw new Error('network down');
+      }),
+    );
+    const res = await call('/chat', { messages: [{ role: 'user', content: '안녕' }] });
+    expect(res.status).toBe(500);
+    expect(db.logs).toEqual([{ endpoint: '/ai/chat', statusCode: 500, success: 0, errorCode: 'api_error' }]);
   });
 
   function sse(events: Array<Record<string, unknown>>) {
@@ -282,6 +307,11 @@ describe('AI 채팅 비용 상한(실제 진입점)', () => {
     const body = await res.text();
     expect(body).toContain(`"code":"${TRUNCATED_EMPTY_ERROR_CODE}"`);
     expect(body).not.toContain('"type":"done"');
+    // 스트림은 헤더(200)를 이미 보낸 뒤라 상태는 200, 실패 여부는 success·error_code 로 남긴다
+    expect(res.status).toBe(200);
+    expect(db.logs).toEqual([
+      { endpoint: '/ai/chat/stream', statusCode: 200, success: 0, errorCode: TRUNCATED_EMPTY_ERROR_CODE },
+    ]);
   });
 
   it('스트리밍에서 텍스트가 오면 종전처럼 done 으로 끝난다', async () => {
@@ -301,5 +331,6 @@ describe('AI 채팅 비용 상한(실제 진입점)', () => {
     expect(body).toContain('안녕하세요');
     expect(body).toContain('"type":"done"');
     expect(body).not.toContain(TRUNCATED_EMPTY_ERROR_CODE);
+    expect(db.logs).toEqual([{ endpoint: '/ai/chat/stream', statusCode: 200, success: 1, errorCode: null }]);
   });
 });

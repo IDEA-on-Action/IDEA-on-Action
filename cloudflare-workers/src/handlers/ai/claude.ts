@@ -356,6 +356,8 @@ async function logUsage(
     latencyMs?: number;
     errorCode?: string;
     errorMessage?: string;
+    /** 클라이언트가 실제로 받은 HTTP 상태. 없으면 성공 200, 실패 500 으로 적는다. */
+    statusCode?: number;
   }
 ): Promise<void> {
   try {
@@ -375,7 +377,7 @@ async function logUsage(
         userId,
         requestId,
         endpoint,
-        success ? 200 : 500,
+        data.statusCode ?? (success ? 200 : 500),
         success ? 1 : 0,
         data.inputTokens || null,
         data.outputTokens || null,
@@ -469,6 +471,7 @@ claudeAI.post('/chat', requireAuth, async (c) => {
         latencyMs,
         errorCode: TRUNCATED_EMPTY_ERROR_CODE,
         errorMessage: 'stop_reason=max_tokens, 텍스트 없음',
+        statusCode: 502,
       });
       return c.json(
         { success: false, error: TRUNCATED_EMPTY_MESSAGE, code: TRUNCATED_EMPTY_ERROR_CODE },
@@ -619,6 +622,8 @@ claudeAI.post('/chat/stream', requireAuth, async (c) => {
             latencyMs: Date.now() - startTime,
             errorCode: TRUNCATED_EMPTY_ERROR_CODE,
             errorMessage: 'stop_reason=max_tokens, 텍스트 없음',
+            // 스트림은 응답 헤더(200)를 이미 보낸 뒤라 오류를 error 이벤트로 알린다
+            statusCode: 200,
           });
           await writer.write(
             encoder.encode(
@@ -727,6 +732,7 @@ claudeAI.post('/vision', requireAuth, async (c) => {
         latencyMs,
         errorCode: TRUNCATED_EMPTY_ERROR_CODE,
         errorMessage: 'stop_reason=max_tokens, 텍스트 없음',
+        statusCode: 502,
       });
       return c.json(
         { success: false, error: TRUNCATED_EMPTY_MESSAGE, code: TRUNCATED_EMPTY_ERROR_CODE },
@@ -870,6 +876,8 @@ claudeAI.post('/vision/stream', requireAuth, async (c) => {
             latencyMs: Date.now() - startTime,
             errorCode: TRUNCATED_EMPTY_ERROR_CODE,
             errorMessage: 'stop_reason=max_tokens, 텍스트 없음',
+            // 스트림은 응답 헤더(200)를 이미 보낸 뒤라 오류를 error 이벤트로 알린다
+            statusCode: 200,
           });
           await writer.write(
             encoder.encode(
