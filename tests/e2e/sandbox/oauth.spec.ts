@@ -21,7 +21,7 @@ import { getAccessToken, refreshAccessToken, decodeJWT } from './helpers/auth';
  */
 const TEST_USER = {
   email: process.env.TEST_USER_EMAIL || 'test@ideaonaction.ai',
-  password: process.env.TEST_USER_PASSWORD || 'test1234',
+  password: process.env.TEST_USER_PASSWORD || '',
 };
 
 const INVALID_USER = {

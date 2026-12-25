@@ -25,7 +25,7 @@ test.describe('프롬프트 템플릿 관리', () => {
 
     // 로그인 폼 입력 (환경 변수에서 관리자 계정 정보 가져오기)
     await page.fill('input[type="email"]', process.env.TEST_ADMIN_EMAIL || 'admin@ideaonaction.ai');
-    await page.fill('input[type="password"]', process.env.TEST_ADMIN_PASSWORD || 'admin123');
+    await page.fill('input[type="password"]', process.env.TEST_ADMIN_PASSWORD || '');
 
     // 로그인 버튼 클릭
     await page.click('button[type="submit"]');

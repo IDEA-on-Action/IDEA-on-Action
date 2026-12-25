@@ -20,7 +20,7 @@
 ### 변경 내용
 - **이전 Client ID**: `61113739178-...` (deprecated)
 - **새 Client ID**: `1073580175433-407gbhdutr4r57372q3efg5143tt4lor.apps.googleusercontent.com`
-- **새 Client Secret**: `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`
+- **새 Client Secret**: `<폐기 대상 - 문서에서 삭제>`
 
 ### 환경별 업데이트 현황
 

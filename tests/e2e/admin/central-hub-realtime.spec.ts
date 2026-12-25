@@ -25,7 +25,7 @@ test.describe('Central Hub 실시간 대시보드', () => {
 
     // 로그인 폼 입력
     await page.fill('input[type="email"]', process.env.TEST_ADMIN_EMAIL || 'admin@ideaonaction.ai');
-    await page.fill('input[type="password"]', process.env.TEST_ADMIN_PASSWORD || 'admin123');
+    await page.fill('input[type="password"]', process.env.TEST_ADMIN_PASSWORD || '');
 
     // 로그인 버튼 클릭
     await page.click('button[type="submit"]');

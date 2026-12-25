@@ -12,7 +12,7 @@
 
 - **로그인 URL**: https://www.ideaonaction.ai/login
 - **이메일**: `toss-review@ideaonaction.ai`
-- **비밀번호**: `TossReview2025!`
+- **비밀번호**: `<별도 전달>`
 
 ---
 
@@ -22,7 +22,7 @@
 ```
 URL: https://www.ideaonaction.ai/login
 Email: toss-review@ideaonaction.ai
-Password: TossReview2025!
+Password: <별도 전달>
 ```
 
 ### 2단계: 서비스 페이지 접속

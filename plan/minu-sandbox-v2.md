@@ -734,11 +734,11 @@ ENVIRONMENT=sandbox
 
   | 계정 | 이메일 | 비밀번호 | 플랜 | 용도 |
   |------|--------|----------|------|------|
-  | 1 | test-free@ideaonaction.ai | Test1234! | Free | 무료 플랜 테스트 |
-  | 2 | test-basic@ideaonaction.ai | Test1234! | Basic | 기본 플랜 테스트 |
-  | 3 | test-pro@ideaonaction.ai | Test1234! | Pro | 프로 플랜 테스트 |
-  | 4 | test-expired@ideaonaction.ai | Test1234! | Expired | 만료 처리 테스트 |
-  | 5 | test-enterprise@ideaonaction.ai | Test1234! | Enterprise | 팀 관리 테스트 |
+  | 1 | test-free@ideaonaction.ai | <비밀번호> | Free | 무료 플랜 테스트 |
+  | 2 | test-basic@ideaonaction.ai | <비밀번호> | Basic | 기본 플랜 테스트 |
+  | 3 | test-pro@ideaonaction.ai | <비밀번호> | Pro | 프로 플랜 테스트 |
+  | 4 | test-expired@ideaonaction.ai | <비밀번호> | Expired | 만료 처리 테스트 |
+  | 5 | test-enterprise@ideaonaction.ai | <비밀번호> | Enterprise | 팀 관리 테스트 |
   ```
 - [ ] Minu 팀에게 전달
 
@@ -1109,7 +1109,7 @@ test('OAuth Authorization Code Flow - Full Cycle', async ({ page }) => {
 
   // 4. 테스트 계정으로 로그인
   await page.fill('input[name="email"]', 'test-pro@ideaonaction.ai');
-  await page.fill('input[name="password"]', 'Test1234!');
+  await page.fill('input[name="password"]', '<비밀번호>');
   await page.click('button[type="submit"]');
 
   // 5. Minu Find로 콜백 확인

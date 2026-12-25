@@ -13,7 +13,7 @@ npm run dev
 1. 브라우저에서 http://localhost:8080/login 접속
 2. 이메일/비밀번호 입력:
    - 이메일: `admin@ideaonaction.local`
-   - 비밀번호: `demian00`
+   - 비밀번호: `<비밀번호>`
 3. "로그인" 버튼 클릭
 
 ## 3. 서비스 페이지 접속

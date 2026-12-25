@@ -46,8 +46,8 @@ npm run dev
 #### Option A: Manual Setup via Supabase Dashboard
 
 1. **Create test users in Authentication**:
-   - Email: `admin@ideaonaction.local` | Password: `demian00` | Role: `admin`
-   - Email: `superadmin@ideaonaction.local` | Password: `SuperAdmin123!` | Role: `super_admin`
+   - Email: `admin@ideaonaction.local` | Password: `<비밀번호>` | Role: `admin`
+   - Email: `superadmin@ideaonaction.local` | Password: `<비밀번호>` | Role: `super_admin`
 
 2. **Add users to admins table**:
    - Go to Supabase Dashboard > SQL Editor
@@ -58,8 +58,8 @@ npm run dev
 
 ```bash
 # Create test users
-supabase auth users create admin@ideaonaction.local --password demian00
-supabase auth users create superadmin@ideaonaction.local --password SuperAdmin123!
+supabase auth users create admin@ideaonaction.local --password <비밀번호>
+supabase auth users create superadmin@ideaonaction.local --password <비밀번호>
 
 # Add to admins table (SQL)
 INSERT INTO public.admins (user_id, role)
@@ -94,19 +94,19 @@ See `tests/fixtures/users.ts` for full credentials:
 export const testUsers = {
   superAdmin: {
     email: 'superadmin@ideaonaction.local',
-    password: 'SuperAdmin123!',
+    password: '<비밀번호>',
     username: 'superadmin',
     role: 'super_admin'
   },
   admin: {
     email: 'admin@ideaonaction.local',
-    password: 'demian00',
+    password: '<비밀번호>',
     username: 'admin',
     role: 'admin'
   },
   regularUser: {
     email: 'test-user@ideaonaction.local',
-    password: 'TestUser123!',
+    password: '<비밀번호>',
     username: 'test-user',
     role: 'user'
   }
