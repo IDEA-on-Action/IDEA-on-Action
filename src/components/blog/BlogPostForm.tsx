@@ -48,7 +48,7 @@ import { useAuth } from '@/hooks/auth/useAuth'
 import type { BlogPostWithRelations } from '@/types/cms/blog'
 import { VersionHistory, AutoSaveIndicator, VersionCompareDialog } from '@/components/admin/version'
 import { useAutoSave, useCreateVersion, useLatestVersion, useWarnOnUnsavedChanges } from '@/hooks/content/useVersionControl'
-import type { BlogPostSnapshot } from '@/types/version.types'
+import type { BlogPostSnapshot } from '@/types/shared/version.types'
 
 // Validation Schema
 const blogPostSchema = z.object({
@@ -141,7 +141,7 @@ export function BlogPostForm({ post, mode }: BlogPostFormProps) {
   // Trigger auto-save when content changes
   useEffect(() => {
     if (mode === 'edit' && post?.id && form.formState.isDirty) {
-      autoSave.save(currentSnapshot as Record<string, unknown>)
+      autoSave.save(currentSnapshot as unknown as Record<string, unknown>)
     }
   }, [currentSnapshot, mode, post?.id, form.formState.isDirty, autoSave])
 
@@ -157,7 +157,7 @@ export function BlogPostForm({ post, mode }: BlogPostFormProps) {
 
   // Handle version restore
   const handleVersionRestore = useCallback((content: Record<string, unknown>) => {
-    const snapshot = content as BlogPostSnapshot
+    const snapshot = content as unknown as BlogPostSnapshot
     form.reset({
       title: snapshot.title,
       slug: snapshot.slug,
@@ -193,7 +193,7 @@ export function BlogPostForm({ post, mode }: BlogPostFormProps) {
       await createVersion.mutateAsync({
         content_type: 'blog',
         content_id: post.id,
-        content_snapshot: currentSnapshot as Record<string, unknown>,
+        content_snapshot: currentSnapshot as unknown as Record<string, unknown>,
         change_summary: 'Manual save',
         is_auto_save: false,
       })

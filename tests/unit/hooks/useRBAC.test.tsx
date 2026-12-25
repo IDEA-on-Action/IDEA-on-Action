@@ -22,7 +22,7 @@ import {
   useRevokeRole,
 } from '@/hooks/auth/useRBAC';
 import { permissionsApi } from '@/integrations/cloudflare/client';
-import type { Role, Permission } from '@/types/rbac';
+import type { Role, Permission } from '@/types/auth/rbac';
 import React from 'react';
 
 // Mock Workers API client
