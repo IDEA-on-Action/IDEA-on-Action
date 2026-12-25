@@ -180,7 +180,9 @@ jobs:
   # (continue-on-error, 배포 job 의 needs 에 넣지 않음). 2주 동안 지켜본 뒤 필수로 바꾼다.
   e2e:
     name: E2E (Playwright)
-    runs-on: ubuntu-latest
+    # ubuntu-latest(26.04)는 Playwright 1.56.1 이 지원하지 않아 브라우저 설치가 실패한다.
+    # Playwright 를 올려 26.04 를 지원하게 되면 ubuntu-latest 로 되돌린다.
+    runs-on: ubuntu-24.04
     needs: setup
     timeout-minutes: 15
     continue-on-error: true
@@ -195,13 +197,9 @@ jobs:
           node-version: '20'
           cache: 'npm'
 
-      - name: Restore node_modules cache
-        uses: actions/cache@v4
-        with:
-          path: node_modules
-          key: ${{ runner.os }}-node-modules-${{ hashFiles('package-lock.json') }}
-          restore-keys: |
-            ${{ runner.os }}-node-modules-
+      # 다른 job 의 node_modules 캐시는 26.04 에서 만든 것이라 여기서는 새로 설치한다.
+      - name: Install dependencies
+        run: npm ci
 
       - name: Playwright 브라우저 설치 (Chromium)
         run: npx playwright install --with-deps chromium
