@@ -100,7 +100,7 @@ function createTestSessionWithMessages(messageCount: number): TestSession {
           : `어시스턴트 응답 ${i + 1}`,
         sequence: i + 1,
         token_count: isUser ? undefined : 100,
-        model: isUser ? undefined : 'claude-sonnet-5-5',
+        model: isUser ? undefined : 'claude-sonnet-5-6',
       })
     );
   }
@@ -815,7 +815,7 @@ test.describe('Markdown 내보내기', () => {
         const lines = [`# ${s.title}`, ''];
         lines.push(`**생성일**: ${new Date().toLocaleDateString('ko-KR')}`);
         lines.push(
-          `**모델**: ${s.messages?.[0]?.model || 'claude-sonnet-5-5'}`
+          `**모델**: ${s.messages?.[0]?.model || 'claude-sonnet-5-6'}`
         );
         lines.push('');
         lines.push('---');
