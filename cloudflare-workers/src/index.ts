@@ -121,100 +121,113 @@ app.get('/', (c) => {
   });
 });
 
-// Health Check
+// =============================================================================
+// 경로 등록
+// 경로마다 호출 주체를 적는다(2026-12-26 확인: 화면 빌드 산출물의 경로 문자열, 운영 D1 의 기록).
+// 경로를 더하거나 뺄 때 이 주석도 함께 고친다.
+// =============================================================================
+
+// 호출 주체: 화면(상태 화면), Pages Functions, CI 의 배포 뒤 확인
 app.route('/health', health);
 
-// Notifications
+// 호출 주체: 확인하지 못함(부르는 화면 없음, 인증 없이 열려 있음). 존폐는 운영 호출 수를 본 뒤 정한다.
 app.route('/notifications/slack', slack);
 app.route('/notifications/email', email);
+// 호출 주체: 확인하지 못함(부르는 화면 없음, 관리자 전용)
+app.route('/notifications/newsletter', newsletter);
 
-// API v1 (Wave 2)
+// 호출 주체: 확인하지 못함(부르는 화면 없음)
 app.route('/api/v1/users', users);
 app.route('/api/v1/sessions', sessions);
+app.route('/api/v1/roadmap', roadmap);
+// 호출 주체: 화면(관리자 역할 관리, 권한 판정)
 app.route('/api/v1/permissions', permissions);
 
-// API v1 (Frontend Migration)
+// 호출 주체: 화면(서비스, 주문, 블로그, 공지, 포트폴리오, 제품 문의)
+// 블로그는 Pages Functions(functions/)도 부른다.
 app.route('/api/v1/services', services);
 app.route('/api/v1/orders', orders);
-app.route('/api/v1/cart', cart);
 app.route('/api/v1/blog', blog);
 app.route('/api/v1/notices', notices);
 app.route('/api/v1/portfolio', portfolio);
-app.route('/api/v1/roadmap', roadmap);
-app.route('/api/v1/changelog-entries', changelogEntries);
 app.route('/api/v1/product-inquiries', productInquiries);
+// 호출 주체: 없음(부르는 화면 없음). 주문을 만드는 경로라 남겨 둔다(2026-12-26 결정).
+app.route('/api/v1/cart', cart);
+// 호출 주체: 없음(부르는 화면 없음). GitHub 릴리스 동기화 cron 이 채운 표를 읽는 조회 경로다.
+app.route('/api/v1/changelog-entries', changelogEntries);
 
-// Admin API (Service Key 인증)
+// 호출 주체: 화면(관리자 D1 모니터링)이 /d1/* 를 부르지만, 화면 빌드에는 서비스 키가 없어 401 이 난다.
+// X-Service-Key 를 가진 호출 주체는 확인하지 못함(이 경로를 쓰던 mcp-server 는 저장소에서 지웠다).
 app.route('/api/v1/admin', admin);
-// 홈페이지 관리자 화면의 접근 판정 (로그인 토큰 인증)
+// 호출 주체: 화면(관리자 화면의 접근 판정, 로그인 토큰 인증)
 app.route('/api/v1/admins', admins);
-// 로그인한 사용자의 알림함
+// 호출 주체: 화면(로그인한 사용자의 알림함)
 app.route('/api/v1/notifications', userNotifications);
 
-// OAuth 2.0 (Wave 3)
+// OAuth 2.0 서버
+// 호출 주체: /authorize 는 외부 앱이 보낸 브라우저 요청과 화면(동의 화면),
+//            /token 과 /revoke 는 등록된 외부 클라이언트(Minu 앱)와 로그인한 사용자
 app.route('/oauth/authorize', authorize);
 app.route('/oauth/token', token);
 app.route('/oauth/revoke', revoke);
 
-// OAuth Providers (Phase 2 Migration)
+// 소셜 로그인
+// 호출 주체: 화면(로그인 화면)과 각 제공자의 콜백
 app.route('/oauth/google', googleOAuth);
 app.route('/oauth/github', githubOAuth);
 app.route('/oauth/kakao', kakaoOAuth);
 app.route('/oauth/microsoft', microsoftOAuth);
 app.route('/oauth/apple', appleOAuth);
 
-// 2FA (Phase 2 Migration)
+// 호출 주체: 확인하지 못함(부르는 화면 없음, 로그인 처리에 연결돼 있지 않음)
 app.route('/auth/2fa', twoFactorAuth);
 
-// Payments (Wave 3)
+// 호출 주체: 화면(결제 승인, 결제 내역)
 app.route('/api/v1/payments', toss);
+// 호출 주체: 확인하지 못함(부르는 화면 없음). 조회 3개만 남아 있다(이슈 #70).
 app.route('/api/v1/subscriptions', subscription);
 
-// RAG (Wave 4)
+// 호출 주체: 확인하지 못함(부르는 화면 없음)
 app.route('/api/v1/rag/search', search);
 
-// Storage (Phase 4)
+// 호출 주체: 화면(파일 올리기와 내려받기)
 app.route('/api/v1/storage', r2);
 
-// Realtime (Phase 6)
+// 호출 주체: 화면(실시간 알림, WebSocket)
 app.route('/realtime', websocket);
 
-// Auth (Phase 5)
+// 호출 주체: 화면(로그인, 가입, 토큰 갱신, 로그아웃)
 app.route('/auth', login);
 
-// MCP (Phase 7)
+// MCP, Minu 연동
+// 호출 주체: Minu 앱(find, frame, build, keep). 2026-12-26 기준 앱 주소 4개가 DNS 에 없어
+// 실제 호출은 없다. Minu 를 다시 열 때 쓰려고 남겨 둔다(2026-12-26 결정).
 app.route('/mcp/auth', mcpAuth);
 app.route('/mcp/events', mcpEvents);
 app.route('/mcp/router', mcpRouter);
 app.route('/mcp/sync', mcpSync);
-
-// Minu SSO (Phase 8)
 app.route('/minu/oauth', minuOAuthCallback);
 app.route('/minu/token', minuTokenExchange);
 app.route('/minu/webhook', minuWebhook);
 
-// Cron Jobs (Phase 9)
-
-// Profile Sync (Phase 10)
+// 호출 주체: 확인하지 못함(부르는 화면 없음). /profile/webhook 은 시크릿이 없어 항상 500 이다.
 app.route('/profile', profileSync);
 
-// AI (Phase 11)
-// 프론트엔드(useClaudeStreaming, useClaudeChat, useClaudeVision, ImageAnalyzer)는 /api/v1/ai/* 를 호출한다.
-// 다른 API 처럼 /api/v1 아래에도 두고, 기존 /ai/* 는 호환을 위해 유지한다.
+// AI
+// 호출 주체: 없음(부르는 화면 없음, 2026-12-05 에 채팅 화면을 뺐다). 로그인 토큰으로 직접 호출할 때만 쓴다.
+// /ai 는 /api/v1/ai 와 같은 핸들러를 가리키는 옛 주소다.
 app.route('/ai', claudeAI);
 app.route('/api/v1/ai', claudeAI);
 
-// Webhooks (Phase 12)
+// 호출 주체: 확인하지 못함(부르는 화면 없음, 관리자 전용)
 app.route('/webhooks', webhookSend);
 
-// Newsletter (Phase 12)
-app.route('/notifications/newsletter', newsletter);
-
-// Cron Jobs (Phase 12)
+// 호출 주체: /cron/github-releases 는 매시간 cron(아래 scheduled)과 관리자의 수동 실행,
+//            /cron/weekly-recap 은 확인하지 못함(cron 예약 없음)
 app.route('/cron/github-releases', githubReleases);
 app.route('/cron/weekly-recap', weeklyRecap);
 
-// Monitoring (Phase 13)
+// 호출 주체: 화면(관리자 D1 모니터링). 인증 없이 열려 있어 표 이름과 행 수가 누구에게나 보인다(2026-12-26 확인, 미수정).
 app.route('/monitoring/d1', d1Monitoring);
 
 // 404 핸들러
