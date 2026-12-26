@@ -284,12 +284,10 @@ VITE_APP_VERSION=2.0.0
 VITE_GA4_MEASUREMENT_ID=G-GCEBTH0LX4
 
 # .env.local (로컬 개발, Git 제외)
-VITE_SUPABASE_URL=...
-VITE_SUPABASE_ANON_KEY=...
+VITE_WORKERS_API_URL=...
 VITE_OPENAI_API_KEY=...
 
 # .env.production (프로덕션 전용, GitHub Secrets)
-SUPABASE_SERVICE_ROLE_KEY=...
 VITE_SENTRY_DSN=...
 ```
 
@@ -366,8 +364,7 @@ gpg --decrypt .env.local.gpg > .env.local
 ```bash
 # GitHub Actions (.github/workflows/*.yml)
 env:
-  VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
-  VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+  VITE_WORKERS_API_URL: ${{ secrets.VITE_WORKERS_API_URL }}
 ```
 
 ---

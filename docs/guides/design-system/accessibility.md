@@ -3,7 +3,6 @@
 > WCAG 2.1 AA 준수를 위한 색상 대비 및 접근성 가이드
 
 **마지막 업데이트**: 2025-11-19
-**검증 도구**: [scripts/check-color-contrast.cjs](../../../scripts/check-color-contrast.cjs)
 
 ---
 

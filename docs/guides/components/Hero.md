@@ -134,8 +134,8 @@ npm run test:a11y Hero
 
 ## 관련 컴포넌트
 
-- [Button](../ui/button.md) - CTA 버튼
-- [ThemeToggle](../shared/ThemeToggle.md) - 테마 토글
+- Button(`src/components/ui/button.tsx`) - CTA 버튼
+- ThemeToggle(`src/components/shared/ThemeToggle.tsx`) - 테마 토글
 
 ## 변경 이력
 

@@ -251,7 +251,7 @@ IDEA on Action은 아이디어를 실험하고, 결과를 공유하며,
 ```markdown
 ## 프로젝트 A
 - React + TypeScript
-- Supabase 백엔드
+- Cloudflare Workers 백엔드
 - 6개월 소요
 ```
 
@@ -466,7 +466,7 @@ GPT-4 Mini로 전환하면 응답 속도가 2배 빨라지고
 # IDEA on Action
 
 Phase 1-14를 완료한 프로덕트 스튜디오.
-TypeScript + React + Supabase 기반의
+TypeScript + React + Cloudflare Workers 기반의
 고성능 웹 애플리케이션을 제공합니다.
 
 [프로젝트 시작하기]
@@ -523,7 +523,7 @@ IDEA on Action은 당신의 아이디어를
 
 기술 스택:
 - React 18 + TypeScript
-- Supabase RLS
+- Cloudflare D1
 - React Query
 - 6개월 개발
 

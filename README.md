@@ -210,7 +210,6 @@ npm run lint
 - [프로젝트 구조](docs/guides/project-structure.md)
 - [디자인 시스템](docs/guides/design-system/README.md)
 - [배포 가이드](docs/guides/deployment/)
-- [API 문서](docs/api/hooks/) - React 훅 55개
 
 ## 📊 현재 상태 (v3.0.0)
 
@@ -249,11 +248,9 @@ Lint Warnings: 0
 4. 테스트 작성
 5. Pull Request 생성
 
-자세한 내용은 [기여 가이드](CONTRIBUTING.md)를 참조하세요.
-
 ## 📄 라이선스
 
-MIT License - 자세한 내용은 [LICENSE](LICENSE) 파일을 참조하세요.
+MIT License
 
 ## 🙏 Credits
 

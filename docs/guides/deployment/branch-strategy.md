@@ -431,7 +431,7 @@ git push origin feature/my-feature
 - [배포 가이드](deployment-guide.md) - 배포 절차 상세
 - [GitHub 설정](github-setup.md) - 저장소 설정 방법
 - [배포 체크리스트](deployment-checklist.md) - 배포 전 확인사항
-- [CLAUDE.md](../../CLAUDE.md) - 프로젝트 전체 개요
+- [AGENTS.md](../../../AGENTS.md) - 프로젝트 전체 개요
 
 ---
 
