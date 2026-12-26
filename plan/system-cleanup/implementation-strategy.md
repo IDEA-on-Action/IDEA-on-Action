@@ -3,7 +3,7 @@
 > 점검에서 나온 정리 대상을 어떤 순서와 단위로 없앨지, 무엇으로 끝났다고 판정할지 정한 문서
 
 **작성일**: 2026-12-25
-**상태**: Draft (실행 대기)
+**상태**: 완료 (0~6단계 실행 끝, 2026-12-26)
 **근거 문서**: [spec/system-cleanup/requirements.md](../../spec/system-cleanup/requirements.md)
 
 ---
