@@ -43,7 +43,6 @@ import appleOAuth from './handlers/oauth/apple';
 
 // Payment Handlers (Wave 3)
 import toss from './handlers/payments/toss';
-import subscription from './handlers/payments/subscription';
 
 // Storage Handlers (Phase 4)
 import r2 from './handlers/storage/r2';
@@ -149,8 +148,8 @@ app.route('/oauth/apple', appleOAuth);
 
 // 호출 주체: 화면(결제 승인, 결제 내역)
 app.route('/api/v1/payments', toss);
-// 호출 주체: 확인하지 못함(부르는 화면 없음). 조회 3개만 남아 있다(이슈 #70).
-app.route('/api/v1/subscriptions', subscription);
+// /api/v1/subscriptions 는 등록하지 않는다(2026-12-26 결정). 부르는 화면이 없고 구독 기능을 닫았다(이슈 #70).
+// 핸들러 파일(handlers/payments/subscription.ts)은 남겨 두었다.
 
 // 호출 주체: 화면(파일 올리기와 내려받기)
 app.route('/api/v1/storage', r2);
@@ -173,9 +172,9 @@ app.route('/minu/token', minuTokenExchange);
 app.route('/minu/webhook', minuWebhook);
 
 // AI
-// 호출 주체: 없음(부르는 화면 없음, 2026-12-05 에 채팅 화면을 뺐다). 로그인 토큰으로 직접 호출할 때만 쓴다.
-// /ai 는 /api/v1/ai 와 같은 핸들러를 가리키는 옛 주소다.
-app.route('/ai', claudeAI);
+// 호출 주체: 없음(부르는 화면 없음, 2026-12-05 에 채팅 화면을 뺐다).
+// 용도: 로그인 토큰으로 직접 호출하는 Claude 채팅·이미지 분석. 하루 호출 수 제한과 사용 기록(claude_usage_logs)이 붙어 있다.
+// 옛 주소 /ai 는 2026-12-26 에 등록을 풀었다.
 app.route('/api/v1/ai', claudeAI);
 
 // 호출 주체: 매시간 cron(아래 scheduled)과 관리자의 수동 실행
