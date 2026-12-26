@@ -1,7 +1,7 @@
 /**
  * 수행 사례 데이터
  *
- * 명세: spec/case-studies/requirements.md
+ * 명세: docs/archive/spec/case-studies/requirements.md
  * - catalogNo 는 위시켓 포트폴리오 목록 번호(1~23)이고, 지원서의 첨부 포트폴리오와 대응한다.
  *   위시켓 목록에 없는 사례는 null 이다.
  * - slug 는 지원서에 붙는 주소라서 한 번 정하면 바꾸지 않는다.
