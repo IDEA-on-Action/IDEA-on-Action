@@ -5,6 +5,7 @@
 
 import { useQuery } from '@tanstack/react-query';
 import { callWorkersApi } from '@/integrations/cloudflare/client';
+import { useAuth } from '@/hooks/auth/useAuth';
 import type { D1Metrics } from '@/types/shared/d1-monitoring.types';
 
 // ============================================
@@ -41,12 +42,16 @@ interface UseD1MonitoringOptions {
 
 export function useD1Monitoring(options: UseD1MonitoringOptions = {}) {
   const { refetchInterval = 30000, enabled = true } = options;
+  // 이 경로는 관리자 전용이라 로그인 토큰을 실어 보낸다.
+  const { workersTokens } = useAuth();
+  const token = workersTokens?.accessToken;
 
   const query = useQuery({
     queryKey: d1MonitoringKeys.metrics(),
     queryFn: async () => {
       const response = await callWorkersApi<D1MonitoringResponse>(
-        '/monitoring/d1'
+        '/monitoring/d1',
+        { token }
       );
 
       if (response.error || !response.data?.success) {
@@ -56,7 +61,7 @@ export function useD1Monitoring(options: UseD1MonitoringOptions = {}) {
       return response.data.data;
     },
     refetchInterval,
-    enabled,
+    enabled: enabled && !!token,
     staleTime: 10000, // 10초간 캐시
   });
 
