@@ -63,12 +63,11 @@
 
 #### 6. 환경 변수
 - [ ] Production 환경 변수 확인
-  - [ ] VITE_SUPABASE_URL
-  - [ ] VITE_SUPABASE_ANON_KEY
+  - [ ] VITE_WORKERS_API_URL
   - [ ] VITE_ENV=production
 - [ ] API 키 유효성 확인
 - [ ] 외부 서비스 연동 확인
-  - [ ] Supabase
+  - [ ] Cloudflare Workers API (`/health` 200)
   - [ ] OAuth Providers (Google, GitHub, Kakao)
 
 #### 7. 보안
@@ -150,10 +149,10 @@
   - [ ] 주문 내역 조회
 
 #### 4. 성능 모니터링
-- [ ] Supabase 로그 확인
+- [ ] Cloudflare Workers 로그 확인
 
 #### 5. 에러 모니터링
-- [ ] Supabase Dashboard 에러 로그 확인
+- [ ] Cloudflare 대시보드의 Workers 오류 로그 확인
 - [ ] 브라우저 콘솔 에러 확인
 
 #### 6. SEO
@@ -251,7 +250,7 @@
 - **프론트엔드 담당**: TBD
 
 ### 외부 서비스
-- **Supabase Support**: https://supabase.com/dashboard/support
+- **Cloudflare Support**: https://dash.cloudflare.com/?to=/:account/support
 
 ---
 

@@ -205,8 +205,6 @@ npm run release
 | v2.4.0 | 토스페이먼츠 연동 | 2025-11-25 |
 | **v3.0.0** | **Phase 9 완료** | 2025-11-30 |
 
-**전체 매핑**: [version-roadmap-mapping.md](./version-roadmap-mapping.md)
-
 ---
 
 ## 🛠️ 도구 및 설정
@@ -280,6 +278,5 @@ git reset --hard HEAD~1
 ---
 
 **관련 문서**:
-- [version-roadmap-mapping.md](./version-roadmap-mapping.md) - 버전-로드맵 매핑
-- [CLAUDE.md](../../CLAUDE.md) - 프로젝트 메인 문서
+- [AGENTS.md](../../../AGENTS.md) - 프로젝트 메인 문서
 - [CHANGELOG.md](../../project/changelog.md) - 변경 로그

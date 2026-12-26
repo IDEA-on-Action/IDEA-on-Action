@@ -302,4 +302,4 @@ If you have existing Accordion components and want to migrate:
 
 - [Radix UI Collapsible](https://www.radix-ui.com/primitives/docs/components/collapsible)
 - [ARIA: Disclosure Pattern](https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/)
-- [FormSection Source](../../src/components/admin/FormSection.tsx)
+- [FormSection Source](../../../../src/components/admin/FormSection.tsx)

@@ -261,6 +261,5 @@ export default function StoriesHub() {
 
 ## 관련 문서
 
-- [CLAUDE.md](../../CLAUDE.md) - 프로젝트 개발 문서
-- [Supabase RLS 가이드](../guides/database/) - 데이터베이스 보안 설정
+- [AGENTS.md](../../AGENTS.md) - 프로젝트 개발 문서
 - [컴포넌트 레이아웃](../guides/design-system/) - 디자인 시스템

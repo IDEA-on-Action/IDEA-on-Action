@@ -434,9 +434,7 @@ const FEATURE_NAMES: Record<string, string> = {
 
 ## 📚 참고 문서
 
-- [Supabase 구독 시스템 가이드](../../../docs/guides/subscription/)
-- [Toss Payments 연동 가이드](../../../docs/guides/toss-payments/)
-- [MCP 권한 관리](../mcp/README.md)
+- [토스 심사 자료(보관)](../../../docs/archive/payments/README.md)
 
 ---
 

@@ -185,8 +185,9 @@ GitHub에서 PR 생성 → `develop` 브랜치로
 - [ ] Require conversation resolution
 
 **GitHub Secrets 확인**:
-- [ ] `VITE_SUPABASE_URL`
-- [ ] `VITE_SUPABASE_ANON_KEY`
+- [ ] `VITE_WORKERS_API_URL`
+- [ ] `CLOUDFLARE_API_TOKEN`
+- [ ] `CLOUDFLARE_ACCOUNT_ID`
 
 **워크플로우 파일 존재**:
 - [ ] `.github/workflows/ci.yml`
