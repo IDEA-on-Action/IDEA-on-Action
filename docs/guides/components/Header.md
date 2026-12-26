@@ -223,9 +223,9 @@ npm run test:mobile Header
 
 ## 관련 컴포넌트
 
-- [ThemeToggle](../shared/ThemeToggle.md) - 테마 토글
-- [Avatar](../ui/avatar.md) - 사용자 아바타
-- [DropdownMenu](../ui/dropdown-menu.md) - 드롭다운 메뉴
+- ThemeToggle(`src/components/shared/ThemeToggle.tsx`) - 테마 토글
+- Avatar(`src/components/ui/avatar.tsx`) - 사용자 아바타
+- DropdownMenu(`src/components/ui/dropdown-menu.tsx`) - 드롭다운 메뉴
 
 ## 변경 이력
 

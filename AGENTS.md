@@ -145,7 +145,7 @@ npm run release:patch && git push --follow-tags && gh release create v$(node -p 
 
 ## 📁 프로젝트 구조
 
-`spec/`·`plan/`·`tasks/`(SDD 명세), `src/`(React 구현), `cloudflare-workers/`(백엔드 API), `docs/`, `tests/`. 상세는 [docs/guides/project-structure.md](docs/guides/project-structure.md) 를 참조한다.
+`spec/`·`plan/`(진행 중인 작업의 SDD 명세, 끝난 작업은 `docs/archive/`), `src/`(React 구현), `cloudflare-workers/`(백엔드 API), `docs/`, `tests/`. 상세는 [docs/guides/project-structure.md](docs/guides/project-structure.md) 를 참조한다.
 
 ---
 

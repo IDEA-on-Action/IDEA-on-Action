@@ -229,8 +229,8 @@ npm run test:a11y Footer
 
 ## 관련 컴포넌트
 
-- [Header](../Header.md) - 헤더 컴포넌트
-- [Button](../ui/button.md) - 버튼 컴포넌트
+- [Header](./Header.md) - 헤더 컴포넌트
+- Button(`src/components/ui/button.tsx`) - 버튼 컴포넌트
 
 ## 변경 이력
 

@@ -239,7 +239,7 @@ import './styles.css'
 - **원칙**: 통합 관리 체계 준수
 - **실천**:
   - 모든 문서는 `docs/` 아래 통합
-  - SQL 스크립트는 `scripts/sql/` 또는 `supabase/migrations/`
+  - D1 마이그레이션은 `cloudflare-workers/migrations/`
   - 단일 진실 소스(SSoT): 정보 중복 금지, 참조 링크 사용
   - 명명 규칙: kebab-case (문서), 타임스탬프 (공식 마이그레이션)
   - 문서 생명주기: 생성 → 활성 → 완료 → 보관 (docs/archive/)
@@ -261,13 +261,13 @@ import './styles.css'
   - 서버 전용 키는 백엔드에서만 사용
 - **예외**: 없음
 
-### 2. RLS (Row Level Security)
-- **원칙**: Supabase RLS 정책 필수
+### 2. API 접근 제어
+- **원칙**: 데이터 접근 권한은 Workers API 에서 검증
 - **실천**:
-  - 모든 테이블에 RLS 적용
-  - SELECT/INSERT/UPDATE/DELETE 정책 분리
-  - 관리자 권한 검증
-- **예외**: 없음
+  - 로그인이 필요한 경로에 `requireAuth` 적용
+  - 관리자 전용 경로에 `requireAdmin` 적용
+  - 본인 데이터만 읽고 쓰도록 쿼리에 사용자 조건 포함
+- **예외**: 공개 조회 경로(블로그, 공지, 서비스 목록 등)
 
 ### 3. XSS/CSRF 방지
 - **원칙**: 사용자 입력은 항상 검증 및 이스케이프
