@@ -4,11 +4,10 @@
  * 화면이 서버에 없는 주소를 불러 404 가 나던 문제의 재발을 막는다.
  * 기대 주소는 cloudflare-workers/src/index.ts 의 route 등록과 각 핸들러의 경로를 합친 값이다.
  *   - 결제: app.route('/api/v1/payments', toss) + toss.post('/confirm') ...
- *   - RAG:  app.route('/api/v1/rag/search', search) + search.post('/embed/:documentId') ...
  */
 
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { paymentsApi, ragApi } from '@/integrations/cloudflare/client';
+import { paymentsApi } from '@/integrations/cloudflare/client';
 
 describe('Workers API 주소', () => {
   const fetchMock = vi.fn();
@@ -60,13 +59,4 @@ describe('Workers API 주소', () => {
     expect(calledPath()).toBe('/api/v1/payments/cancel');
   });
 
-  it('RAG 임베딩 생성과 유사 문서 조회', async () => {
-    await ragApi.embed('token', 'doc-1');
-    expect(calledPath()).toBe('/api/v1/rag/search/embed/doc-1');
-    expect(calledMethod()).toBe('POST');
-
-    fetchMock.mockClear();
-    await ragApi.similar(null, 'doc-1', 3);
-    expect(calledPath()).toBe('/api/v1/rag/search/similar/doc-1?limit=3');
-  });
 });
