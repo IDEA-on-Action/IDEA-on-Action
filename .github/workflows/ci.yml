@@ -152,6 +152,16 @@ jobs:
       - name: Workers tests
         run: npm test --prefix cloudflare-workers -- --run
 
+      # 쓰이지 않는 파일, 쓰이지 않는 의존성, 깨진 import 가 생기면 실패한다(knip, 설정은 knip.json).
+      # 2026-12-26 기준 0건이다. Workers 의 import 를 풀어야 하므로 Workers 의존성 설치 뒤에 둔다.
+      # 진입점을 새로 만들면 knip.json 의 entry 에 더한다.
+      - name: 미사용 파일·의존성·깨진 import 검사 (knip)
+        run: npm run check:unused
+
+      # 현행 문서(docs/archive/ 와 content/ 제외)의 상대 링크가 가리키는 파일이 없으면 실패한다.
+      - name: 문서 링크 검사
+        run: npm run check:doc-links
+
       # CI 는 Workers(API 서버)를 배포하지 않는다. cloudflare-workers/ 변경이 있으면 수동 배포가
       # 필요하다는 경고를 남긴다(막지 않음). 2026-01-04 이후 11개월간 Workers 가 미배포였던 재발 방지.
       - name: Workers 변경 경고 (수동 배포 필요 여부)
