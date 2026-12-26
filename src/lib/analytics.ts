@@ -244,13 +244,6 @@ export const analytics = {
     });
   },
 
-  // 11. 2FA 활성화
-  enable2FA: () => {
-    trackEvent("enable_2fa", {
-      security_action: "2fa_enabled",
-    });
-  },
-
   // 12. 알림 상호작용
   interactNotification: (
     action: "click" | "dismiss" | "mark_read",
