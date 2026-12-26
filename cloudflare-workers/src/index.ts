@@ -227,7 +227,7 @@ app.route('/webhooks', webhookSend);
 app.route('/cron/github-releases', githubReleases);
 app.route('/cron/weekly-recap', weeklyRecap);
 
-// 호출 주체: 화면(관리자 D1 모니터링). 인증 없이 열려 있어 표 이름과 행 수가 누구에게나 보인다(2026-12-26 확인, 미수정).
+// 호출 주체: 화면(관리자 D1 모니터링). 관리자 로그인이 필요하다.
 app.route('/monitoring/d1', d1Monitoring);
 
 // 404 핸들러

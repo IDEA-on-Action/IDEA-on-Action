@@ -5,8 +5,12 @@
 
 import { Hono } from 'hono';
 import { AppType } from '../../types';
+import { requireAdmin, requireAuth } from '../../middleware/auth';
 
 const d1Monitoring = new Hono<AppType>();
+
+// 운영 DB 의 표 이름과 행 수를 돌려주므로 모든 경로가 관리자 전용이다.
+d1Monitoring.use('*', requireAuth, requireAdmin);
 
 interface TableStats {
   name: string;
