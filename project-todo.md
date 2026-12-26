@@ -12,7 +12,7 @@
 
 | 항목 | 유형 | 우선순위 | 이슈 | 상태 |
 |------|------|----------|------|------|
-| 시스템 정리: 저장소 전체 점검과 리팩토링 ([점검 결과](spec/system-cleanup/requirements.md), [설계](plan/system-cleanup/implementation-strategy.md)) | Improvement | P2 | - | 0~5단계 완료(2026-12-25 ~ 12-26). 6단계(문서 정리와 재발 방지) 진행 중 |
+| 시스템 정리: 저장소 전체 점검과 리팩토링 ([점검 결과](spec/system-cleanup/requirements.md), [설계](plan/system-cleanup/implementation-strategy.md)) | Improvement | P2 | - | 0~6단계 완료(2026-12-25 ~ 12-26) |
 
 ## 백로그
 
