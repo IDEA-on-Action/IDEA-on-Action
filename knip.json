@@ -1,0 +1,19 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "entry": [
+    "src/main.tsx",
+    "functions/**/*.{ts,js}",
+    "scripts/**/*.{ts,mjs,cjs,js}",
+    "cloudflare-workers/src/index.ts",
+    "cloudflare-workers/test/**/*.test.ts",
+    "tests/**/*.{test,spec}.{ts,tsx}"
+  ],
+  "project": [
+    "src/**/*.{ts,tsx}",
+    "functions/**/*.{ts,js}",
+    "scripts/**/*.{ts,mjs,cjs,js}",
+    "cloudflare-workers/src/**/*.ts",
+    "cloudflare-workers/test/**/*.ts",
+    "tests/**/*.{ts,tsx}"
+  ]
+}
