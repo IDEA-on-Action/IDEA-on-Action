@@ -3,14 +3,13 @@ import { Hono } from 'hono';
 import blog from '../src/handlers/api/blog';
 import notices from '../src/handlers/api/notices';
 import services from '../src/handlers/api/services';
-import users from '../src/handlers/api/users';
 import { authMiddleware } from '../src/middleware/auth';
 import type { AppType } from '../src/types';
 import schema from './fixtures/prod-schema.json';
 import { createRealDb } from './helpers/real-d1';
 import { JWT_SECRET, bearer } from './helpers/token';
 
-/** 블로그·서비스·공지의 쓰기 경로와 프로필 저장을 운영 표 구조 그대로 돌려 본다. */
+/** 블로그·서비스·공지의 쓰기 경로를 운영 표 구조 그대로 돌려 본다. */
 let db: D1Database;
 let dispose: () => Promise<void>;
 
@@ -28,7 +27,6 @@ beforeEach(async () => {
     db.prepare('DELETE FROM blog_posts'),
     db.prepare('DELETE FROM notices'),
     db.prepare('DELETE FROM services'),
-    db.prepare('DELETE FROM user_profiles'),
     db.prepare('DELETE FROM admins'),
     db.prepare('DELETE FROM users'),
     db.prepare("INSERT INTO users (id, email) VALUES ('u-admin', 'admin@example.com'), ('u-a', 'a@example.com')"),
@@ -42,7 +40,6 @@ async function call(path: string, user: string | null, method = 'GET', body?: un
   app.route('/blog', blog);
   app.route('/services', services);
   app.route('/notices', notices);
-  app.route('/users', users);
   const headers: Record<string, string> = user ? await bearer(user) : {};
   if (body !== undefined) headers['Content-Type'] = 'application/json';
   return app.request(path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) }, { DB: db, JWT_SECRET } as never);
@@ -157,17 +154,5 @@ describe('공지', () => {
     expect((await call(`/notices/${id}`, 'u-admin', 'PATCH', { type: 'zz' })).status).toBe(400);
     expect((await call(`/notices/${id}`, 'u-admin', 'DELETE')).status).toBe(200);
     expect(await count('notices')).toBe(0);
-  });
-});
-
-describe('프로필 저장', () => {
-  it('전화번호는 users 표에 저장한다(프로필이 없을 때와 있을 때)', async () => {
-    expect((await call('/users/me/profile', 'u-a', 'PATCH', { bio: '소개', phone: '010-1111-2222' })).status).toBe(200);
-    expect(await one("SELECT phone FROM users WHERE id = 'u-a'")).toEqual({ phone: '010-1111-2222' });
-    expect(await one("SELECT bio FROM user_profiles WHERE user_id = 'u-a'")).toEqual({ bio: '소개' });
-
-    expect((await call('/users/me/profile', 'u-a', 'PATCH', { bio: '바꿈', phone: '010-3333-4444' })).status).toBe(200);
-    expect(await one("SELECT phone FROM users WHERE id = 'u-a'")).toEqual({ phone: '010-3333-4444' });
-    expect(await one("SELECT bio FROM user_profiles WHERE user_id = 'u-a'")).toEqual({ bio: '바꿈' });
   });
 });

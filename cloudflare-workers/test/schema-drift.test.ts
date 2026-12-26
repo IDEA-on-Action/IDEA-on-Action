@@ -80,8 +80,9 @@ describe('쿼리와 운영 DB 표 구조', () => {
 
   it('운영에 없는 열·표를 읽는 쿼리가 기준선보다 늘지 않는다', async () => {
     const { queries } = staticQueries();
-    // 쿼리를 하나도 못 찾았다면 검사가 아니라 추출이 고장 난 것이다
-    expect(queries.length).toBeGreaterThan(300);
+    // 쿼리를 하나도 못 찾았다면 검사가 아니라 추출이 고장 난 것이다.
+    // 2026-12-26 에 핸들러 11개를 지운 뒤 278건이다. 핸들러를 더 지워 이 값 아래로 내려가면 함께 낮춘다.
+    expect(queries.length).toBeGreaterThan(250);
 
     const found: Record<string, string[]> = {};
     for (const q of queries) {

@@ -29,7 +29,6 @@ const ENDPOINT_LIMITS: Record<string, RateLimitConfig> = {
   '/auth/login': { windowMs: 60 * 1000, maxRequests: 5 },       // 로그인: 분당 5회
   '/auth/register': { windowMs: 60 * 1000, maxRequests: 3 },    // 회원가입: 분당 3회
   '/api/v1/payments': { windowMs: 60 * 1000, maxRequests: 10 }, // 결제: 분당 10회
-  '/api/v1/rag/search': { windowMs: 60 * 1000, maxRequests: 30 }, // RAG: 분당 30회
 };
 
 /**
